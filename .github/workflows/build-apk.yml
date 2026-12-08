@@ -25,7 +25,13 @@ jobs:
           mkdir -p app/src/main/res/font
           curl -fsSL -o app/src/main/res/font/elmessiri.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/elmessiri/ElMessiri%5Bwght%5D.ttf"
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon 2>&1 | tee build.log
+      - name: Dump compile errors
+        if: failure()
+        run: |
+          grep -nE "^e: |error: |Caused by|FAILURE: Build failed|Execution failed" build.log | head -n 40 | while IFS= read -r l; do echo "::error::${l:0:240}"; done || echo "::error::no matching lines in build.log"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
