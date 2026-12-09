@@ -107,6 +107,31 @@ object UserStore {
         return streak
     }
 
+    // ختمة القرآن
+    fun khatmaJuz(): Set<Int> {
+        return (prefs.getStringSet("khatma_juz", emptySet()) ?: emptySet()).mapNotNull { it.toIntOrNull() }.toSet()
+    }
+
+    fun toggleKhatmaJuz(j: Int) {
+        val cur = khatmaJuz().toMutableSet()
+        if (!cur.add(j)) cur.remove(j)
+        prefs.edit().putStringSet("khatma_juz", cur.map { it.toString() }.toSet()).apply()
+    }
+
+    fun khatmaCount(): Int = prefs.getInt("khatma_count", 0)
+
+    fun completeKhatma(): Boolean {
+        if (khatmaJuz().size >= 30) {
+            prefs.edit().putInt("khatma_count", khatmaCount() + 1).putStringSet("khatma_juz", emptySet<String>()).apply()
+            return true
+        }
+        return false
+    }
+
+    fun resetKhatma() {
+        prefs.edit().putStringSet("khatma_juz", emptySet<String>()).apply()
+    }
+
     fun favoriteKey(surah: Int, ayah: Int) = "$surah:$ayah"
 
     fun favorites(): Set<String> {

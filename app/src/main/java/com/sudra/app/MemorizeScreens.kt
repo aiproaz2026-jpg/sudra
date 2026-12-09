@@ -24,7 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val hideLevels = listOf("كاملة", "٢٥٪", "٥٠٪", "٧٥٪", "مخفية")
+private val hideLevels = listOf("كاملة", "٢٥٪", "٥٠٪", "٧٥٪", "مخفية", "عشوائي")
 
 @Composable
 fun MemorizeHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
@@ -113,7 +113,12 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
         1 -> (words.size * 0.25f).toInt().coerceAtLeast(1)
         2 -> words.size / 2
         3 -> (words.size * 0.75f).toInt().coerceAtLeast(words.size - 1)
+        5 -> (words.size * 0.6f).toInt().coerceAtLeast(1)
         else -> words.size
+    }
+    val hiddenIdx = remember(idx, level) {
+        if (level == 5) (0 until words.size).shuffled().take(((words.size * 0.6f).toInt()).coerceAtLeast(1)).toSet()
+        else ((words.size - hiddenCount) until words.size).toSet()
     }
     val mem = UserStore.isMemorized(surahNum, ay.nInSurah)
     val doneInSurah = UserStore.memorizedInSurah(surahNum)
@@ -144,7 +149,7 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
         ) {
             Column(Modifier.fillMaxWidth().padding(20.dp)) {
                 Text(
-                    text = buildHiddenText(words, if (peek) 0 else hiddenCount),
+                    text = buildHiddenText(words, if (peek) emptySet() else hiddenIdx),
                     color = Color(0xFFF3EFE6),
                     fontFamily = QuranFamily,
                     fontSize = UserStore.fontSp.sp,
@@ -221,20 +226,18 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
             Column(Modifier.padding(14.dp)) {
                 Text("كيف تحفظ؟", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, color = Gold, fontSize = 13.sp)
                 Spacer(Modifier.height(4.dp))
-                Text("اختر نسبة الإخفاء ثم اقرأ الآية ظاهرة ثلاث مرات، ثم اضغط على البطاقة لكشفها واختبر نفسك. كرر حتى تحفظها واضغط «تم الحفظ»، ثم انتقل للآية التالية. عند المراجعة استخدم نسبة إخفاء أعلى.", fontFamily = CairoFamily, color = TextSoft, fontSize = 11.sp, lineHeight = 16.sp)
+                Text("اختر نسبة الإخفاء ثم اقرأ الآية ظاهرة ثلاث مرات، ثم اضغط على البطاقة لكشفها واختبر نفسك. كرر حتى تحفظها واضغط «تم الحفظ»، ثم انتقل للآية التالية. عند المراجعة استخدم نسبة إخفاء أعلى. وضع «عشوائي» بيخفي كلمات متفرقة عشوائيًا كاختبار أقوى للحفظ.", fontFamily = CairoFamily, color = TextSoft, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }
         Spacer(Modifier.weight(1f))
     }
 }
 
-private fun buildHiddenText(words: List<String>, hidden: Int): String {
-    if (hidden <= 0) return words.joinToString(" ")
-    val keep = words.size - hidden
+private fun buildHiddenText(words: List<String>, hiddenIdx: Set<Int>): String {
     val sb = StringBuilder()
     words.forEachIndexed { i, w ->
         if (i > 0) sb.append(' ')
-        sb.append(if (i < keep) w else "ـــ")
+        sb.append(if (i in hiddenIdx) "ـــ" else w)
     }
     return sb.toString()
 }

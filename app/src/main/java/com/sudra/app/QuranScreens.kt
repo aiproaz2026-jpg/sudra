@@ -97,6 +97,7 @@ sealed class Screen {
     object Sajda : Screen()
     object ReadingLog : Screen()
     object Wird : Screen()
+    object Khatma : Screen()
     object MemorizeHome : Screen()
     data class MemorizeSession(val surah: Int) : Screen()
     data class AsbabList(val surah: Int) : Screen()
