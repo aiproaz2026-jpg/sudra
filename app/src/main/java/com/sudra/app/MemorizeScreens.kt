@@ -197,7 +197,9 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
                 shape = RoundedCornerShape(50),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Gold),
                 modifier = Modifier.weight(1f).clickable {
-                    val url = "https://everyayah.com/data/Alafasy_128kbps/" + String.format("%03d%03d", surahNum, ay.nInSurah) + ".mp3"
+                    val local = SudraAudioStore.ayahFile(context, "Alafasy_128kbps", surahNum, ay.nInSurah)
+                    val url = if (local.exists() && local.length() > 0) local.absolutePath
+                        else "https://everyayah.com/data/Alafasy_128kbps/" + String.format("%03d%03d", surahNum, ay.nInSurah) + ".mp3"
                     if (playing) SudraPlayer.stop() else SudraPlayer.play(url)
                     tick++
                 }

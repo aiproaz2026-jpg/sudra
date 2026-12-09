@@ -50,6 +50,7 @@ object SudraReciters {
 
 object SudraPlayer {
     private var mp: MediaPlayer? = null
+    var appContext: android.content.Context? = null
     var onStateChange: (() -> Unit)? = null
     var onDone: (() -> Unit)? = null
     var speed: Float = 1f
@@ -143,7 +144,9 @@ object SudraSurahPlayer {
         SudraPlayer.currentSurah = chainSurah
         SudraPlayer.currentAyah = ayahNo
         val folder = SudraReciters.all[UserStore.reciter.coerceIn(0, SudraReciters.all.size - 1)].folder
-        val url = String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, chainSurah, ayahNo)
+        val local = SudraPlayer.appContext?.let { SudraAudioStore.ayahFile(it, folder, chainSurah, ayahNo) }
+        val url = if (local != null && local.exists() && local.length() > 0) local.absolutePath
+            else String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, chainSurah, ayahNo)
         SudraPlayer.play(url) {
             chainAyah = ayahNo + 1
             playNext()
@@ -154,6 +157,7 @@ object SudraSurahPlayer {
 @Composable
 fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     val context = LocalContext.current
+    SudraPlayer.appContext = context.applicationContext
     val reciters = SudraReciters.all
     var reciter by remember { mutableStateOf(UserStore.reciter.coerceIn(0, reciters.size - 1)) }
     val speeds = listOf(0.75f to "0.75x", 1f to "1x", 1.25f to "1.25x", 1.5f to "1.5x")
@@ -180,7 +184,9 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         SudraPlayer.currentSurah = s
         SudraPlayer.currentAyah = a
         SudraPlayer.speed = speeds[speedIdx].first
-        val url = "https://everyayah.com/data/" + reciters[reciter].folder + "/" + String.format("%03d%03d", s, a) + ".mp3"
+        val local = SudraAudioStore.ayahFile(context, reciters[reciter].folder, s, a)
+        val url = if (local.exists() && local.length() > 0) local.absolutePath
+            else "https://everyayah.com/data/" + reciters[reciter].folder + "/" + String.format("%03d%03d", s, a) + ".mp3"
         SudraPlayer.play(url) { if (repeatAyah) playFrom(s, a) else playFrom(s, a + 1) }
     }
     Box(Modifier.fillMaxSize().background(Navy)) {
@@ -329,6 +335,40 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Text("سورة ${s.name}", color = Color.White, fontFamily = ElMessiriFamily, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                val dlPulse = SudraDownloads.pulse
+                val dlHave = SudraAudioStore.downloadedCount(context, reciters[reciter].folder, s.num)
+                Box(
+                    Modifier.size(34.dp).clickable {
+                        val folderNow = reciters[reciter].folder
+                        val totalAyat = s.ayahs.size
+                        when {
+                            SudraDownloads.activeSurah == s.num -> { SudraDownloads.cancelled = true; SudraDownloads.pulse++ }
+                            SudraAudioStore.downloadedCount(context, folderNow, s.num) >= totalAyat -> {
+                                SudraAudioStore.deleteSurah(context, folderNow, s.num)
+                                SudraDownloads.pulse++
+                                Toast.makeText(context, "تم حذف التلاوة المحمّلة", Toast.LENGTH_SHORT).show()
+                            }
+                            SudraDownloads.activeSurah == 0 -> {
+                                SudraDownloads.start(context, folderNow, s.num, totalAyat) { ok ->
+                                    SudraDownloads.pulse++
+                                    if (!ok) Toast.makeText(context, "تعذّر تحميل السورة كاملة، تأكد من الاتصال وحاول تاني", Toast.LENGTH_SHORT).show()
+                                }
+                                SudraDownloads.pulse++
+                            }
+                        }
+                    },
+                    contentAlignment = Alignment.Center
+                ) {
+                    when {
+                        SudraDownloads.activeSurah == s.num && SudraDownloads.total > 0 ->
+                            Text("${arNum(SudraDownloads.done * 100 / SudraDownloads.total)}٪", color = Teal, fontFamily = CairoFamily, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        dlHave >= s.ayahs.size ->
+                            Icon(Icons.Filled.DownloadDone, null, tint = Teal, modifier = Modifier.size(20.dp))
+                        else ->
+                            Icon(Icons.Filled.Download, null, tint = TextSoft, modifier = Modifier.size(20.dp))
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
                 Icon(Icons.Filled.PlayArrow, null, tint = Gold, modifier = Modifier.size(20.dp))
             }
             HorizontalDivider(color = NavyCard, thickness = 1.dp)
