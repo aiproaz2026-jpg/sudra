@@ -36,6 +36,7 @@ fun TafsirTab() {
     }
     LaunchedEffect(tabIndex) {
         if (tabIndex == 3) AsbabData.load(tafsirContext)
+        if (tabIndex == 2) GharibData.load(tafsirContext)
     }
     var expanded by remember { mutableStateOf<Int?>(null) }
     var picker by remember { mutableStateOf(false) }
@@ -150,10 +151,51 @@ fun TafsirTab() {
                 }
             }
             2 -> {
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Icon(Icons.Filled.AutoStories, null, tint = Gold.copy(alpha = 0.5f), modifier = Modifier.size(44.dp))
-                    Spacer(Modifier.height(10.dp))
-                    Text("محتوى هذا القسم قريبًا في تحديث قادم", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, textAlign = TextAlign.Center)
+                val words = GharibData.ayahWords(surah, 0)
+                if (words.isEmpty()) {
+                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Icon(Icons.Filled.AutoStories, null, tint = Gold.copy(alpha = 0.5f), modifier = Modifier.size(44.dp))
+                        Spacer(Modifier.height(10.dp))
+                        Text("جاري تحميل المعجم…", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    }
+                } else {
+                    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
+                        items(s.ayahs.size) { idx ->
+                            val ay = s.ayahs[idx]
+                            val ws = GharibData.ayahWords(surah, idx)
+                            Surface(
+                                color = NavyCard,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            ) {
+                                Column(Modifier.padding(14.dp)) {
+                                    Text(
+                                        ay.text + " ﴿${arNum(ay.nInSurah)}﴾",
+                                        color = Color(0xFFEAE2D0), fontFamily = QuranFamily, fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
+                                    )
+                                    if (ws.isNotEmpty()) {
+                                        Spacer(Modifier.height(10.dp))
+                                        Text("غريب الآية", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Spacer(Modifier.height(4.dp))
+                                        ws.forEach { w ->
+                                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                                                Text(
+                                                    w.w,
+                                                    color = Teal, fontFamily = QuranFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                                                    modifier = Modifier.padding(end = 8.dp)
+                                                )
+                                                Text(
+                                                    w.t,
+                                                    color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             else -> {
