@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -850,12 +852,26 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
 }
 
 @Composable
-fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
+fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (String, Int) -> Unit = { _, _ -> }) {
     if (!QuranData.ready) {
         LoadingScreen("جارٍ تحميل المصحف…")
         return
     }
     var query by remember { mutableStateOf("") }
+    var searchTab by remember { mutableStateOf(0) }
+    val ctx = LocalContext.current
+    var hadithResults by remember { mutableStateOf<List<HadithHit>>(emptyList()) }
+    var hadithSearching by remember { mutableStateOf(false) }
+    LaunchedEffect(query, searchTab) {
+        if (searchTab == 1 && normalizeAr(query).length >= 2) {
+            hadithSearching = true
+            hadithResults = HadithData.searchAll(ctx, query, 80)
+            hadithSearching = false
+        } else {
+            hadithResults = emptyList()
+            hadithSearching = false
+        }
+    }
     val normTexts = remember {
         QuranData.surahs.flatMap { s -> s.ayahs.map { normalizeAr(it.text) } }
     }
@@ -906,7 +922,7 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
-                text = "البحث في المصحف",
+                text = "البحث",
                 fontFamily = ElMessiriFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 19.sp,
@@ -928,8 +944,16 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
             placeholder = { Text(text = "اكتب كلمة من الآية…", fontFamily = CairoFamily, color = TextSoft) },
             singleLine = true
         )
-        Spacer(modifier = Modifier.height(8.dp))
-        if (results.isEmpty() && normalizeAr(query).length >= 2) {
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            FilterChip(selected = searchTab == 0, onClick = { searchTab = 0 }, label = { Text("القرآن", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            FilterChip(selected = searchTab == 1, onClick = { searchTab = 1 }, label = { Text("الأحاديث", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        if (searchTab == 0 && results.isEmpty() && normalizeAr(query).length >= 2) {
             Text(
                 text = "مفيش نتايج مطابقة",
                 fontFamily = ElMessiriFamily,
@@ -938,6 +962,55 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp)
             )
         }
+        if (searchTab == 1) {
+            if (hadithSearching) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 10.dp)) {
+                    CircularProgressIndicator(color = Gold, modifier = Modifier.size(22.dp))
+                }
+            } else if (hadithResults.isEmpty() && normalizeAr(query).length >= 2) {
+                Text(
+                    text = "مفيش نتايج في الأحاديث",
+                    fontFamily = ElMessiriFamily,
+                    fontSize = 14.sp,
+                    color = TextSoft,
+                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp)
+                )
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+            ) {
+                itemsIndexed(hadithResults) { _, h ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp)
+                            .background(NavyCard, RoundedCornerShape(14.dp))
+                            .clickable { onOpenHadith(h.collectionKey, h.number) }
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        Column {
+                            Text(
+                                text = HadithData.titleFor(h.collectionKey) + " · حديث " + h.number,
+                                fontFamily = ElMessiriFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = Gold
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = h.text,
+                                fontFamily = CairoFamily,
+                                fontSize = 14.sp,
+                                lineHeight = 25.sp,
+                                color = Color.White,
+                                maxLines = 3
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)
@@ -973,6 +1046,7 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
                     }
                 }
             }
+        }
         }
     }
 }

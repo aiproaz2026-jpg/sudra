@@ -117,9 +117,10 @@ fun SudraShell() {
                             onOpenSettings = { showSettings = true },
                             onOpenMine = { showMine = true },
                             onOpenReader = { s, a -> stack.add(Screen.Reader(s, a)) },
-                            onOpenList = { stack.add(Screen.QuranList) }
+                            onOpenList = { stack.add(Screen.QuranList) },
+                            onOpenWird = { stack.add(Screen.Wird) }
                         )
-                        1 -> SearchScreen(onOpen = { s, a -> stack.add(Screen.Reader(s, a)) }, onBack = { tab = 0 })
+                        1 -> SearchScreen(onOpen = { s, a -> stack.add(Screen.Reader(s, a)) }, onBack = { tab = 0 }, onOpenHadith = { key, no -> stack.add(Screen.HadithList(key, no)) })
                         2 -> RecitationTab(onOpenMushaf = { tab = 0 })
                         3 -> TafsirTab()
                         else -> MoreTab(
@@ -148,7 +149,8 @@ fun SudraShell() {
                         )
                         Screen.Search -> SearchScreen(
                             onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
-                            onBack = { stack.removeAt(stack.size - 1) }
+                            onBack = { stack.removeAt(stack.size - 1) },
+                            onOpenHadith = { key, no -> stack.add(Screen.HadithList(key, no)) }
                         )
                         Screen.Favorites -> FavoritesScreen(
                             onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
@@ -256,7 +258,8 @@ fun MushafTab(
     onOpenSettings: () -> Unit,
     onOpenMine: () -> Unit,
     onOpenReader: (Int, Int) -> Unit,
-    onOpenList: () -> Unit
+    onOpenList: () -> Unit,
+    onOpenWird: () -> Unit = {}
 ) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { MushafIndex.build() }
@@ -281,12 +284,7 @@ fun MushafTab(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconBtnCircle(Icons.Filled.List, "الفهرس", orn, fg) { showIndex = true }
-            IconBtnCircle(
-                if (night) Icons.Filled.LightMode else Icons.Filled.DarkMode, "الوضع", orn, fg
-            ) {
-                night = !night
-                UserStore.mushafNight = night
-            }
+            IconBtnCircle(Icons.Filled.Flag, "وردي", orn, fg) { onOpenWird() }
             IconBtnCircle(Icons.Filled.Bookmarks, "ملفائي", orn, fg) { onOpenMine() }
             IconBtnCircle(Icons.Filled.Settings, "الإعدادات", orn, fg) { onOpenSettings() }
         }
@@ -301,8 +299,18 @@ fun MushafTab(
             verticalAlignment = Alignment.CenterVertically
         ) {
             OrnamentPill(label, fg, orn, small = true)
-            val juz = pageAyat.firstOrNull()?.juz ?: 1
-            Text("الجزء ${arNum(juz)} · صفحة ${arNum(curPage)}", color = if (night) TextSoft else Color(0xFF6B5B3E), fontFamily = CairoFamily, fontSize = 11.sp)
+            val fa = pageAyat.firstOrNull()
+            val faMeta = fa?.let { QuranData.surahByNum[it.surah]?.ayahs?.getOrNull(it.ayah - 1) }
+            var info = "الجزء ${arNum(fa?.juz ?: 1)} · صفحة ${arNum(curPage)}"
+            if (faMeta != null) {
+                val jStart = QuranData.surahs.filter { it.ayahs.first().juz == faMeta.juz }.minOf { it.ayahs.first().nInQuran }
+                val jEnd = QuranData.surahs.filter { it.ayahs.first().juz == faMeta.juz }.maxOf { it.ayahs.last().nInQuran }
+                val frac = (faMeta.nInQuran - jStart).toFloat() / (jEnd - jStart + 1).toFloat()
+                val hizb = ((faMeta.juz - 1) * 8) + (frac * 8).toInt() + 1
+                val rub = ((hizb - 1) % 4) + 1
+                info = "الجزء ${arNum(faMeta.juz)} · الحزب ${arNum(hizb)} · الربع ${arNum(rub)} · صفحة ${arNum(curPage)}"
+            }
+            Text(info, color = if (night) TextSoft else Color(0xFF6B5B3E), fontFamily = CairoFamily, fontSize = 10.sp, maxLines = 1)
         }
         if (UserStore.mushafVertical) {
             LazyColumn(Modifier.weight(1f)) {
@@ -379,8 +387,29 @@ fun IconBtnCircle(icon: androidx.compose.ui.graphics.vector.ImageVector, cd: Str
 @Composable
 fun SurahBanner(num: Int, fg: Color, orn: Color) {
     val s = QuranData.surahByNum[num] ?: return
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.Center) {
-        OrnamentPill("سورة ${s.name} · ${if (s.meccan) "مكية" else "مدنية"}", fg, orn)
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("۞", color = orn, fontFamily = QuranFamily, fontSize = 15.sp)
+        Spacer(Modifier.width(8.dp))
+        Surface(
+            shape = RoundedCornerShape(50),
+            border = androidx.compose.foundation.BorderStroke(1.dp, orn.copy(alpha = 0.55f)),
+            color = orn.copy(alpha = 0.08f)
+        ) {
+            Text(
+                "سورة ${s.name} · ${if (s.meccan) "مكية" else "مدنية"}",
+                color = fg,
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp)
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Text("۞", color = orn, fontFamily = QuranFamily, fontSize = 15.sp)
     }
 }
 
@@ -398,7 +427,7 @@ fun PageBlock(page: Int, fg: Color, orn: Color, byAyah: Boolean, sizeSp: Int, on
                 ) {
                     Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            Modifier.size(30.dp).border(1.dp, orn, CircleShape),
+                            Modifier.size(30.dp).background(orn.copy(alpha = 0.14f), CircleShape).border(1.dp, orn.copy(alpha = 0.85f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) { Text(arNum(ay.ayah), color = orn, fontFamily = CairoFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         Spacer(Modifier.width(10.dp))
@@ -421,7 +450,7 @@ fun PageBlock(page: Int, fg: Color, orn: Color, byAyah: Boolean, sizeSp: Int, on
                             SurahBanner(lastS, fg, orn)
                             if (lastS != 1 && lastS != 9) {
                                 Text(
-                                    "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+                                    "۞ بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۞",
                                     color = orn, fontFamily = QuranFamily, fontSize = (sizeSp * 0.9).sp,
                                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
                                 )
@@ -620,6 +649,7 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FilterChip(selected = tabIndex == 0, onClick = { tabIndex = 0 }, label = { Text("الفواصل", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
                 FilterChip(selected = tabIndex == 1, onClick = { tabIndex = 1 }, label = { Text("الملاحظات", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = tabIndex == 2, onClick = { tabIndex = 2 }, label = { Text("التقارير", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
             }
             Spacer(Modifier.height(10.dp))
             if (tabIndex == 0) {
@@ -648,7 +678,7 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                         }
                     }
                 }
-            } else {
+            } else if (tabIndex == 1) {
                 if (notes.isEmpty()) EmptyMine("لا توجد ملاحظات بعد")
                 LazyColumn(Modifier.height(320.dp)) {
                     items(notes) { (s, a, t) ->
@@ -658,6 +688,25 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                             Text(t, color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp, maxLines = 2)
                         }
                         HorizontalDivider(color = Navy, thickness = 1.dp)
+                    }
+                }
+            } else {
+                val statRows = listOf(
+                    "آيات اليوم" to "${arNum(UserStore.readingToday())} آية",
+                    "السلسلة المتتالية" to "${arNum(UserStore.readingStreak())} يوم",
+                    "إجمالي الآيات المقروءة" to "${arNum(UserStore.readingTotalAyat())} آية",
+                    "الفواصل المحفوظة" to arNum(UserStore.favorites().size),
+                    "الملاحظات" to arNum(notes.size),
+                    "الحفظ" to "${arNum(UserStore.memorizedCount())} آية في ${arNum(UserStore.surahsInMemorization())} سورة"
+                )
+                Column {
+                    statRows.forEach { (label, value) ->
+                        Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(label, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                Text(value, color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
                     }
                 }
             }
