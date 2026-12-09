@@ -2,7 +2,8 @@ package com.sudra.app
 
 import android.content.Context
 import android.Manifest
-import android.os.Buildimport android.hardware.Sensor
+import android.os.Build
+import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
