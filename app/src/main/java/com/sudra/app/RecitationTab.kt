@@ -80,7 +80,7 @@ object SudraPlayer {
 }
 
 @Composable
-fun RecitationTab(onOpenMushaf: () -> Unit) {
+fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     val context = LocalContext.current
     val reciters = listOf(
         Reciter("مشاري العفاسي", "Alafasy_128kbps"),
@@ -137,7 +137,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit) {
                 color = Color.Transparent,
                 shape = RoundedCornerShape(50),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Gold),
-                modifier = Modifier.weight(1f).clickable { onOpenMushaf() }
+                modifier = Modifier.weight(1f).clickable { onOpenMemorize() }
             ) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.School, null, modifier = Modifier.size(18.dp), tint = Gold)

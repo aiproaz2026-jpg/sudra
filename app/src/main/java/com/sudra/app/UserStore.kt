@@ -124,3 +124,35 @@ object UserStore {
         prefs.edit().putString("bookmark_cats", json.toString()).apply()
     }
 }
+
+    // ---- memorization (الحفظ) ----
+    fun memorized(): Set<String> = prefs.getStringSet("memorized", emptySet()) ?: emptySet()
+
+    fun memorizedCount(): Int = memorized().size
+
+    fun memorizedInSurah(surah: Int): Int = memorized().count { it.startsWith("$surah:") }
+
+    fun surahsInMemorization(): Int = memorized().mapNotNull { it.split(":").firstOrNull()?.toIntOrNull() }.distinct().size
+
+    fun isMemorized(surah: Int, ayah: Int): Boolean = memorized().contains("$surah:$ayah")
+
+    fun setMemorized(surah: Int, ayah: Int, on: Boolean) {
+        val set = memorized().toMutableSet()
+        if (on) set.add("$surah:$ayah") else set.remove("$surah:$ayah")
+        prefs.edit().putStringSet("memorized", set).apply()
+    }
+
+    // stores current ayah index per surah, packed as surah*10000+index (0 when none)
+    var sessionPos: Int
+        get() = prefs.getInt("memorize_pos", 0)
+        set(value) { prefs.edit().putInt("memorize_pos", value).apply() }
+
+    fun sessionPos(surah: Int): Int {
+        val packed = prefs.getInt("memorize_pos", 0)
+        return if (packed / 10000 == surah) packed % 10000 else 0
+    }
+
+    var memorizeLevel: Int
+        get() = prefs.getInt("memorize_level", 2)
+        set(value) { prefs.edit().putInt("memorize_level", value).apply() }
+}
