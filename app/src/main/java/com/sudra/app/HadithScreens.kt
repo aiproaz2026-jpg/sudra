@@ -1,0 +1,335 @@
+package com.sudra.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+
+@Composable
+fun HadithCollectionsScreen(onOpen: (String) -> Unit, onOpenSearch: () -> Unit, onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "‹",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onBack() }
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = "الأحاديث",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = "بحث",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 15.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onOpenSearch() }
+                    .padding(6.dp)
+            )
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            items(HadithData.collections) { c ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp)
+                        .background(NavyCard, RoundedCornerShape(16.dp))
+                        .clickable { onOpen(c.key) }
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = c.title,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp,
+                            color = Color.White
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = c.count.toString() + " حديث",
+                            fontFamily = ElMessiriFamily,
+                            fontSize = 12.sp,
+                            color = TextSoft
+                        )
+                    }
+                    Text(
+                        text = "‹",
+                        fontFamily = ElMessiriFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        color = Gold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun HadithListScreen(collectionKey: String, onBack: () -> Unit) {
+    val context = LocalContext.current
+    var hadiths by remember { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(collectionKey) {
+        hadiths = HadithData.loadCollection(context, collectionKey)
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "‹",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onBack() }
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = HadithData.titleFor(collectionKey),
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        val list = hadiths
+        if (list == null) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Gold)
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+            ) {
+                itemsIndexed(list) { i, t ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+                            .background(NavyCard, RoundedCornerShape(14.dp))
+                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                    ) {
+                        Text(
+                            text = "حديث " + (i + 1),
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = Gold
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = t,
+                            fontFamily = CairoFamily,
+                            fontSize = 16.sp,
+                            lineHeight = 30.sp,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun HadithSearchScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
+    var query by remember { mutableStateOf("") }
+    var searching by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf<List<HadithHit>>(emptyList()) }
+    LaunchedEffect(query) {
+        val q = query
+        if (normalizeAr(q).length < 2) {
+            searching = false
+            results = emptyList()
+            return@LaunchedEffect
+        }
+        searching = true
+        delay(400)
+        if (query == q) {
+            val found = HadithData.searchAll(context, q, 150)
+            if (query == q) {
+                results = found
+                searching = false
+            }
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "‹",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onBack() }
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = "البحث في الأحاديث",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 19.sp,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 17.sp, color = Color.White),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Gold,
+                unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
+            ),
+            placeholder = { Text(text = "اكتب كلمة من الحديث…", fontFamily = CairoFamily, color = TextSoft) },
+            singleLine = true
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        if (searching) {
+            Row(
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CircularProgressIndicator(color = Gold, modifier = Modifier.height(18.dp).width(18.dp))
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = "جارٍ البحث في كل الكتب…",
+                    fontFamily = ElMessiriFamily,
+                    fontSize = 13.sp,
+                    color = TextSoft
+                )
+            }
+        } else if (results.isEmpty() && normalizeAr(query).length >= 2) {
+            Text(
+                text = "مفيش نتايج مطابقة",
+                fontFamily = ElMessiriFamily,
+                fontSize = 14.sp,
+                color = TextSoft,
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp)
+            )
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            items(results) { h ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp)
+                        .background(NavyCard, RoundedCornerShape(14.dp))
+                        .clickable { onOpen(h.collectionKey) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Text(
+                        text = h.collectionTitle + " · حديث " + h.number,
+                        fontFamily = ElMessiriFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = Gold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = h.text,
+                        fontFamily = CairoFamily,
+                        fontSize = 15.sp,
+                        lineHeight = 27.sp,
+                        color = Color.White,
+                        maxLines = 4
+                    )
+                }
+            }
+        }
+    }
+}
