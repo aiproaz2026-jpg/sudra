@@ -135,7 +135,8 @@ fun RootNav() {
         )
         Screen.Search -> SearchScreen(
             onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
-            onBack = { stack.removeAt(stack.size - 1) }
+            onBack = { stack.removeAt(stack.size - 1) },
+            onOpenStory = { id -> stack.add(Screen.StoryReader(id)) }
         )
         Screen.Favorites -> FavoritesScreen(
             onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
@@ -949,8 +950,10 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
     }
 }
 
+data class TafsirHit(val surah: Int, val ayah: Int, val src: String, val text: String)
+
 @Composable
-fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (String, Int) -> Unit = { _, _ -> }) {
+fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (String, Int) -> Unit = { _, _ -> }, onOpenStory: (Int) -> Unit = { _ -> }) {
     if (!QuranData.ready) {
         LoadingScreen("جارٍ تحميل المصحف…")
         return
@@ -959,6 +962,28 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
     var searchTab by remember { mutableStateOf(0) }
     val ctx = LocalContext.current
     var hadithResults by remember { mutableStateOf<List<HadithHit>>(emptyList()) }
+    val tafsirResults = remember(query, searchTab) {
+        val nq = normalizeAr(query)
+        if (searchTab != 2 || nq.length < 2) return@remember emptyList<TafsirHit>()
+        val out = ArrayList<TafsirHit>()
+        for (s in QuranData.surahs) {
+            for (idx in s.ayahs.indices) {
+                val m = QuranData.muyassar[s.num - 1].getOrNull(idx) ?: ""
+                if (m.isNotBlank() && normalizeAr(m).contains(nq)) out.add(TafsirHit(s.num, idx + 1, "الميسر", m))
+                val j = QuranData.jalalayn[s.num - 1].getOrNull(idx) ?: ""
+                if (j.isNotBlank() && normalizeAr(j).contains(nq)) out.add(TafsirHit(s.num, idx + 1, "الجلالين", j))
+                if (out.size >= 150) return@remember out
+            }
+        }
+        out
+    }
+    val storyResults = remember(query, searchTab) {
+        val nq = normalizeAr(query)
+        if (searchTab != 3 || nq.length < 2) return@remember emptyList<Story>()
+        StoriesData.stories.filter { st ->
+            normalizeAr(st.title).contains(nq) || st.paragraphs.any { normalizeAr(it).contains(nq) }
+        }
+    }
     var hadithSearching by remember { mutableStateOf(false) }
     LaunchedEffect(query, searchTab) {
         if (searchTab == 1 && normalizeAr(query).length >= 2) {
@@ -1048,12 +1073,32 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             FilterChip(selected = searchTab == 0, onClick = { searchTab = 0 }, label = { Text("القرآن", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            FilterChip(selected = searchTab == 2, onClick = { searchTab = 2 }, label = { Text("التفاسير", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
             FilterChip(selected = searchTab == 1, onClick = { searchTab = 1 }, label = { Text("الأحاديث", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            FilterChip(selected = searchTab == 3, onClick = { searchTab = 3 }, label = { Text("القصص", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
         }
         Spacer(modifier = Modifier.height(4.dp))
         if (searchTab == 0 && results.isEmpty() && normalizeAr(query).length >= 2) {
             Text(
                 text = "مفيش نتايج مطابقة",
+                fontFamily = ElMessiriFamily,
+                fontSize = 14.sp,
+                color = TextSoft,
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp)
+            )
+        }
+        if (searchTab == 2 && tafsirResults.isEmpty() && normalizeAr(query).length >= 2) {
+            Text(
+                text = "مفيش نتايج في التفاسير",
+                fontFamily = ElMessiriFamily,
+                fontSize = 14.sp,
+                color = TextSoft,
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp)
+            )
+        }
+        if (searchTab == 3 && storyResults.isEmpty() && normalizeAr(query).length >= 2) {
+            Text(
+                text = "مفيش نتايج في القصص",
                 fontFamily = ElMessiriFamily,
                 fontSize = 14.sp,
                 color = TextSoft,
@@ -1108,6 +1153,84 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
                     }
                 }
             }
+        } else if (searchTab == 2) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            itemsIndexed(tafsirResults) { _, t ->
+                val s = QuranData.surahByNum[t.surah] ?: return@itemsIndexed
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .background(NavyCard, RoundedCornerShape(14.dp))
+                        .clickable { onOpen(t.surah, t.ayah) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = s.name + " · آية " + arNum(t.ayah) + " · " + t.src,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = Gold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = t.text,
+                            fontFamily = CairoFamily,
+                            fontSize = 14.sp,
+                            lineHeight = 25.sp,
+                            color = Color.White,
+                            maxLines = 3
+                        )
+                    }
+                }
+            }
+        }
+        } else if (searchTab == 3) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            itemsIndexed(storyResults) { _, st ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .background(NavyCard, RoundedCornerShape(14.dp))
+                        .clickable { onOpenStory(st.id) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = st.title,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = Gold
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        Text(
+                            text = st.category,
+                            fontFamily = CairoFamily,
+                            fontSize = 11.sp,
+                            color = TextSoft
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = st.paragraphs.firstOrNull() ?: "",
+                            fontFamily = CairoFamily,
+                            fontSize = 14.sp,
+                            lineHeight = 25.sp,
+                            color = Color.White,
+                            maxLines = 3
+                        )
+                    }
+                }
+            }
+        }
         } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

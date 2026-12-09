@@ -120,7 +120,7 @@ fun SudraShell() {
                             onOpenList = { stack.add(Screen.QuranList) },
                             onOpenWird = { stack.add(Screen.Wird) }
                         )
-                        1 -> SearchScreen(onOpen = { s, a -> stack.add(Screen.Reader(s, a)) }, onBack = { tab = 0 }, onOpenHadith = { key, no -> stack.add(Screen.HadithList(key, no)) })
+                        1 -> SearchScreen(onOpen = { s, a -> stack.add(Screen.Reader(s, a)) }, onBack = { tab = 0 }, onOpenHadith = { key, no -> stack.add(Screen.HadithList(key, no)) }, onOpenStory = { id -> stack.add(Screen.StoryReader(id)) })
                         2 -> RecitationTab(onOpenMushaf = { tab = 0 })
                         3 -> TafsirTab()
                         else -> MoreTab(
