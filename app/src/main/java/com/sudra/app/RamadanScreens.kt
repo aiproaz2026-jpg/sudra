@@ -155,7 +155,7 @@ fun RamadanScreen(onBack: () -> Unit) {
                             modifier = Modifier.weight(1.2f)
                         )
                         Text(
-                            text = row.gregorian[2] + "/" + row.gregorian[1],
+                            text = "${row.gregorian[2]}/${row.gregorian[1]}",
                             fontFamily = CairoFamily,
                             fontSize = 12.sp,
                             color = TextSoft,
