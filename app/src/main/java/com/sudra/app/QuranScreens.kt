@@ -80,6 +80,8 @@ sealed class Screen {
     object PrayerTimes : Screen()
     object Qibla : Screen()
     object Tasbih : Screen()
+    object AdhkarHome : Screen()
+    data class AdhkarList(val key: String) : Screen()
 }
 
 @Composable
@@ -131,6 +133,14 @@ fun RootNav() {
         )
         Screen.HadithSearch -> HadithSearchScreen(
             onOpen = { key -> stack.add(Screen.HadithList(key)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.AdhkarHome -> AdhkarHomeScreen(
+            onOpen = { key -> stack.add(Screen.AdhkarList(key)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.AdhkarList -> AdhkarListScreen(
+            key = current.key,
             onBack = { stack.removeAt(stack.size - 1) }
         )
         else -> {}

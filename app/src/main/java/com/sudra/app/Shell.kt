@@ -127,7 +127,8 @@ fun SudraShell() {
                             onOpenFav = { stack.add(Screen.Favorites) },
                             onSettings = { showSettings = true },
                             onOpenPrayer = { stack.add(Screen.PrayerTimes) },
-                            onOpenTasbih = { stack.add(Screen.Tasbih) }
+                            onOpenTasbih = { stack.add(Screen.Tasbih) },
+                            onOpenAdhkar = { stack.add(Screen.AdhkarHome) }
                         )
                     }
                 } else {
@@ -180,6 +181,14 @@ fun SudraShell() {
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         Screen.Tasbih -> TasbihScreen(
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.AdhkarHome -> AdhkarHomeScreen(
+                            onOpen = { key -> stack.add(Screen.AdhkarList(key)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        is Screen.AdhkarList -> AdhkarListScreen(
+                            key = cur.key,
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         else -> {}
@@ -617,7 +626,7 @@ fun EmptyMine(text: String) {
 }
 
 @Composable
-fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit) {
+fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit) {
     val context = LocalContext.current
     data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
     val items = listOf(
@@ -626,6 +635,7 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
         More("المفضلة", "آياتك المحفوظة", Icons.Filled.Star, onOpenFav, false),
         More("مواقيت الصلاة", "المواقيت والقبلة", Icons.Filled.AccessTime, onOpenPrayer, false),
         More("السبحة", "مسبحة إلكترونية", Icons.Filled.Grain, onOpenTasbih, false),
+        More("الأذكار", "الصباح والمساء والنوم", Icons.Filled.Spa, onOpenAdhkar, false),
         More("الحفظ", "وضع الحفظ والمراجعة", Icons.Filled.FitnessCenter, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
         More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
         More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false)
