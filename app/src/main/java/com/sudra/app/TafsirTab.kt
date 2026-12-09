@@ -34,6 +34,9 @@ fun TafsirTab() {
     LaunchedEffect(tafIdx) {
         if (tafIdx >= 2) TafsirsData.load(tafsirContext, TafsirsData.books[tafIdx - 2].second)
     }
+    LaunchedEffect(tabIndex) {
+        if (tabIndex == 3) AsbabData.load(tafsirContext)
+    }
     var expanded by remember { mutableStateOf<Int?>(null) }
     var picker by remember { mutableStateOf(false) }
     val s = QuranData.surahByNum[surah]
@@ -146,11 +149,47 @@ fun TafsirTab() {
                     }
                 }
             }
-            else -> {
+            2 -> {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Icon(Icons.Filled.AutoStories, null, tint = Gold.copy(alpha = 0.5f), modifier = Modifier.size(44.dp))
                     Spacer(Modifier.height(10.dp))
                     Text("محتوى هذا القسم قريبًا في تحديث قادم", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, textAlign = TextAlign.Center)
+                }
+            }
+            else -> {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
+                    val muy = QuranData.muyassar[surah - 1]
+                    items(s.ayahs.size) { idx ->
+                        val ay = s.ayahs[idx]
+                        val asbab = AsbabData.asbabFor(surah, ay.nInSurah)
+                        Surface(
+                            color = NavyCard,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        ) {
+                            Column(Modifier.padding(14.dp)) {
+                                Text(
+                                    ay.text + " ﴿${arNum(ay.nInSurah)}﴾",
+                                    color = Color(0xFFEAE2D0), fontFamily = QuranFamily, fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
+                                )
+                                if (asbab.isNotEmpty()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("سبب النزول", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    asbab.forEach { seg ->
+                                        Text(seg, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                    }
+                                }
+                                val muyTxt = muy.getOrNull(idx) ?: ""
+                                if (muyTxt.isNotBlank()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("معنى الآية (الميسر)", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(muyTxt, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
