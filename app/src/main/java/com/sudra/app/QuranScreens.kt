@@ -86,6 +86,7 @@ sealed class Screen {
     object Ramadan : Screen()
     object AsbabHome : Screen()
     object QiraatHome : Screen()
+    object MutHome : Screen()
     object Sajda : Screen()
     object ReadingLog : Screen()
     object Wird : Screen()
@@ -93,6 +94,7 @@ sealed class Screen {
     data class MemorizeSession(val surah: Int) : Screen()
     data class AsbabList(val surah: Int) : Screen()
     data class QiraatList(val surah: Int) : Screen()
+    data class MutList(val surah: Int) : Screen()
     data class AdhkarList(val key: String) : Screen()
 }
 
@@ -183,6 +185,14 @@ fun RootNav() {
         )
         Screen.QiraatHome -> QiraatHomeScreen(
             onOpen = { s -> stack.add(Screen.QiraatList(s)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.MutHome -> MutHomeScreen(
+            onOpen = { s -> stack.add(Screen.MutList(s)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.MutList -> MutListScreen(
+            surahNum = current.surah,
             onBack = { stack.removeAt(stack.size - 1) }
         )
         is Screen.QiraatList -> QiraatListScreen(
