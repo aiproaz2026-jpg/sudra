@@ -32,7 +32,8 @@ jobs:
       - name: Dump compile errors
         if: failure()
         run: |
-          grep -nE "^e: |error: |Caused by|FAILURE: Build failed|Execution failed" build.log | head -n 40 | while IFS= read -r l; do echo "::error::${l:0:240}"; done || echo "::error::no matching lines in build.log"
+          grep -nE "^e: |error: |Caused by|FAILURE: Build failed|Execution failed|What went wrong|\* Where:|Could not|AAPT|resource" build.log | head -n 50 | while IFS= read -r l; do echo "::error::${l:0:240}"; done || echo "::error::no matching lines in build.log"
+          awk 'c>0&&c<25{print NR":"$0;c++} /FAILURE: Build failed/{print NR":"$0;c=1}' build.log | head -n 30 | while IFS= read -r l; do echo "::error::${l:0:240}"; done
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
