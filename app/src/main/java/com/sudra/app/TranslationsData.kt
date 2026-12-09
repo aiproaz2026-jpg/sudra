@@ -11,7 +11,8 @@ import org.json.JSONArray
  * Official multi-language Quran translations, bundled offline as gzipped
  * array-of-surahs assets (api.alquran.cloud translation editions, per-ayah):
  * Saheeh International, Pickthall (EN), Hamidullah (FR), Cortes (ES),
- * Kuliev (RU), Diyanet (TR).
+ * Kuliev (RU), Diyanet (TR), Jalandhry (UR), Indonesian MRA (ID),
+ * Muhiuddin Khan (BN), Farooq/Nadwi (HI), Fooladvand (FA), Abu Rida (DE), Ma Jian (ZH).
  */
 object TranslationsData {
     data class TransBook(val label: String, val key: String)
@@ -22,7 +23,14 @@ object TranslationsData {
         TransBook("الفرنسية · حميد الله", "fr_hamidullah"),
         TransBook("الإسبانية · كورتيس", "es_cortes"),
         TransBook("الروسية · كولييف", "ru_kuliev"),
-        TransBook("التركية · ديانت", "tr_diyanet")
+        TransBook("التركية · ديانت", "tr_diyanet"),
+        TransBook("الأوردية · جالندري", "ur_jalandhry"),
+        TransBook("الإندونيسية · وزارة الشؤون الدينية", "id_indonesian"),
+        TransBook("البنغالية · مهي الدين خان", "bn_bengali"),
+        TransBook("الهندية · فاروق خان وندي", "hi_hindi"),
+        TransBook("الفارسية · فولادوند", "fa_fooladvand"),
+        TransBook("الألمانية · أبو ريدة", "de_aburida"),
+        TransBook("الصينية · ما جيان", "zh_jian")
     )
 
     private val mutex = Mutex()
