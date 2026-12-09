@@ -123,7 +123,6 @@ object UserStore {
         if (cat.isBlank()) json.remove("$surah:$ayah") else json.put("$surah:$ayah", cat)
         prefs.edit().putString("bookmark_cats", json.toString()).apply()
     }
-}
 
     // ---- memorization (الحفظ) ----
     fun memorized(): Set<String> = prefs.getStringSet("memorized", emptySet()) ?: emptySet()
@@ -155,4 +154,5 @@ object UserStore {
     var memorizeLevel: Int
         get() = prefs.getInt("memorize_level", 2)
         set(value) { prefs.edit().putInt("memorize_level", value).apply() }
+
 }
