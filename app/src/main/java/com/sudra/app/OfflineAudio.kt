@@ -65,8 +65,13 @@ object SudraDownloads {
                         tmp.outputStream().use { out -> inp.copyTo(out) }
                         if (tmp.length() > 0) {
                             val f = SudraAudioStore.ayahFile(appContext, reciterFolder, surah, a)
-                            if (!tmp.renameTo(f)) tmp.delete()
-                        } else tmp.delete()
+                            if (!tmp.renameTo(f)) {
+                                tmp.delete()
+                            }
+                        } else {
+                            tmp.delete()
+                        }
+                        Unit
                     }
                     done = SudraAudioStore.downloadedCount(appContext, reciterFolder, surah)
                 } catch (e: Exception) {
