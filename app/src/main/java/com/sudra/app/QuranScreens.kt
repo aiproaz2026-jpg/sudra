@@ -89,6 +89,8 @@ sealed class Screen {
     object MutHome : Screen()
     object Mishkat : Screen()
     data class MishkatTopic(val idx: Int) : Screen()
+    object Library : Screen()
+    data class TafsirBook(val bookIdx: Int) : Screen()
     object Sajda : Screen()
     object ReadingLog : Screen()
     object Wird : Screen()
@@ -204,6 +206,21 @@ fun RootNav() {
         is Screen.MishkatTopic -> MishkatTopicScreen(
             idx = current.idx,
             onOpenAyah = { s, a -> stack.add(Screen.Reader(s, a)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.Library -> LibraryScreen(
+            onOpenTafsir = { i -> stack.add(Screen.TafsirBook(i)) },
+            onOpenHadith = { stack.add(Screen.HadithCollections) },
+            onOpenStories = { stack.add(Screen.Stories) },
+            onOpenMishkat = { stack.add(Screen.Mishkat) },
+            onOpenQiraat = { stack.add(Screen.QiraatHome) },
+            onOpenMut = { stack.add(Screen.MutHome) },
+            onOpenAsbab = { stack.add(Screen.AsbabHome) },
+            onOpenSajda = { stack.add(Screen.Sajda) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.TafsirBook -> TafsirBookScreen(
+            bookIdx = current.bookIdx,
             onBack = { stack.removeAt(stack.size - 1) }
         )
         is Screen.QiraatList -> QiraatListScreen(
