@@ -204,6 +204,10 @@ fun SudraShell() {
                             surahNum = cur.surah,
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
+                        Screen.Sajda -> SajdaScreen(
+                            onOpen = { su, ay -> stack.add(Screen.Reader(su, ay)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
                         else -> {}
                     }
                 }
@@ -652,7 +656,7 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
         More("رمضان", "التاريخ الهجري والإمساك والإفطار", Icons.Filled.Event, onOpenRamadan, false),
         More("أسباب النزول", "سبب نزول كل آية", Icons.Filled.History, onOpenAsbab, false),
         More("الحفظ", "وضع الحفظ والمراجعة", Icons.Filled.FitnessCenter, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
-        More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
+        More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, { stack.add(Screen.Sajda) }, false),
         More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false)
     )
     Column(Modifier.fillMaxSize().background(Navy).statusBarsPadding()) {
