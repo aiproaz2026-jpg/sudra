@@ -32,11 +32,28 @@ import kotlinx.coroutines.delay
 
 data class Reciter(val name: String, val folder: String)
 
+object SudraReciters {
+    val all = listOf(
+        Reciter("مشاري العفاسي", "Alafasy_128kbps"),
+        Reciter("عبد الباسط", "Abdul_Basit_Murattal_192kbps"),
+        Reciter("ماهر المعيقلي", "Mahir_AlMuaiqly_128kbps"),
+        Reciter("ياسر الدوسري", "Yasser_Ad-Dussary_128kbps"),
+        Reciter("عبد الرحمن السديس", "Abdurrahmaan_As-Sudais_192kbps"),
+        Reciter("محمود الحصري", "Husary_128kbps"),
+        Reciter("محمد المنشاوي", "Minshawy_Murattal_128kbps"),
+        Reciter("ناصر القطامي", "Nasser_Alqatami_128kbps")
+    )
+}
+
 object SudraPlayer {
     private var mp: MediaPlayer? = null
     var onStateChange: (() -> Unit)? = null
     var onDone: (() -> Unit)? = null
     var speed: Float = 1f
+
+    // Currently playing surah/ayah (observable, 0 = idle) for audio-synced highlight.
+    var currentSurah: Int by mutableStateOf(0)
+    var currentAyah: Int by mutableStateOf(0)
 
     fun play(url: String, onFinished: (() -> Unit)? = null) {
         stop()
@@ -65,6 +82,8 @@ object SudraPlayer {
     fun stop() {
         try { mp?.release() } catch (_: Exception) {}
         mp = null
+        currentSurah = 0
+        currentAyah = 0
         onStateChange?.invoke()
     }
 
@@ -100,16 +119,7 @@ object SudraPlayer {
 @Composable
 fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     val context = LocalContext.current
-    val reciters = listOf(
-        Reciter("مشاري العفاسي", "Alafasy_128kbps"),
-        Reciter("عبد الباسط", "Abdul_Basit_Murattal_192kbps"),
-        Reciter("ماهر المعيقلي", "Mahir_AlMuaiqly_128kbps"),
-        Reciter("ياسر الدوسري", "Yasser_Ad-Dussary_128kbps"),
-        Reciter("عبد الرحمن السديس", "Abdurrahmaan_As-Sudais_192kbps"),
-        Reciter("محمود الحصري", "Husary_128kbps"),
-        Reciter("محمد المنشاوي", "Minshawy_Murattal_128kbps"),
-        Reciter("ناصر القطامي", "Nasser_Alqatami_128kbps")
-    )
+    val reciters = SudraReciters.all
     var reciter by remember { mutableStateOf(UserStore.reciter.coerceIn(0, reciters.size - 1)) }
     val speeds = listOf(0.75f to "0.75x", 1f to "1x", 1.25f to "1.25x", 1.5f to "1.5x")
     var speedIdx by remember { mutableStateOf(UserStore.reciterSpeed.coerceIn(0, speeds.size - 1)) }
@@ -132,6 +142,8 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         curSurah = s
         curAyah = a
         UserStore.lastSurah = s
+        SudraPlayer.currentSurah = s
+        SudraPlayer.currentAyah = a
         SudraPlayer.speed = speeds[speedIdx].first
         val url = "https://everyayah.com/data/" + reciters[reciter].folder + "/" + String.format("%03d%03d", s, a) + ".mp3"
         SudraPlayer.play(url) { if (repeatAyah) playFrom(s, a) else playFrom(s, a + 1) }

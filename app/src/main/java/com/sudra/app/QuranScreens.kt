@@ -452,6 +452,13 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     val slots = remember(surah) { buildSlots(surah) }
     val listState = rememberLazyListState()
 
+    LaunchedEffect(SudraPlayer.currentSurah, SudraPlayer.currentAyah) {
+        if (SudraPlayer.currentSurah == surah.num && SudraPlayer.currentAyah >= 1) {
+            val idx = slots.indexOfFirst { it.first == 3 && it.second == SudraPlayer.currentAyah - 1 }
+            if (idx >= 0) listState.animateScrollToItem(idx)
+        }
+    }
+
     LaunchedEffect(surah) {
         if (initialAyah > 1) {
             val target = slots.indexOfFirst { it.first == 3 && it.second >= initialAyah - 1 }
@@ -592,9 +599,14 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                     }
                     else -> {
                         val a = surah.ayahs[slot.second]
+                        val playingHere = SudraPlayer.currentSurah == surah.num && SudraPlayer.currentAyah == a.nInSurah
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(
+                                    if (playingHere) Gold.copy(alpha = 0.18f) else Color.Transparent,
+                                    RoundedCornerShape(10.dp)
+                                )
                                 .clickable {
                                     if (memMode && !revealed.contains(a.nInSurah)) {
                                         revealed.add(a.nInSurah)
