@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -29,6 +30,10 @@ fun TafsirTab() {
     var surah by remember { mutableStateOf(if (UserStore.lastSurah in 1..114) UserStore.lastSurah else 1) }
     var tabIndex by remember { mutableStateOf(0) }
     var tafIdx by remember { mutableStateOf(0) }
+    val tafsirContext = LocalContext.current
+    LaunchedEffect(tafIdx) {
+        if (tafIdx >= 2) TafsirsData.load(tafsirContext, TafsirsData.books[tafIdx - 2].second)
+    }
     var expanded by remember { mutableStateOf<Int?>(null) }
     var picker by remember { mutableStateOf(false) }
     val s = QuranData.surahByNum[surah]
@@ -76,8 +81,8 @@ fun TafsirTab() {
         when (tabIndex) {
             0 -> {
                 Spacer(Modifier.height(10.dp))
-                Row(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("الميسر", "الجلالين").forEachIndexed { i, label ->
+                Row(Modifier.padding(horizontal = 14.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (listOf("الميسر", "الجلالين") + TafsirsData.books.map { it.first }).forEachIndexed { i, label ->
                         FilterChip(
                             selected = tafIdx == i,
                             onClick = { tafIdx = i },
@@ -92,7 +97,11 @@ fun TafsirTab() {
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
                     items(s.ayahs.size) { idx ->
                         val ay = s.ayahs[idx]
-                        val tafsir = if (tafIdx == 0) QuranData.muyassar[surah - 1].getOrNull(idx) ?: "" else QuranData.jalalayn[surah - 1].getOrNull(idx) ?: ""
+                        val tafsir = when (tafIdx) {
+                            0 -> QuranData.muyassar[surah - 1].getOrNull(idx) ?: ""
+                            1 -> QuranData.jalalayn[surah - 1].getOrNull(idx) ?: ""
+                            else -> TafsirsData.get(TafsirsData.books[tafIdx - 2].second, surah, idx)
+                        }
                         Surface(
                             color = NavyCard,
                             shape = RoundedCornerShape(14.dp),
