@@ -137,6 +137,7 @@ fun TafsirTab() {
                     listOf(
                         "عدد الآيات" to arNum(s.ayahs.size),
                         "النوع" to (if (s.meccan) "مكية" else "مدنية"),
+                        "ترتيب النزول" to arNum(NuzulData.of(s.num)),
                         "الجزء" to juzs.joinToString("، ") { arNum(it) },
                         "أول صفحة" to arNum(s.ayahs.first().page),
                         "آيات السجدة" to arNum(sajdas)

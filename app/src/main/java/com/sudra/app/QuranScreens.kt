@@ -245,6 +245,7 @@ fun SurahListScreen(
     }
     val lastSurah = remember { UserStore.lastSurah }
     val lastAyah = remember { UserStore.lastAyah }
+    var byNuzul by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -296,6 +297,29 @@ fun SurahListScreen(
                     .padding(6.dp)
             )
         }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(false to "ترتيب المصحف", true to "ترتيب النزول").forEach { (sel, label) ->
+                Text(
+                    text = label,
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = if (byNuzul == sel) FontWeight.Bold else FontWeight.Normal,
+                    fontSize = 13.sp,
+                    color = if (byNuzul == sel) Color.White else TextSoft,
+                    modifier = Modifier
+                        .background(
+                            if (byNuzul == sel) Gold.copy(alpha = 0.25f) else NavyCard,
+                            RoundedCornerShape(20.dp)
+                        )
+                        .clickable { byNuzul = sel }
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+        }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)
@@ -337,7 +361,9 @@ fun SurahListScreen(
                     }
                 }
             }
-            itemsIndexed(QuranData.surahs) { _, s ->
+            itemsIndexed(
+                if (byNuzul) QuranData.surahs.sortedBy { NuzulData.of(it.num) } else QuranData.surahs
+            ) { _, s ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -372,7 +398,8 @@ fun SurahListScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = s.ayahs.size.toString() + " آية · صفحة " + s.ayahs.first().page,
+                            text = s.ayahs.size.toString() + " آية · صفحة " + s.ayahs.first().page +
+                                (if (byNuzul) " · نزول " + NuzulData.of(s.num) else ""),
                             fontFamily = ElMessiriFamily,
                             fontSize = 11.sp,
                             color = TextSoft
