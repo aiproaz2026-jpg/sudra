@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -251,6 +252,7 @@ fun MushafTab(
     LaunchedEffect(Unit) { MushafIndex.build() }
     if (!MushafIndex.built) { LoadingScreen("جاري تجهيز المصحف…"); return }
     var servicesAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var transAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var showIndex by remember { mutableStateOf(false) }
     var night by remember { mutableStateOf(UserStore.mushafNight) }
     val bg = if (night) Color(0xFF0E1B2E) else mushafBgs[UserStore.mushafBg.coerceIn(0, 3)]
@@ -336,7 +338,13 @@ fun MushafTab(
     servicesAyah?.let { (s, a) ->
         AyahServicesSheet(s, a, onClose = { servicesAyah = null }, onShowTafsir = {
             servicesAyah = null
+        }, onShowTranslation = {
+            servicesAyah = null
+            transAyah = s to a
         }, onOpenReader = onOpenReader)
+    }
+    transAyah?.let { (s, a) ->
+        AyahTranslationSheet(s, a, onClose = { transAyah = null })
     }
 }
 
@@ -421,7 +429,7 @@ fun PageBlock(page: Int, fg: Color, orn: Color, byAyah: Boolean, sizeSp: Int, on
 }
 
 @Composable
-fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: () -> Unit, onOpenReader: (Int, Int) -> Unit) {
+fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: () -> Unit, onShowTranslation: () -> Unit = {}, onOpenReader: (Int, Int) -> Unit) {
     val context = LocalContext.current
     val s = QuranData.surahByNum[surah] ?: return
     val ay = s.ayahs.getOrNull(ayah - 1) ?: return
@@ -474,7 +482,7 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
                     context.startActivity(Intent.createChooser(send, "مشاركة الآية"))
                 },
                 Triple("ملاحظة", Icons.Filled.Edit) { noteText = UserStore.getNote(surah, ayah); noteOpen = true },
-                Triple("ترجمة الآية", Icons.Filled.Translate) { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }
+                Triple("ترجمة الآية", Icons.Filled.Translate) { onShowTranslation() }
             )
             actions.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -678,6 +686,76 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
                         if (m.soon) {
                             Spacer(Modifier.height(4.dp))
                             Text("قريبًا", color = Gold.copy(alpha = 0.8f), fontFamily = CairoFamily, fontSize = 10.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun AyahTranslationSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val s = QuranData.surahByNum[surah] ?: return
+    var bookIdx by remember { mutableStateOf(0) }
+    var loadedTick by remember { mutableStateOf(0) }
+    LaunchedEffect(bookIdx) {
+        val book = TranslationsData.books.getOrNull(bookIdx) ?: return@LaunchedEffect
+        if (!TranslationsData.isReady(book.key)) TranslationsData.load(context, book.key)
+        loadedTick++
+    }
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = NavyCard) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
+            Text("ترجمة الآية", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(6.dp))
+            Text("سورة ${s.name} · الآية ${arNum(ayah)}", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(10.dp))
+            Text("﴿${s.ayahs.getOrNull(ayah - 1)?.text ?: ""}﴾", color = Color.White, fontFamily = QuranFamily, fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("الترجمات", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+                Spacer(Modifier.weight(1f))
+                Text("${TranslationsData.books.size} ترجمات", color = Gold, fontFamily = CairoFamily, fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(TranslationsData.books.size) { i ->
+                    val book = TranslationsData.books[i]
+                    FilterChip(
+                        selected = bookIdx == i,
+                        onClick = { bookIdx = i },
+                        label = { Text(book.label, fontFamily = CairoFamily, fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black)
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            val book = TranslationsData.books.getOrNull(bookIdx)
+            val text = book?.let { TranslationsData.get(it.key, surah, ayah - 1) } ?: ""
+            Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(book?.label ?: "", color = Gold, fontFamily = CairoFamily, fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    if (text.isBlank()) {
+                        Text("جاري التحميل…", color = TextSoft, fontFamily = CairoFamily, fontSize = 14.sp)
+                    } else {
+                        Text(text, color = Color.White, fontFamily = CairoFamily, fontSize = 15.sp, lineHeight = 24.sp, textAlign = TextAlign.Left, modifier = Modifier.fillMaxWidth())
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        IconBtnCircle(Icons.Filled.ContentCopy, "نسخ الترجمة", Gold, Gold) {
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            cm.setPrimaryClip(ClipData.newPlainText("translation", text))
+                            Toast.makeText(context, "تم نسخ الترجمة", Toast.LENGTH_SHORT).show()
+                        }
+                        IconBtnCircle(Icons.Filled.Share, "مشاركة الترجمة", Gold, Gold) {
+                            val send = Intent(Intent.ACTION_SEND)
+                            send.type = "text/plain"
+                            send.putExtra(Intent.EXTRA_TEXT, "$text\n[سورة ${s.name}: ${ayah}] (${book?.label ?: ""})")
+                            context.startActivity(Intent.createChooser(send, "مشاركة الترجمة"))
                         }
                     }
                 }
