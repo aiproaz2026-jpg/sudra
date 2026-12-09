@@ -2,15 +2,6 @@
 
 package com.sudra.app
 
-data class ReadingTheme(val name: String, val bg: Color, val text: Color, val accent: Color)
-
-val readingThemes = listOf(
-    ReadingTheme("غروب", Navy, Color.White, Gold),
-    ReadingTheme("ليل", Color(0xFF0A0A0F), Color(0xFFE8E6E3), Color(0xFFD9B44A)),
-    ReadingTheme("كريمي", Color(0xFFF5EDDC), Color(0xFF3B2F1B), Color(0xFF9A6A1F)),
-    ReadingTheme("فاتح", Color(0xFFFAFAFA), Color(0xFF1B1B1B), Color(0xFFB08A2E))
-)
-
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -64,6 +55,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.distinctUntilChanged
+
+data class ReadingTheme(val name: String, val bg: Color, val text: Color, val accent: Color)
+
+val readingThemes = listOf(
+    ReadingTheme("غروب", Navy, Color.White, Gold),
+    ReadingTheme("ليل", Color(0xFF0A0A0F), Color(0xFFE8E6E3), Color(0xFFD9B44A)),
+    ReadingTheme("كريمي", Color(0xFFF5EDDC), Color(0xFF3B2F1B), Color(0xFF9A6A1F)),
+    ReadingTheme("فاتح", Color(0xFFFAFAFA), Color(0xFF1B1B1B), Color(0xFFB08A2E))
+)
+
 
 sealed class Screen {
     object Home : Screen()
