@@ -75,6 +75,8 @@ sealed class Screen {
     object HadithCollections : Screen()
     data class HadithList(val collectionKey: String) : Screen()
     object HadithSearch : Screen()
+    object Stories : Screen()
+    data class StoryReader(val storyId: Int) : Screen()
 }
 
 @Composable
@@ -85,7 +87,16 @@ fun RootNav() {
     when (current) {
         Screen.Home -> HomeScreen(
             onOpenQuran = { stack.add(Screen.QuranList) },
-            onOpenHadith = { stack.add(Screen.HadithCollections) }
+            onOpenHadith = { stack.add(Screen.HadithCollections) },
+            onOpenStories = { stack.add(Screen.Stories) }
+        )
+        Screen.Stories -> StoriesScreen(
+            onOpen = { id -> stack.add(Screen.StoryReader(id)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.StoryReader -> StoryScreen(
+            storyId = current.storyId,
+            onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.QuranList -> SurahListScreen(
             onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },

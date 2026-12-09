@@ -169,7 +169,7 @@ fun LogoSplashScreen() {
 data class Section(val title: String, val subtitle: String)
 
 @Composable
-fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit) {
+fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit, onOpenStories: () -> Unit = {}) {
     val sections = listOf(
         Section("القرآن الكريم", "المصحف الكامل · تفسير الميسر والجلالين · بحث"),
         Section("التفسير", "تفاسير موثوقة لكل آية"),
@@ -205,14 +205,14 @@ fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "المصحف الكامل متاح الآن · باقي الأقسام قيد البناء",
+            text = "القرآن والأحاديث والقصص متاحة الآن · باقي الأقسام قيد البناء",
             fontFamily = ElMessiriFamily,
             fontSize = 13.sp,
             color = TextSoft
         )
         Spacer(modifier = Modifier.height(24.dp))
         sections.forEach { section ->
-            val active = section.title == "القرآن الكريم" || section.title == "الأحاديث"
+            val active = section.title == "القرآن الكريم" || section.title == "الأحاديث" || section.title == "القصص"
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -221,6 +221,7 @@ fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit) {
                     .then(
                         if (section.title == "القرآن الكريم") Modifier.clickable { onOpenQuran() }
                         else if (section.title == "الأحاديث") Modifier.clickable { onOpenHadith() }
+                        else if (section.title == "القصص") Modifier.clickable { onOpenStories() }
                         else Modifier
                     )
                     .padding(horizontal = 18.dp, vertical = 14.dp),
