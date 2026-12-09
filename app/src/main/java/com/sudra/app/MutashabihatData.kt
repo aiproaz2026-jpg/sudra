@@ -83,5 +83,8 @@ object MutashabihatData {
         return t
     }
 
+    private fun readAsset(context: Context, path: String): String =
+        java.util.zip.GZIPInputStream(context.assets.open(path)).bufferedReader().use { it.readText() }
+
     fun label(r: MutRef): String = "سورة " + (QuranData.surahByNum[r.surah]?.name ?: r.surah.toString()) + " : " + arNum(r.ayah)
 }

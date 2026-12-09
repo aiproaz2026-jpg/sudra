@@ -135,7 +135,7 @@ fun SudraShell() {
                             onOpenAsbab = { stack.add(Screen.AsbabHome) },
                             onOpenSajda = { stack.add(Screen.Sajda) },
                             onOpenMemorize = { stack.add(Screen.MemorizeHome) },
-                            onOpenQiraat = { stack.add(Screen.QiraatHome) }
+                            onOpenQiraat = { stack.add(Screen.QiraatHome) },
                             onOpenMut = { stack.add(Screen.MutHome) }
                         )
                     }
