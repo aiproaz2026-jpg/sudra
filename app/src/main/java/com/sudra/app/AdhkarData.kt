@@ -60,8 +60,6 @@ object AdhkarData {
     fun resetSection(context: Context, key: String) {
         val p = prefs(context)
         val e = p.edit()
-        for (s in sections.filter { it.key == key }) { /* noop placeholder */ }
-        // unknown ids removed: we clear only the given prefix via stored ids
         val all = p.all.keys.filter { it.startsWith("$key:") }
         for (k in all) e.remove(k)
         e.apply()
