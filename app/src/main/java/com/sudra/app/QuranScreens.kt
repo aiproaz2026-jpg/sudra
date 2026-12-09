@@ -77,6 +77,9 @@ sealed class Screen {
     object HadithSearch : Screen()
     object Stories : Screen()
     data class StoryReader(val storyId: Int) : Screen()
+    object PrayerTimes : Screen()
+    object Qibla : Screen()
+    object Tasbih : Screen()
 }
 
 @Composable

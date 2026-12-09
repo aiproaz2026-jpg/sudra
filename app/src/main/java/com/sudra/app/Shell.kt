@@ -125,7 +125,9 @@ fun SudraShell() {
                             onOpenHadith = { stack.add(Screen.HadithCollections) },
                             onOpenStories = { stack.add(Screen.Stories) },
                             onOpenFav = { stack.add(Screen.Favorites) },
-                            onSettings = { showSettings = true }
+                            onSettings = { showSettings = true },
+                            onOpenPrayer = { stack.add(Screen.PrayerTimes) },
+                            onOpenTasbih = { stack.add(Screen.Tasbih) }
                         )
                     }
                 } else {
@@ -168,6 +170,16 @@ fun SudraShell() {
                         )
                         is Screen.StoryReader -> StoryScreen(
                             storyId = cur.storyId,
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.PrayerTimes -> PrayerTimesScreen(
+                            onOpenQibla = { stack.add(Screen.Qibla) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.Qibla -> QiblaScreen(
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.Tasbih -> TasbihScreen(
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         else -> {}
@@ -605,15 +617,15 @@ fun EmptyMine(text: String) {
 }
 
 @Composable
-fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit) {
+fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit) {
     val context = LocalContext.current
     data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
     val items = listOf(
         More("الأحاديث", "10 مجموعات صحيحة", Icons.Filled.Article, onOpenHadith, false),
         More("القصص", "قصص القرآن والأنبياء والسيرة", Icons.Filled.AutoStories, onOpenStories, false),
         More("المفضلة", "آياتك المحفوظة", Icons.Filled.Star, onOpenFav, false),
-        More("مواقيت الصلاة", "المواقيت والقبلة", Icons.Filled.AccessTime, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
-        More("السبحة", "مسبحة إلكترونية", Icons.Filled.Grain, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
+        More("مواقيت الصلاة", "المواقيت والقبلة", Icons.Filled.AccessTime, onOpenPrayer, false),
+        More("السبحة", "مسبحة إلكترونية", Icons.Filled.Grain, onOpenTasbih, false),
         More("الحفظ", "وضع الحفظ والمراجعة", Icons.Filled.FitnessCenter, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
         More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
         More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false)

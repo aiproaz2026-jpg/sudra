@@ -26,6 +26,26 @@ object UserStore {
         get() = prefs.getInt("theme_index", 0)
         set(value) { prefs.edit().putInt("theme_index", value).apply() }
 
+    var cityIndex: Int
+        get() = prefs.getInt("city_index", 0)
+        set(value) { prefs.edit().putInt("city_index", value).apply() }
+
+    var prayerMethod: Int
+        get() = prefs.getInt("prayer_method", 0)
+        set(value) { prefs.edit().putInt("prayer_method", value).apply() }
+
+    var tasbihCount: Int
+        get() = prefs.getInt("tasbih_count", 0)
+        set(value) { prefs.edit().putInt("tasbih_count", value).apply() }
+
+    var tasbihTarget: Int
+        get() = prefs.getInt("tasbih_target", 33)
+        set(value) { prefs.edit().putInt("tasbih_target", value).apply() }
+
+    var tasbihTotal: Int
+        get() = prefs.getInt("tasbih_total", 0)
+        set(value) { prefs.edit().putInt("tasbih_total", value).apply() }
+
     fun favoriteKey(surah: Int, ayah: Int) = "$surah:$ayah"
 
     fun favorites(): Set<String> {
