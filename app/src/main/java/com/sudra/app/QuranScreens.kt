@@ -87,6 +87,8 @@ sealed class Screen {
     object AsbabHome : Screen()
     object QiraatHome : Screen()
     object MutHome : Screen()
+    object Mishkat : Screen()
+    data class MishkatTopic(val idx: Int) : Screen()
     object Sajda : Screen()
     object ReadingLog : Screen()
     object Wird : Screen()
@@ -193,6 +195,15 @@ fun RootNav() {
         )
         is Screen.MutList -> MutListScreen(
             surahNum = current.surah,
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.Mishkat -> MishkatHomeScreen(
+            onOpen = { i -> stack.add(Screen.MishkatTopic(i)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.MishkatTopic -> MishkatTopicScreen(
+            idx = current.idx,
+            onOpenAyah = { s, a -> stack.add(Screen.Reader(s, a)) },
             onBack = { stack.removeAt(stack.size - 1) }
         )
         is Screen.QiraatList -> QiraatListScreen(
