@@ -14,6 +14,7 @@ import org.json.JSONArray
  */
 object TafsirsData {
     val books: List<Pair<String, String>> = listOf(
+        "ابن كثير" to "ibnkathir",
         "السعدي" to "saddi",
         "البغوي" to "baghawi",
         "القرطبي" to "qurtubi"
