@@ -86,7 +86,7 @@ object SudraPlayer {
         } catch (_: Exception) {}
     }
 
-    fun setSpeed(f: Float) {
+    fun applySpeed(f: Float) {
         speed = f
         try { mp?.let { it.playbackParams = it.playbackParams.setSpeed(f) } } catch (_: Exception) {}
         onStateChange?.invoke()
@@ -230,7 +230,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                         .clickable {
                             speedIdx = i
                             UserStore.reciterSpeed = i
-                            SudraPlayer.setSpeed(f)
+                            SudraPlayer.applySpeed(f)
                         }
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 )
