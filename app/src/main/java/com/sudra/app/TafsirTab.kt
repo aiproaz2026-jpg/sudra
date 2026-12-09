@@ -35,7 +35,11 @@ fun TafsirTab() {
         if (tafIdx >= 2) TafsirsData.load(tafsirContext, TafsirsData.books[tafIdx - 2].second)
     }
     LaunchedEffect(tabIndex) {
-        if (tabIndex == 3) AsbabData.load(tafsirContext)
+        if (tabIndex == 3) {
+            AsbabData.load(tafsirContext)
+            MishkatData.load(tafsirContext)
+            MutashabihatData.load(tafsirContext)
+        }
         if (tabIndex == 2) GharibData.load(tafsirContext)
     }
     var expanded by remember { mutableStateOf<Int?>(null) }
@@ -205,6 +209,8 @@ fun TafsirTab() {
                     items(s.ayahs.size) { idx ->
                         val ay = s.ayahs[idx]
                         val asbab = AsbabData.asbabFor(surah, ay.nInSurah)
+                        val topic = MishkatData.topicOf(surah, ay.nInSurah)
+                        val mutItems = MutashabihatData.itemsFor(surah, ay.nInSurah)
                         Surface(
                             color = NavyCard,
                             shape = RoundedCornerShape(14.dp),
@@ -215,12 +221,28 @@ fun TafsirTab() {
                                     ay.text + " ﴿${arNum(ay.nInSurah)}﴾",
                                     color = Color(0xFFEAE2D0), fontFamily = QuranFamily, fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
                                 )
+                                if (topic != null) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("موضوع الآية (مشكاة القرآن)", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(topic.title, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                }
                                 if (asbab.isNotEmpty()) {
                                     Spacer(Modifier.height(10.dp))
                                     Text("سبب النزول", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Spacer(Modifier.height(4.dp))
                                     asbab.forEach { seg ->
                                         Text(seg, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                    }
+                                }
+                                if (mutItems.isNotEmpty()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("مواضع التشابه اللفظي", color = Teal, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    mutItems.forEach { m ->
+                                        m.muts.forEach { g ->
+                                            Text(g.joinToString(" · ") { MutashabihatData.label(it) }, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                        }
                                     }
                                 }
                                 val muyTxt = muy.getOrNull(idx) ?: ""

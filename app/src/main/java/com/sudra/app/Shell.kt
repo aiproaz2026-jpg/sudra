@@ -560,6 +560,10 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
                     SudraPlayer.play(url) { SudraPlayer.currentAyah = 0 }
                     Toast.makeText(context, "جاري تشغيل تلاوة الآية", Toast.LENGTH_SHORT).show()
                 },
+                Triple("استماع السورة", Icons.Filled.QueueMusic) {
+                    SudraSurahPlayer.start(surah, ayah)
+                    Toast.makeText(context, "جاري تشغيل السورة من الآية ${arNum(ayah)}", Toast.LENGTH_SHORT).show()
+                },
                 Triple("تفسير الآية", Icons.Filled.MenuBook) { onShowTafsir() },
                 Triple("نسخ الآية", Icons.Filled.ContentCopy) {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

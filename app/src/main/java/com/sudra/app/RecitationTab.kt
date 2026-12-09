@@ -119,6 +119,38 @@ object SudraPlayer {
     fun active(): Boolean = mp != null
 }
 
+/** يشغّل سورة كاملة آية بآية بدءًا من آية معينة، داخل السورة نفسها فقط. */
+object SudraSurahPlayer {
+    private var chainSurah: Int = 0
+    private var chainAyah: Int = 0
+
+    fun start(surah: Int, fromAyah: Int) {
+        chainSurah = surah
+        chainAyah = fromAyah
+        playNext()
+    }
+
+    fun stop() {
+        chainSurah = 0
+        chainAyah = 0
+        SudraPlayer.stop()
+    }
+
+    private fun playNext() {
+        val s = QuranData.surahByNum[chainSurah] ?: run { stop(); return }
+        if (chainAyah > s.ayahs.size) { stop(); return }
+        val ayahNo = chainAyah
+        SudraPlayer.currentSurah = chainSurah
+        SudraPlayer.currentAyah = ayahNo
+        val folder = SudraReciters.all[UserStore.reciter.coerceIn(0, SudraReciters.all.size - 1)].folder
+        val url = String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, chainSurah, ayahNo)
+        SudraPlayer.play(url) {
+            chainAyah = ayahNo + 1
+            playNext()
+        }
+    }
+}
+
 @Composable
 fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     val context = LocalContext.current
