@@ -46,6 +46,59 @@ object UserStore {
         get() = prefs.getInt("tasbih_total", 0)
         set(value) { prefs.edit().putInt("tasbih_total", value).apply() }
 
+    // ---- سجل القراءة ----
+    private fun readLogJson(): org.json.JSONObject {
+        return try { org.json.JSONObject(prefs.getString("reading_log", "{}") ?: "{}") } catch (_: Exception) { org.json.JSONObject() }
+    }
+
+    private fun writeLogJson(j: org.json.JSONObject) {
+        prefs.edit().putString("reading_log", j.toString()).apply()
+    }
+
+    private fun todayKey(): String {
+        return java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+    }
+
+    fun recordAyahRead(surah: Int, ayah: Int) {
+        try {
+            val key = todayKey()
+            val log = readLogJson()
+            val day = log.optJSONObject(key) ?: org.json.JSONObject().also { log.put(key, it) }
+            val suras = day.optJSONObject("sur") ?: org.json.JSONObject().also { day.put("sur", it) }
+            val k = "$surah:$ayah"
+            if (!suras.has(k)) {
+                suras.put(k, 1)
+                day.put("ayat", day.optInt("ayat", 0) + 1)
+                writeLogJson(log)
+            }
+        } catch (_: Exception) {}
+    }
+
+    fun readingDayCount(dateKey: String): Int =
+        readLogJson().optJSONObject(dateKey)?.optInt("ayat", 0) ?: 0
+
+    fun readingToday(): Int = readingDayCount(todayKey())
+
+    fun readingTotalAyat(): Int {
+        var t = 0
+        val log = readLogJson()
+        val e = log.keys()
+        while (e.hasNext()) t += log.optJSONObject(e.next())?.optInt("ayat", 0) ?: 0
+        return t
+    }
+
+    fun readingStreak(): Int {
+        var streak = 0
+        val cal = java.util.Calendar.getInstance()
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        if (readingDayCount(fmt.format(cal.time)) == 0) cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
+        while (readingDayCount(fmt.format(cal.time)) > 0) {
+            streak++
+            cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
+        }
+        return streak
+    }
+
     fun favoriteKey(surah: Int, ayah: Int) = "$surah:$ayah"
 
     fun favorites(): Set<String> {

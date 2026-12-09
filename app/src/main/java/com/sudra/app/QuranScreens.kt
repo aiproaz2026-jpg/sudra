@@ -84,6 +84,7 @@ sealed class Screen {
     object Ramadan : Screen()
     object AsbabHome : Screen()
     object Sajda : Screen()
+    object ReadingLog : Screen()
     object MemorizeHome : Screen()
     data class MemorizeSession(val surah: Int) : Screen()
     data class AsbabList(val surah: Int) : Screen()
@@ -152,6 +153,9 @@ fun RootNav() {
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.Ramadan -> RamadanScreen(
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.ReadingLog -> ReadingLogScreen(
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.AsbabHome -> AsbabHomeScreen(
@@ -237,6 +241,7 @@ fun SurahListScreen(
     onOpen: (Int, Int) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenFavorites: () -> Unit,
+    onOpenReadingLog: () -> Unit = {},
     onBack: () -> Unit
 ) {
     if (!QuranData.ready) {
@@ -294,6 +299,16 @@ fun SurahListScreen(
                 color = Gold,
                 modifier = Modifier
                     .clickable { onOpenSearch() }
+                    .padding(6.dp)
+            )
+            Text(
+                text = "سجل",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 15.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onOpenReadingLog() }
                     .padding(6.dp)
             )
         }
@@ -470,7 +485,10 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
             .distinctUntilChanged()
             .collect { i ->
                 val s = slots.getOrNull(i)
-                if (s != null && s.first == 3) curIdx = s.second
+                if (s != null && s.first == 3) {
+                    curIdx = s.second
+                    surah.ayahs.getOrNull(s.second)?.let { UserStore.recordAyahRead(surah.num, it.nInSurah) }
+                }
             }
     }
     DisposableEffect(surah) {

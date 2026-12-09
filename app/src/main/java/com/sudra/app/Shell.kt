@@ -142,6 +142,7 @@ fun SudraShell() {
                             onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
                             onOpenSearch = { stack.add(Screen.Search) },
                             onOpenFavorites = { stack.add(Screen.Favorites) },
+                            onOpenReadingLog = { stack.add(Screen.ReadingLog) },
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         Screen.Search -> SearchScreen(
@@ -206,6 +207,9 @@ fun SudraShell() {
                         )
                         is Screen.AsbabList -> AsbabListScreen(
                             surahNum = cur.surah,
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.ReadingLog -> ReadingLogScreen(
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         Screen.Sajda -> SajdaScreen(
