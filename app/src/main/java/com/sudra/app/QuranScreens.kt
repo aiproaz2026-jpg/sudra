@@ -82,6 +82,8 @@ sealed class Screen {
     object Tasbih : Screen()
     object AdhkarHome : Screen()
     object Ramadan : Screen()
+    object AsbabHome : Screen()
+    data class AsbabList(val surah: Int) : Screen()
     data class AdhkarList(val key: String) : Screen()
 }
 
@@ -146,6 +148,14 @@ fun RootNav() {
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.Ramadan -> RamadanScreen(
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.AsbabHome -> AsbabHomeScreen(
+            onOpen = { surah -> stack.add(Screen.AsbabList(surah)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.AsbabList -> AsbabListScreen(
+            surahNum = current.surah,
             onBack = { stack.removeAt(stack.size - 1) }
         )
         else -> {}

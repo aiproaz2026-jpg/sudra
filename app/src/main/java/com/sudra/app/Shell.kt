@@ -129,7 +129,8 @@ fun SudraShell() {
                             onOpenPrayer = { stack.add(Screen.PrayerTimes) },
                             onOpenTasbih = { stack.add(Screen.Tasbih) },
                             onOpenAdhkar = { stack.add(Screen.AdhkarHome) },
-                            onOpenRamadan = { stack.add(Screen.Ramadan) }
+                            onOpenRamadan = { stack.add(Screen.Ramadan) },
+                            onOpenAsbab = { stack.add(Screen.AsbabHome) }
                         )
                     }
                 } else {
@@ -193,6 +194,14 @@ fun SudraShell() {
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         Screen.Ramadan -> RamadanScreen(
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.AsbabHome -> AsbabHomeScreen(
+                            onOpen = { surah -> stack.add(Screen.AsbabList(surah)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        is Screen.AsbabList -> AsbabListScreen(
+                            surahNum = cur.surah,
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         else -> {}
@@ -630,7 +639,7 @@ fun EmptyMine(text: String) {
 }
 
 @Composable
-fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit, onOpenRamadan: () -> Unit = {}) {
+fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit, onOpenRamadan: () -> Unit = {}, onOpenAsbab: () -> Unit = {}) {
     val context = LocalContext.current
     data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
     val items = listOf(
@@ -641,6 +650,7 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
         More("السبحة", "مسبحة إلكترونية", Icons.Filled.Grain, onOpenTasbih, false),
         More("الأذكار", "الصباح والمساء والنوم", Icons.Filled.Spa, onOpenAdhkar, false),
         More("رمضان", "التاريخ الهجري والإمساك والإفطار", Icons.Filled.Event, onOpenRamadan, false),
+        More("أسباب النزول", "سبب نزول كل آية", Icons.Filled.History, onOpenAsbab, false),
         More("الحفظ", "وضع الحفظ والمراجعة", Icons.Filled.FitnessCenter, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
         More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
         More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false)
