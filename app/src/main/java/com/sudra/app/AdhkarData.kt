@@ -64,3 +64,4 @@ object AdhkarData {
         for (k in all) e.remove(k)
         e.apply()
     }
+}
