@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
@@ -69,12 +71,14 @@ val ElMessiriFamily = FontFamily(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UserStore.init(this)
         setContent { SudraApp() }
     }
 }
 
 @Composable
 fun SudraApp() {
+    val context = LocalContext.current
     var stage by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
         delay(3000)
@@ -82,10 +86,14 @@ fun SudraApp() {
         delay(1800)
         stage = 2
     }
-    when (stage) {
-        0 -> CreditSplashScreen()
-        1 -> LogoSplashScreen()
-        else -> HomeScreen()
+    if (stage >= 2) {
+        LaunchedEffect(Unit) { QuranData.load(context) }
+        RootNav()
+    } else {
+        when (stage) {
+            0 -> CreditSplashScreen()
+            else -> LogoSplashScreen()
+        }
     }
 }
 
@@ -161,9 +169,9 @@ fun LogoSplashScreen() {
 data class Section(val title: String, val subtitle: String)
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(onOpenQuran: () -> Unit) {
     val sections = listOf(
-        Section("القرآن الكريم", "المصحف الكامل بالقراءات العشر"),
+        Section("القرآن الكريم", "المصحف الكامل · تفسير الميسر والجلالين · بحث"),
         Section("التفسير", "تفاسير موثوقة لكل آية"),
         Section("الأحاديث", "أحاديث صحيحة مصنفة"),
         Section("القصص", "قصص القرآن والصحابة والسيرة"),
@@ -197,18 +205,22 @@ fun HomeScreen() {
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "قيد التطوير · النسخة الأولى قريبًا",
+            text = "المصحف الكامل متاح الآن · باقي الأقسام قيد البناء",
             fontFamily = ElMessiriFamily,
             fontSize = 13.sp,
             color = TextSoft
         )
         Spacer(modifier = Modifier.height(24.dp))
         sections.forEach { section ->
+            val active = section.title == "القرآن الكريم"
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 10.dp)
                     .background(NavyCard, RoundedCornerShape(16.dp))
+                    .then(
+                        if (active) Modifier.clickable { onOpenQuran() } else Modifier
+                    )
                     .padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -230,7 +242,7 @@ fun HomeScreen() {
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "قريبًا",
+                    text = if (active) "افتح" else "قريبًا",
                     fontFamily = ElMessiriFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,

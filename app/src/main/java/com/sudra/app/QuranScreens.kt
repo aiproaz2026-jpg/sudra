@@ -1,0 +1,870 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.sudra.app
+
+import android.content.Intent
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.distinctUntilChanged
+
+sealed class Screen {
+    object Home : Screen()
+    object QuranList : Screen()
+    object Search : Screen()
+    object Favorites : Screen()
+    data class Reader(val surah: Int, val ayah: Int) : Screen()
+}
+
+@Composable
+fun RootNav() {
+    val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
+    val current = stack.last()
+    BackHandler(enabled = stack.size > 1) { stack.removeAt(stack.size - 1) }
+    when (current) {
+        Screen.Home -> HomeScreen(
+            onOpenQuran = { stack.add(Screen.QuranList) }
+        )
+        Screen.QuranList -> SurahListScreen(
+            onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
+            onOpenSearch = { stack.add(Screen.Search) },
+            onOpenFavorites = { stack.add(Screen.Favorites) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.Search -> SearchScreen(
+            onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.Favorites -> FavoritesScreen(
+            onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.Reader -> SurahReaderScreen(
+            surahNum = current.surah,
+            initialAyah = current.ayah,
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+    }
+}
+
+fun normalizeAr(s: String): String {
+    val sb = StringBuilder(s.length)
+    for (ch in s) {
+        val o = ch.code
+        if (ch == '﻿' || ch == '‍' || ch == '‌') continue
+        if (o == 0x640) continue
+        if (o in 0x610..0x61A || o in 0x64B..0x65F || o == 0x670 || o in 0x6D6..0x6ED) continue
+        sb.append(
+            when (o) {
+                0x671, 0x622, 0x623, 0x625 -> 'ا'
+                0x649 -> 'ي'
+                else -> ch
+            }
+        )
+    }
+    return sb.toString()
+}
+
+@Composable
+fun LoadingScreen(message: String) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(Navy),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            CircularProgressIndicator(color = Gold)
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = message,
+                fontFamily = ElMessiriFamily,
+                fontSize = 15.sp,
+                color = TextSoft
+            )
+        }
+    }
+}
+
+@Composable
+fun Badge(text: String, color: Color) {
+    Box(
+        modifier = Modifier
+            .background(color.copy(alpha = 0.16f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 3.dp)
+    ) {
+        Text(
+            text = text,
+            fontFamily = ElMessiriFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp,
+            color = color
+        )
+    }
+}
+
+@Composable
+fun SurahListScreen(
+    onOpen: (Int, Int) -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenFavorites: () -> Unit,
+    onBack: () -> Unit
+) {
+    if (!QuranData.ready) {
+        LoadingScreen("جارٍ تحميل المصحف…")
+        return
+    }
+    val lastSurah = remember { UserStore.lastSurah }
+    val lastAyah = remember { UserStore.lastAyah }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "‹",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onBack() }
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = "القرآن الكريم",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = "★",
+                fontFamily = ElMessiriFamily,
+                fontSize = 20.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onOpenFavorites() }
+                    .padding(6.dp)
+            )
+            Text(
+                text = "بحث",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 15.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onOpenSearch() }
+                    .padding(6.dp)
+            )
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            if (lastSurah in 1..114) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                            .background(Gold.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                            .clickable { onOpen(lastSurah, lastAyah.coerceAtLeast(1)) }
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "متابعة القراءة",
+                                fontFamily = ElMessiriFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                                color = Gold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "سورة " + surahDisplayName(lastSurah) + " · آية " + lastAyah.coerceAtLeast(1),
+                                fontFamily = ElMessiriFamily,
+                                fontSize = 12.sp,
+                                color = TextSoft
+                            )
+                        }
+                        Text(
+                            text = "‹",
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp,
+                            color = Gold
+                        )
+                    }
+                }
+            }
+            itemsIndexed(QuranData.surahs) { _, s ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .background(NavyCard, RoundedCornerShape(14.dp))
+                        .clickable { onOpen(s.num, 1) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .background(Navy.copy(alpha = 0f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = s.num.toString(),
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = Teal
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = s.name,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = Color.White
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = s.ayahs.size.toString() + " آية · صفحة " + s.ayahs.first().page,
+                            fontFamily = ElMessiriFamily,
+                            fontSize = 11.sp,
+                            color = TextSoft
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Badge(
+                        text = if (s.meccan) "مكية" else "مدنية",
+                        color = if (s.meccan) Gold else Teal
+                    )
+                }
+            }
+        }
+    }
+}
+
+fun surahDisplayName(num: Int): String {
+    val s = QuranData.surahByNum[num] ?: return ""
+    return s.name
+}
+
+private fun buildSlots(surah: Surah): List<Pair<Int, Int>> {
+    val list = ArrayList<Pair<Int, Int>>()
+    list.add(0 to 0)
+    if (surah.num != 1 && surah.num != 9) list.add(1 to 0)
+    var prevJuz = 0
+    for (i in surah.ayahs.indices) {
+        val a = surah.ayahs[i]
+        if (a.juz != prevJuz && a.nInSurah != 1) list.add(2 to a.juz)
+        prevJuz = a.juz
+        list.add(3 to i)
+    }
+    return list
+}
+
+@Composable
+fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
+    val surah = QuranData.surahByNum[surahNum]
+    if (surah == null) {
+        LoadingScreen("جارٍ تحميل المصحف…")
+        return
+    }
+    var fontSp by remember { mutableStateOf(UserStore.fontSp) }
+    var curIdx by remember { mutableStateOf((initialAyah - 1).coerceAtLeast(0)) }
+    var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    val slots = remember(surah) { buildSlots(surah) }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(surah) {
+        if (initialAyah > 1) {
+            val target = slots.indexOfFirst { it.first == 3 && it.second >= initialAyah - 1 }
+            if (target > 0) listState.scrollToItem(target)
+        }
+    }
+    LaunchedEffect(surah) {
+        snapshotFlow { listState.firstVisibleItemIndex }
+            .distinctUntilChanged()
+            .collect { i ->
+                val s = slots.getOrNull(i)
+                if (s != null && s.first == 3) curIdx = s.second
+            }
+    }
+    DisposableEffect(surah) {
+        onDispose {
+            UserStore.lastSurah = surah.num
+            UserStore.lastAyah = surah.ayahs.getOrNull(curIdx)?.nInSurah ?: 1
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "‹",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onBack() }
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = surah.name,
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = Color.White
+                )
+                Text(
+                    text = if (surah.meccan) "مكية" else "مدنية",
+                    fontFamily = ElMessiriFamily,
+                    fontSize = 11.sp,
+                    color = TextSoft
+                )
+            }
+            Row {
+                TextButton(
+                    onClick = {
+                        fontSp = (fontSp - 2).coerceAtLeast(16)
+                        UserStore.fontSp = fontSp
+                    }
+                ) { Text(text = "أ-", fontFamily = ElMessiriFamily, color = TextSoft) }
+                TextButton(
+                    onClick = {
+                        fontSp = (fontSp + 2).coerceIn(16, 44)
+                        UserStore.fontSp = fontSp
+                    }
+                ) { Text(text = "أ+", fontFamily = ElMessiriFamily, color = TextSoft) }
+            }
+        }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+        ) {
+            itemsIndexed(slots) { _, slot ->
+                when (slot.first) {
+                    0 -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                        Text(
+                            text = surah.name,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 26.sp,
+                            color = Gold,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Badge(
+                            text = (if (surah.meccan) "مكية" else "مدنية") + " · " + surah.ayahs.size + " آية",
+                            color = Teal
+                        )
+                    }
+                    1 -> Text(
+                        text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+                        fontFamily = ElMessiriFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        color = Gold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                    )
+                    2 -> Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "الجزء " + slot.second,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 13.sp,
+                            color = Teal
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(1.dp)
+                                .background(Teal.copy(alpha = 0.25f))
+                        )
+                    }
+                    else -> {
+                        val a = surah.ayahs[slot.second]
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { selected = Pair(surah.num, a.nInSurah) }
+                                .padding(vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = buildAnnotatedString {
+                                    append(a.text)
+                                    withStyle(
+                                        SpanStyle(
+                                            color = Gold,
+                                            fontFamily = ElMessiriFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = (fontSp * 0.72f).sp
+                                        )
+                                    ) { append(" ﴿" + a.nInSurah + "﴾") }
+                                },
+                                fontFamily = CairoFamily,
+                                fontSize = fontSp.sp,
+                                lineHeight = (fontSp * 1.9f).sp,
+                                textAlign = TextAlign.Justify,
+                                color = Color.White
+                            )
+                            if (a.sajda) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "۩ سجدة",
+                                    fontFamily = ElMessiriFamily,
+                                    fontSize = 12.sp,
+                                    color = Gold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    val sel = selected
+    if (sel != null) {
+        TafsirSheet(surahNum = sel.first, ayahNum = sel.second, onDismiss = { selected = null })
+    }
+}
+
+@Composable
+fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val surah = QuranData.surahByNum[surahNum]
+    if (surah == null) return
+    val idx = ayahNum - 1
+    val ayah = surah.ayahs.getOrNull(idx) ?: return
+    var tab by remember { mutableStateOf(0) }
+    var fav by remember { mutableStateOf(UserStore.isFavorite(surahNum, ayahNum)) }
+    var note by remember { mutableStateOf(UserStore.getNote(surahNum, ayahNum)) }
+    var noteSaved by remember { mutableStateOf(false) }
+    val tafsirText = QuranData.tafsirFor(tab, surahNum, ayahNum)
+
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = NavyCard) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 620.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp)
+        ) {
+            Text(
+                text = surah.name + " · آية " + ayahNum,
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                color = Teal
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = ayah.text,
+                fontFamily = CairoFamily,
+                fontSize = 20.sp,
+                lineHeight = 38.sp,
+                color = Color.White,
+                textAlign = TextAlign.Justify
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { tab = 0 }) {
+                    Text(
+                        text = "التفسير الميسر",
+                        fontFamily = ElMessiriFamily,
+                        fontWeight = if (tab == 0) FontWeight.Bold else FontWeight.Normal,
+                        color = if (tab == 0) Gold else TextSoft
+                    )
+                }
+                TextButton(onClick = { tab = 1 }) {
+                    Text(
+                        text = "الجلالين",
+                        fontFamily = ElMessiriFamily,
+                        fontWeight = if (tab == 1) FontWeight.Bold else FontWeight.Normal,
+                        color = if (tab == 1) Gold else TextSoft
+                    )
+                }
+            }
+            Text(
+                text = tafsirText,
+                fontFamily = CairoFamily,
+                fontSize = 16.sp,
+                lineHeight = 30.sp,
+                color = Color(0xFFE6EDF5),
+                textAlign = TextAlign.Justify
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (fav) "★ مفضلة" else "☆ أضف للمفضلة",
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    color = Gold,
+                    modifier = Modifier
+                        .clickable { fav = UserStore.toggleFavorite(surahNum, ayahNum) }
+                        .padding(vertical = 6.dp, horizontal = 4.dp)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "مشاركة",
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    color = Teal,
+                    modifier = Modifier
+                        .clickable {
+                            val label = if (tab == 0) "التفسير الميسر" else "تفسير الجلالين"
+                            val body = ayah.text +
+                                " (سورة " + surah.name + "، آية " + ayahNum + ")" +
+                                "\n" + label + ":\n" + tafsirText
+                            val send = Intent(Intent.ACTION_SEND)
+                            send.type = "text/plain"
+                            send.putExtra(Intent.EXTRA_TEXT, body)
+                            context.startActivity(Intent.createChooser(send, "مشاركة الآية"))
+                        }
+                        .padding(vertical = 6.dp, horizontal = 4.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "ملاحظتك على الآية",
+                fontFamily = ElMessiriFamily,
+                fontSize = 13.sp,
+                color = TextSoft
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it; noteSaved = false },
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 15.sp, color = Color.White),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Gold,
+                    unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
+                ),
+                placeholder = { Text(text = "اكتب ملاحظة…", fontFamily = CairoFamily, color = TextSoft) },
+                minLines = 1
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = if (noteSaved) "حفظت ✓" else "حفظ الملاحظة",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp,
+                color = if (noteSaved) Teal else Gold,
+                modifier = Modifier
+                    .clickable {
+                        UserStore.setNote(surahNum, ayahNum, note)
+                        noteSaved = true
+                    }
+                    .padding(vertical = 6.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
+    if (!QuranData.ready) {
+        LoadingScreen("جارٍ تحميل المصحف…")
+        return
+    }
+    var query by remember { mutableStateOf("") }
+    val normTexts = remember {
+        QuranData.surahs.flatMap { s -> s.ayahs.map { normalizeAr(it.text) } }
+    }
+    val results = remember(query) {
+        val nq = normalizeAr(query)
+        if (nq.length < 2) return@remember emptyList<Pair<Int, Int>>()
+        val out = ArrayList<Pair<Int, Int>>()
+        for (i in normTexts.indices) {
+            if (normTexts[i].contains(nq)) {
+                var surahNum = 1
+                var ayahNum = 1
+                var offset = 0
+                for (s in QuranData.surahs) {
+                    if (i < offset + s.ayahs.size) {
+                        surahNum = s.num
+                        ayahNum = i - offset + 1
+                        break
+                    }
+                    offset += s.ayahs.size
+                }
+                out.add(Pair(surahNum, ayahNum))
+                if (out.size >= 200) break
+            }
+        }
+        out
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "‹",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onBack() }
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = "البحث في المصحف",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 19.sp,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 17.sp, color = Color.White),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Gold,
+                unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
+            ),
+            placeholder = { Text(text = "اكتب كلمة من الآية…", fontFamily = CairoFamily, color = TextSoft) },
+            singleLine = true
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        if (results.isEmpty() && normalizeAr(query).length >= 2) {
+            Text(
+                text = "مفيش نتايج مطابقة",
+                fontFamily = ElMessiriFamily,
+                fontSize = 14.sp,
+                color = TextSoft,
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp)
+            )
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            itemsIndexed(results) { _, r ->
+                val s = QuranData.surahByNum[r.first] ?: return@itemsIndexed
+                val a = s.ayahs.getOrNull(r.second - 1) ?: return@itemsIndexed
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .background(NavyCard, RoundedCornerShape(14.dp))
+                        .clickable { onOpen(s.num, a.nInSurah) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = s.name + " · آية " + a.nInSurah,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = Gold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = a.text,
+                            fontFamily = CairoFamily,
+                            fontSize = 15.sp,
+                            lineHeight = 27.sp,
+                            color = Color.White,
+                            maxLines = 3
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun FavoritesScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
+    if (!QuranData.ready) {
+        LoadingScreen("جارٍ تحميل المصحف…")
+        return
+    }
+    val favs = remember { UserStore.favorites().mapNotNull { k ->
+        val parts = k.split(":")
+        if (parts.size == 2) {
+            val s = parts[0].toIntOrNull()
+            val a = parts[1].toIntOrNull()
+            if (s != null && a != null) Pair(s, a) else null
+        } else null
+    }.sorted() }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "‹",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onBack() }
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = "المفضلة",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 19.sp,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        if (favs.isEmpty()) {
+            Text(
+                text = "لسه مفيش آيات في المفضلة. افتح أي آية واضغط ☆ أضف للمفضلة.",
+                fontFamily = ElMessiriFamily,
+                fontSize = 14.sp,
+                color = TextSoft,
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp)
+            )
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            itemsIndexed(favs) { _, f ->
+                val s = QuranData.surahByNum[f.first] ?: return@itemsIndexed
+                val a = s.ayahs.getOrNull(f.second - 1) ?: return@itemsIndexed
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .background(NavyCard, RoundedCornerShape(14.dp))
+                        .clickable { onOpen(s.num, a.nInSurah) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = s.name + " · آية " + a.nInSurah,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = Gold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = a.text,
+                            fontFamily = CairoFamily,
+                            fontSize = 15.sp,
+                            lineHeight = 27.sp,
+                            color = Color.White,
+                            maxLines = 3
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
