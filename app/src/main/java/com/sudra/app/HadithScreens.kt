@@ -136,9 +136,13 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
     val context = LocalContext.current
     var hadiths by remember { mutableStateOf<List<String>?>(null) }
     var filter by remember { mutableStateOf("") }
+    var showEn by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     LaunchedEffect(collectionKey) {
         hadiths = HadithData.loadCollection(context, collectionKey)
+    }
+    LaunchedEffect(collectionKey, showEn) {
+        if (showEn) HadithData.loadTranslations(context, collectionKey)
     }
     LaunchedEffect(hadiths, initialHadith) {
         val l = hadiths
@@ -174,6 +178,14 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                 fontSize = 18.sp,
                 color = Color.White,
                 modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = if (showEn) "إخفاء الترجمة" else "English",
+                fontFamily = CairoFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                color = Gold,
+                modifier = Modifier.clickable { showEn = !showEn }.padding(8.dp)
             )
         }
         val list = hadiths
@@ -231,6 +243,19 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                             lineHeight = 30.sp,
                             color = Color.White
                         )
+                        if (showEn) {
+                            val en = HadithData.transFor(collectionKey, number - 1)
+                            if (en.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = en,
+                                    fontFamily = CairoFamily,
+                                    fontSize = 14.sp,
+                                    lineHeight = 24.sp,
+                                    color = TextSoft
+                                )
+                            }
+                        }
                         Spacer(modifier = Modifier.height(8.dp))
                         Row {
                             Text(
