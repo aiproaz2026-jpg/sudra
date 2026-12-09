@@ -41,7 +41,10 @@ object SudraReciters {
         Reciter("عبد الرحمن السديس", "Abdurrahmaan_As-Sudais_192kbps"),
         Reciter("محمود الحصري", "Husary_128kbps"),
         Reciter("محمد المنشاوي", "Minshawy_Murattal_128kbps"),
-        Reciter("ناصر القطامي", "Nasser_Alqatami_128kbps")
+        Reciter("ناصر القطامي", "Nasser_Alqatami_128kbps"),
+        Reciter("سعود الشريم", "Saood_ash-Shuraym_128kbps"),
+        Reciter("عبد الباسط المجود", "Abdul_Basit_Mujawwad_128kbps"),
+        Reciter("المنشاوي المجود", "Minshawy_Mujawwad_192kbps")
     )
 }
 
@@ -272,8 +275,9 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         Spacer(Modifier.height(16.dp))
         Text("تلاوات مختارة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(1 to "الفاتحة", 36 to "يس", 55 to "الرحمن", 67 to "الملك", 18 to "الكهف").forEach { (n, label) ->
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(listOf(1 to "الفاتحة", 18 to "الكهف", 36 to "يس", 44 to "الدخان", 55 to "الرحمن", 56 to "الواقعة", 67 to "الملك", 77 to "المرسلات", 78 to "النبأ").size) { i ->
+                val (n, label) = listOf(1 to "الفاتحة", 18 to "الكهف", 36 to "يس", 44 to "الدخان", 55 to "الرحمن", 56 to "الواقعة", 67 to "الملك", 77 to "المرسلات", 78 to "النبأ")[i]
                 Surface(color = NavyCard, shape = RoundedCornerShape(50), modifier = Modifier.clickable { playFrom(n, 1) }) {
                     Text(label, color = Gold, fontFamily = CairoFamily, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                 }
@@ -312,8 +316,14 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                     IconButton(onClick = { SudraPlayer.seekBy(-10000) }) {
                         Icon(Icons.Filled.Replay10, null, tint = TextSoft, modifier = Modifier.size(24.dp))
                     }
+                    IconButton(onClick = { playFrom(curSurah, (curAyah - 1).coerceAtLeast(1)) }) {
+                        Icon(Icons.Filled.SkipPrevious, null, tint = TextSoft, modifier = Modifier.size(24.dp))
+                    }
                     IconButton(onClick = { SudraPlayer.toggle() }) {
                         Icon(if (SudraPlayer.playing()) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Gold, modifier = Modifier.size(30.dp))
+                    }
+                    IconButton(onClick = { playFrom(curSurah, curAyah + 1) }) {
+                        Icon(Icons.Filled.SkipNext, null, tint = TextSoft, modifier = Modifier.size(24.dp))
                     }
                     IconButton(onClick = { SudraPlayer.seekBy(10000) }) {
                         Icon(Icons.Filled.Forward10, null, tint = TextSoft, modifier = Modifier.size(24.dp))
