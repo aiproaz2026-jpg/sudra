@@ -781,14 +781,14 @@ fun FavoritesScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
         LoadingScreen("جارٍ تحميل المصحف…")
         return
     }
-    val favs = remember { UserStore.favorites().mapNotNull { k ->
+    val favs: List<Pair<Int, Int>> = remember { UserStore.favorites().mapNotNull { k ->
         val parts = k.split(":")
         if (parts.size == 2) {
             val s = parts[0].toIntOrNull()
             val a = parts[1].toIntOrNull()
             if (s != null && a != null) Pair(s, a) else null
         } else null
-    }.sorted() }
+    }.sortedWith(compareBy({ it.first }, { it.second })) }
     Column(
         modifier = Modifier
             .fillMaxSize()
