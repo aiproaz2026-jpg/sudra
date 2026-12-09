@@ -520,11 +520,11 @@ private fun buildSlots(surah: Surah): List<Pair<Int, Int>> {
     return list
 }
 
-@Composable
 /** لون عائلة مشكاة من نصه الست عشري. */
 fun mushafFamColor(hex: String): Color =
     try { Color(android.graphics.Color.parseColor(hex)) } catch (e: Exception) { Gold }
 
+@Composable
 fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     val surah = QuranData.surahByNum[surahNum]
     if (surah == null) {
