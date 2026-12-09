@@ -63,6 +63,7 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
     var nowMinute by remember { mutableStateOf(currentMinuteOfDay()) }
     val alertCtx = LocalContext.current
     var alerts by remember { mutableStateOf(UserStore.prayerAlerts) }
+    var preAlert by remember { mutableStateOf(UserStore.prayerPreAlert) }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) {
             alerts = false
@@ -189,6 +190,39 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
+        if (alerts) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .background(NavyCard, RoundedCornerShape(18.dp))
+                    .padding(horizontal = 18.dp, vertical = 10.dp)
+            ) {
+                Text(text = "تنبيه قبل الصلاة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0 to "بدون", 10 to "قبل ١٠ دقائق", 30 to "قبل ٣٠ دقيقة").forEach { opt ->
+                        val on = preAlert == opt.first
+                        Text(
+                            text = opt.second,
+                            fontFamily = CairoFamily,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (on) Color.Black else Gold,
+                            modifier = Modifier
+                                .background(if (on) Gold else Navy.copy(alpha = 0.45f), RoundedCornerShape(50))
+                                .clickable {
+                                    preAlert = opt.first
+                                    UserStore.prayerPreAlert = opt.first
+                                    if (UserStore.prayerAlerts) PrayerReminder.reschedule(alertCtx)
+                                }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()

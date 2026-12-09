@@ -29,6 +29,18 @@ object PrayerReminder {
         )
     }
 
+    private fun pendingPre(context: Context, code: Int, seed: Int, minutes: Int): PendingIntent {
+        val it = Intent(context, PrayerAlarmReceiver::class.java)
+            .putExtra("idx", code)
+            .putExtra("seed", seed)
+            .putExtra("pre", true)
+            .putExtra("premin", minutes)
+        return PendingIntent.getBroadcast(
+            context, 100 + code, it,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
     private fun timeOfDayMs(base: Calendar, hours: Double): Long {
         val minutes = ((hours * 60.0).toInt() + 1440) % 1440
         val c = base.clone() as Calendar
@@ -51,6 +63,7 @@ object PrayerReminder {
     fun cancel(context: Context) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         for (i in notifyIdx) am.cancel(pending(context, i, 0))
+        for (i in notifyIdx) am.cancel(pendingPre(context, i, 0, 0))
     }
 
     fun reschedule(context: Context) {
@@ -70,6 +83,11 @@ object PrayerReminder {
             val at = timeOfDayMs(cal, times[i])
             if (at > now + 60_000L) {
                 setAlarm(am, context, at, pending(context, i, (at / 1000).toInt()))
+                val pre = UserStore.prayerPreAlert
+                if (pre > 0) {
+                    val preAt = at - pre * 60_000L
+                    if (preAt > now + 60_000L) setAlarm(am, context, preAt, pendingPre(context, i, (preAt / 1000).toInt(), pre))
+                }
                 scheduled = true
                 break
             }
@@ -81,6 +99,11 @@ object PrayerReminder {
             val t2 = PrayerEngine.times(y2, m2, d2, city.lat, city.lon, tz2, fajrA, ishaA)
             val at = timeOfDayMs(tmr, t2[0])
             setAlarm(am, context, at, pending(context, 0, (at / 1000).toInt()))
+            val pre2 = UserStore.prayerPreAlert
+            if (pre2 > 0) {
+                val preAt2 = at - pre2 * 60_000L
+                if (preAt2 > now + 60_000L) setAlarm(am, context, preAt2, pendingPre(context, 0, (preAt2 / 1000).toInt(), pre2))
+            }
         }
     }
 
@@ -108,17 +131,20 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             UserStore.init(context)
             if (!UserStore.prayerAlerts) return
             val idx = intent.getIntExtra("idx", 0)
+            val isPre = intent.getBooleanExtra("pre", false)
+            val premin = intent.getIntExtra("premin", 0)
             val name = PrayerReminder.prayerName(idx)
             val city = PrayerEngine.cities[UserStore.cityIndex.coerceIn(0, PrayerEngine.cities.size - 1)]
             PrayerReminder.ensureChannel(context)
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val title = if (isPre) "متبقي ${arNum(premin)} دقيقة على صلاة $name" else "حان الآن موعد صلاة $name"
             val notif = NotificationCompat.Builder(context, "prayers")
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("حان الآن موعد صلاة $name")
+                .setContentTitle(title)
                 .setContentText("حسب مواقيت ${city.name}")
                 .setAutoCancel(true)
                 .build()
-            nm.notify(1000 + idx, notif)
+            nm.notify(if (isPre) 2000 + idx else 1000 + idx, notif)
             PrayerReminder.reschedule(context)
         } catch (_: Exception) {
         }

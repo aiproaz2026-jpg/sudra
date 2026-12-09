@@ -38,6 +38,10 @@ object UserStore {
         get() = prefs.getBoolean("prayer_alerts", false)
         set(value) { prefs.edit().putBoolean("prayer_alerts", value).apply() }
 
+    var prayerPreAlert: Int
+        get() = prefs.getInt("prayer_pre_alert", 0)
+        set(value) { prefs.edit().putInt("prayer_pre_alert", value).apply() }
+
     var tasbihCount: Int
         get() = prefs.getInt("tasbih_count", 0)
         set(value) { prefs.edit().putInt("tasbih_count", value).apply() }
