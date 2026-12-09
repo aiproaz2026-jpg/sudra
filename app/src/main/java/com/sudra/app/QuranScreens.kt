@@ -2,6 +2,15 @@
 
 package com.sudra.app
 
+data class ReadingTheme(val name: String, val bg: Color, val text: Color, val accent: Color)
+
+val readingThemes = listOf(
+    ReadingTheme("غروب", Navy, Color.White, Gold),
+    ReadingTheme("ليل", Color(0xFF0A0A0F), Color(0xFFE8E6E3), Color(0xFFD9B44A)),
+    ReadingTheme("كريمي", Color(0xFFF5EDDC), Color(0xFF3B2F1B), Color(0xFF9A6A1F)),
+    ReadingTheme("فاتح", Color(0xFFFAFAFA), Color(0xFF1B1B1B), Color(0xFFB08A2E))
+)
+
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -350,6 +359,10 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
         return
     }
     var fontSp by remember { mutableStateOf(UserStore.fontSp) }
+    var themeIdx by remember { mutableStateOf(UserStore.themeIndex) }
+    var memMode by remember { mutableStateOf(false) }
+    val revealed = remember(surah) { mutableStateListOf<Int>() }
+    val th = readingThemes[themeIdx.coerceIn(0, readingThemes.size - 1)]
     var curIdx by remember { mutableStateOf((initialAyah - 1).coerceAtLeast(0)) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val slots = remember(surah) { buildSlots(surah) }
@@ -379,7 +392,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Navy)
+            .background(th.bg)
             .statusBarsPadding()
     ) {
         Row(
@@ -415,6 +428,18 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                 )
             }
             Row {
+                TextButton(
+                    onClick = {
+                        memMode = !memMode
+                        revealed.clear()
+                    }
+                ) { Text(text = if (memMode) "إظهار" else "الحفظ", fontFamily = ElMessiriFamily, color = if (memMode) th.accent else TextSoft) }
+                TextButton(
+                    onClick = {
+                        themeIdx = (themeIdx + 1) % readingThemes.size
+                        UserStore.themeIndex = themeIdx
+                    }
+                ) { Text(text = "اللون", fontFamily = ElMessiriFamily, color = TextSoft) }
                 TextButton(
                     onClick = {
                         fontSp = (fontSp - 2).coerceAtLeast(16)
@@ -486,34 +511,62 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { selected = Pair(surah.num, a.nInSurah) }
+                                .clickable {
+                                    if (memMode && !revealed.contains(a.nInSurah)) {
+                                        revealed.add(a.nInSurah)
+                                    } else {
+                                        selected = Pair(surah.num, a.nInSurah)
+                                    }
+                                }
                                 .padding(vertical = 8.dp)
                         ) {
-                            Text(
-                                text = buildAnnotatedString {
-                                    append(a.text)
-                                    withStyle(
-                                        SpanStyle(
-                                            color = Gold,
-                                            fontFamily = ElMessiriFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = (fontSp * 0.72f).sp
-                                        )
-                                    ) { append(" ﴿" + a.nInSurah + "﴾") }
-                                },
-                                fontFamily = CairoFamily,
-                                fontSize = fontSp.sp,
-                                lineHeight = (fontSp * 1.9f).sp,
-                                textAlign = TextAlign.Justify,
-                                color = Color.White
-                            )
+                            if (memMode && !revealed.contains(a.nInSurah)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "﴿" + a.nInSurah + "﴾",
+                                        fontFamily = ElMessiriFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = (fontSp * 0.72f).sp,
+                                        color = th.accent
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = "اضغط لكشف الآية",
+                                        fontFamily = ElMessiriFamily,
+                                        fontSize = (fontSp * 0.55f).sp,
+                                        color = th.text.copy(alpha = 0.45f)
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    text = buildAnnotatedString {
+                                        append(a.text)
+                                        withStyle(
+                                            SpanStyle(
+                                                color = th.accent,
+                                                fontFamily = ElMessiriFamily,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = (fontSp * 0.72f).sp
+                                            )
+                                        ) { append(" ﴿" + a.nInSurah + "﴾") }
+                                    },
+                                    fontFamily = CairoFamily,
+                                    fontSize = fontSp.sp,
+                                    lineHeight = (fontSp * 1.9f).sp,
+                                    textAlign = TextAlign.Justify,
+                                    color = th.text
+                                )
+                            }
                             if (a.sajda) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "۩ سجدة",
                                     fontFamily = ElMessiriFamily,
                                     fontSize = 12.sp,
-                                    color = Gold
+                                    color = th.accent
                                 )
                             }
                         }
