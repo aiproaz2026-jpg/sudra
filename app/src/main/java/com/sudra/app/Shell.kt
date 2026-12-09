@@ -130,7 +130,8 @@ fun SudraShell() {
                             onOpenTasbih = { stack.add(Screen.Tasbih) },
                             onOpenAdhkar = { stack.add(Screen.AdhkarHome) },
                             onOpenRamadan = { stack.add(Screen.Ramadan) },
-                            onOpenAsbab = { stack.add(Screen.AsbabHome) }
+                            onOpenAsbab = { stack.add(Screen.AsbabHome) },
+                            onOpenSajda = { stack.add(Screen.Sajda) }
                         )
                     }
                 } else {
@@ -643,7 +644,7 @@ fun EmptyMine(text: String) {
 }
 
 @Composable
-fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit, onOpenRamadan: () -> Unit = {}, onOpenAsbab: () -> Unit = {}) {
+fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit, onOpenRamadan: () -> Unit = {}, onOpenAsbab: () -> Unit = {}, onOpenSajda: () -> Unit = {}) {
     val context = LocalContext.current
     data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
     val items = listOf(
@@ -656,7 +657,7 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
         More("رمضان", "التاريخ الهجري والإمساك والإفطار", Icons.Filled.Event, onOpenRamadan, false),
         More("أسباب النزول", "سبب نزول كل آية", Icons.Filled.History, onOpenAsbab, false),
         More("الحفظ", "وضع الحفظ والمراجعة", Icons.Filled.FitnessCenter, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
-        More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, { stack.add(Screen.Sajda) }, false),
+        More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, onOpenSajda, false),
         More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false)
     )
     Column(Modifier.fillMaxSize().background(Navy).statusBarsPadding()) {
