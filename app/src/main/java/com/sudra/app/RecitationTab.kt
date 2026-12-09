@@ -114,6 +114,21 @@ object SudraPlayer {
         try { mp?.let { it.playbackParams = it.playbackParams.setSpeed(f) } } catch (_: Exception) {}
         onStateChange?.invoke()
     }
+
+    @Volatile var sleepUntil: Long = 0L
+
+    fun setSleepTimer(minutes: Int) {
+        cancelSleepTimer()
+        if (minutes <= 0) return
+        val deadline = System.currentTimeMillis() + minutes * 60_000L
+        sleepUntil = deadline
+        Thread {
+            try { Thread.sleep(minutes * 60_000L) } catch (_: Exception) { return@Thread }
+            if (sleepUntil == deadline) { sleepUntil = 0L; stop() }
+        }.apply { isDaemon = true; start() }
+    }
+
+    fun cancelSleepTimer() { sleepUntil = 0L }
     fun playing(): Boolean = try { mp?.isPlaying == true } catch (_: Exception) { false }
     fun pos(): Int = try { mp?.currentPosition ?: 0 } catch (_: Exception) { 0 }
     fun dur(): Int = try { mp?.duration ?: 0 } catch (_: Exception) { 0 }
@@ -138,6 +153,8 @@ object SudraSurahPlayer {
     }
 
     private fun playNext() {
+        val su = SudraPlayer.sleepUntil
+        if (su in 1..System.currentTimeMillis()) { stop(); return }
         val s = QuranData.surahByNum[chainSurah] ?: run { stop(); return }
         if (chainAyah > s.ayahs.size) { stop(); return }
         val ayahNo = chainAyah
@@ -164,6 +181,8 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     var speedIdx by remember { mutableStateOf(UserStore.reciterSpeed.coerceIn(0, speeds.size - 1)) }
     var repeatAyah by remember { mutableStateOf(UserStore.reciterRepeat) }
     var autoNext by remember { mutableStateOf(UserStore.reciterAutoNext) }
+    val sleepOpts = listOf(0, 10, 20, 30, 60)
+    var sleepIdx by remember { mutableStateOf(0) }
     var query by remember { mutableStateOf("") }
     var curSurah by remember { mutableStateOf(0) }
     var curAyah by remember { mutableStateOf(1) }
@@ -173,6 +192,8 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         onDispose { SudraPlayer.onStateChange = null }
     }
     fun playFrom(s: Int, a: Int) {
+        val su = SudraPlayer.sleepUntil
+        if (su in 1..System.currentTimeMillis()) { SudraPlayer.stop(); curSurah = 0; return }
         val count = QuranData.surahByNum[s]?.ayahs?.size ?: return
         if (a > count) {
             if (autoNext && s < 114) { playFrom(s + 1, 1) } else { SudraPlayer.stop(); curSurah = 0 }
@@ -399,6 +420,19 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                     }
                     IconButton(onClick = { SudraPlayer.seekBy(10000) }) {
                         Icon(Icons.Filled.Forward10, null, tint = TextSoft, modifier = Modifier.size(24.dp))
+                    }
+                    if (sleepIdx > 0) {
+                        Text(
+                            text = "${arNum(sleepOpts[sleepIdx])} د",
+                            color = Gold, fontFamily = CairoFamily, fontSize = 11.sp, fontWeight = FontWeight.Bold
+                        )
+                    }
+                    IconButton(onClick = {
+                        sleepIdx = (sleepIdx + 1) % sleepOpts.size
+                        val m = sleepOpts[sleepIdx]
+                        if (m > 0) SudraPlayer.setSleepTimer(m) else SudraPlayer.cancelSleepTimer()
+                    }) {
+                        Icon(Icons.Filled.Timer, null, tint = if (sleepIdx > 0) Gold else TextSoft, modifier = Modifier.size(22.dp))
                     }
                     Column(Modifier.weight(1f)) {
                         Text("سورة ${s?.name} · الآية ${arNum(curAyah)}", color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp, fontWeight = FontWeight.Bold)
