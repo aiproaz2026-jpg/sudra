@@ -25,3 +25,7 @@ val CairoFamily = FontFamily(
         variationSettings = FontVariation.Settings(FontVariation.weight(700))
     )
 )
+
+val QuranFamily = FontFamily(
+    Font(R.font.amiriquran, weight = FontWeight.Normal)
+)

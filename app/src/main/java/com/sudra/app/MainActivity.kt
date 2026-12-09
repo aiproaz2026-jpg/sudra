@@ -88,7 +88,7 @@ fun SudraApp() {
     }
     if (stage >= 2) {
         LaunchedEffect(Unit) { QuranData.load(context) }
-        RootNav()
+        SudraShell()
     } else {
         when (stage) {
             0 -> CreditSplashScreen()

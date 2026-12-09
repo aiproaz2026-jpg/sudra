@@ -64,4 +64,43 @@ object UserStore {
             prefs.edit().putString(noteKey(surah, ayah), text).apply()
         }
     }
+
+    var mushafNight: Boolean
+        get() = prefs.getBoolean("mushaf_night", false)
+        set(value) { prefs.edit().putBoolean("mushaf_night", value).apply() }
+
+    var mushafBg: Int
+        get() = prefs.getInt("mushaf_bg", 0)
+        set(value) { prefs.edit().putInt("mushaf_bg", value).apply() }
+
+    var mushafByAyah: Boolean
+        get() = prefs.getBoolean("mushaf_byayah", false)
+        set(value) { prefs.edit().putBoolean("mushaf_byayah", value).apply() }
+
+    var mushafVertical: Boolean
+        get() = prefs.getBoolean("mushaf_vertical", false)
+        set(value) { prefs.edit().putBoolean("mushaf_vertical", value).apply() }
+
+    var reciter: Int
+        get() = prefs.getInt("reciter", 0)
+        set(value) { prefs.edit().putInt("reciter", value).apply() }
+
+    var lastPage: Int
+        get() = prefs.getInt("last_page", 1)
+        set(value) { prefs.edit().putInt("last_page", value).apply() }
+
+    private fun catJson(): org.json.JSONObject {
+        val raw = prefs.getString("bookmark_cats", "{}") ?: "{}"
+        return try { org.json.JSONObject(raw) } catch (e: Exception) { org.json.JSONObject() }
+    }
+
+    fun bookmarkCat(surah: Int, ayah: Int): String {
+        return catJson().optString("$surah:$ayah", "")
+    }
+
+    fun setBookmarkCat(surah: Int, ayah: Int, cat: String) {
+        val json = catJson()
+        if (cat.isBlank()) json.remove("$surah:$ayah") else json.put("$surah:$ayah", cat)
+        prefs.edit().putString("bookmark_cats", json.toString()).apply()
+    }
 }

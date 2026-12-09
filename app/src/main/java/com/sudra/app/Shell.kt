@@ -1,0 +1,644 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+
+package com.sudra.app
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+
+val mushafBgs = listOf(
+    Color(0xFFF7EFE0), Color(0xFFFDFBF4), Color(0xFFF1E4CB), Color(0xFFEFE7D8)
+)
+val bookmarkCats = listOf("قراءة", "مراجعة", "حفظ", "تدبر")
+val catColors = mapOf(
+    "قراءة" to Color(0xFF3D7BFF),
+    "مراجعة" to Color(0xFF2ED0BE),
+    "حفظ" to Color(0xFFE05252),
+    "تدبر" to Color(0xFFE4B23E)
+)
+
+fun arNum(n: Int): String {
+    val d = "٠١٢٣٤٥٦٧٨٩"
+    return n.toString().map { d[it - '0'] }.joinToString("")
+}
+
+data class PageAyah(val surah: Int, val ayah: Int, val text: String, val juz: Int, val sajda: Boolean)
+
+object MushafIndex {
+    var pages: Map<Int, List<PageAyah>> = emptyMap()
+    var startPage: Map<Int, Int> = emptyMap()
+    var built = false
+        private set
+
+    fun build() {
+        if (built) return
+        val m = HashMap<Int, MutableList<PageAyah>>()
+        val sp = HashMap<Int, Int>()
+        for (s in QuranData.surahs) {
+            for (a in s.ayahs) {
+                m.getOrPut(a.page) { ArrayList() }.add(PageAyah(s.num, a.nInSurah, a.text, a.juz, a.sajda))
+            }
+            s.ayahs.firstOrNull()?.let { sp[s.num] = it.page }
+        }
+        pages = m
+        startPage = sp
+        built = true
+    }
+
+    fun maxPage(): Int = pages.keys.maxOrNull() ?: 604
+}
+
+@Composable
+fun SudraShell() {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        val stack = remember { mutableStateListOf<Screen>() }
+        var tab by remember { mutableStateOf(0) }
+        var showSettings by remember { mutableStateOf(false) }
+        var showMine by remember { mutableStateOf(false) }
+        BackHandler(enabled = stack.isNotEmpty()) { stack.removeAt(stack.size - 1) }
+        Scaffold(
+            containerColor = Navy,
+            bottomBar = {
+                if (stack.isEmpty()) {
+                    NavigationBar(containerColor = NavyCard, tonalElevation = 0.dp) {
+                        val labels = listOf("المصحف", "البحث", "التلاوة", "الكتب", "المزيد")
+                        val icons = listOf(Icons.Filled.MenuBook, Icons.Filled.Search, Icons.Filled.Headphones, Icons.Filled.LibraryBooks, Icons.Filled.MoreHoriz)
+                        labels.forEachIndexed { i, label ->
+                            NavigationBarItem(
+                                selected = tab == i,
+                                onClick = { tab = i },
+                                icon = { Icon(icons[i], contentDescription = label, tint = if (tab == i) Gold else TextSoft) },
+                                label = { Text(label, fontFamily = CairoFamily, fontSize = 11.sp, color = if (tab == i) Gold else TextSoft) },
+                                colors = NavigationBarItemDefaults.colors(indicatorColor = Navy)
+                            )
+                        }
+                    }
+                }
+            }
+        ) { pad ->
+            Box(Modifier.fillMaxSize().padding(pad)) {
+                if (stack.isEmpty()) {
+                    when (tab) {
+                        0 -> MushafTab(
+                            onOpenSettings = { showSettings = true },
+                            onOpenMine = { showMine = true },
+                            onOpenReader = { s, a -> stack.add(Screen.Reader(s, a)) },
+                            onOpenList = { stack.add(Screen.QuranList) }
+                        )
+                        1 -> SearchScreen(onOpen = { s, a -> stack.add(Screen.Reader(s, a)) }, onBack = { tab = 0 })
+                        2 -> RecitationTab(onOpenMushaf = { tab = 0 })
+                        3 -> TafsirTab()
+                        else -> MoreTab(
+                            onOpenHadith = { stack.add(Screen.HadithCollections) },
+                            onOpenStories = { stack.add(Screen.Stories) },
+                            onOpenFav = { stack.add(Screen.Favorites) },
+                            onSettings = { showSettings = true }
+                        )
+                    }
+                } else {
+                    when (val cur = stack.last()) {
+                        Screen.QuranList -> SurahListScreen(
+                            onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
+                            onOpenSearch = { stack.add(Screen.Search) },
+                            onOpenFavorites = { stack.add(Screen.Favorites) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.Search -> SearchScreen(
+                            onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.Favorites -> FavoritesScreen(
+                            onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        is Screen.Reader -> SurahReaderScreen(
+                            surahNum = cur.surah,
+                            initialAyah = cur.ayah,
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.HadithCollections -> HadithCollectionsScreen(
+                            onOpen = { key -> stack.add(Screen.HadithList(key)) },
+                            onOpenSearch = { stack.add(Screen.HadithSearch) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        is Screen.HadithList -> HadithListScreen(
+                            collectionKey = cur.collectionKey,
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.HadithSearch -> HadithSearchScreen(
+                            onOpen = { key -> stack.add(Screen.HadithList(key)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.Stories -> StoriesScreen(
+                            onOpen = { id -> stack.add(Screen.StoryReader(id)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        is Screen.StoryReader -> StoryScreen(
+                            storyId = cur.storyId,
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        else -> {}
+                    }
+                }
+                if (showSettings) MushafSettingsSheet(onClose = { showSettings = false })
+                if (showMine) MineSheet(onClose = { showMine = false }, onOpenAyah = { s, a ->
+                    showMine = false
+                    stack.add(Screen.Reader(s, a))
+                })
+            }
+        }
+    }
+}
+
+@Composable
+fun OrnamentPill(text: String, fg: Color, orn: Color, small: Boolean = false) {
+    Row(
+        Modifier
+            .border(1.dp, orn.copy(alpha = 0.55f), RoundedCornerShape(50))
+            .background(orn.copy(alpha = 0.07f), RoundedCornerShape(50))
+            .padding(horizontal = if (small) 10.dp else 16.dp, vertical = if (small) 4.dp else 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("۞", color = orn, fontSize = if (small) 11.sp else 14.sp)
+        Spacer(Modifier.width(7.dp))
+        Text(text, color = fg, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = if (small) 11.sp else 14.sp)
+        Spacer(Modifier.width(7.dp))
+        Text("۞", color = orn, fontSize = if (small) 11.sp else 14.sp)
+    }
+}
+
+@Composable
+fun MushafTab(
+    onOpenSettings: () -> Unit,
+    onOpenMine: () -> Unit,
+    onOpenReader: (Int, Int) -> Unit,
+    onOpenList: () -> Unit
+) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { MushafIndex.build() }
+    if (!MushafIndex.built) { LoadingScreen("جاري تجهيز المصحف…"); return }
+    var servicesAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var showIndex by remember { mutableStateOf(false) }
+    var night by remember { mutableStateOf(UserStore.mushafNight) }
+    val bg = if (night) Color(0xFF0E1B2E) else mushafBgs[UserStore.mushafBg.coerceIn(0, 3)]
+    val fg = if (night) Color(0xFFEAE2D0) else Color(0xFF2B2116)
+    val orn = if (night) Gold else Color(0xFF2E7D5B)
+    val pagerState = rememberPagerState(initialPage = (UserStore.lastPage - 1).coerceIn(0, MushafIndex.maxPage() - 1), pageCount = { MushafIndex.maxPage() })
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(pagerState.currentPage) {
+        if (!UserStore.mushafVertical) UserStore.lastPage = pagerState.currentPage + 1
+    }
+    Column(Modifier.fillMaxSize().background(bg)) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconBtnCircle(Icons.Filled.List, "الفهرس", orn, fg) { showIndex = true }
+            IconBtnCircle(
+                if (night) Icons.Filled.LightMode else Icons.Filled.DarkMode, "الوضع", orn, fg
+            ) {
+                night = !night
+                UserStore.mushafNight = night
+            }
+            IconBtnCircle(Icons.Filled.Bookmarks, "ملفائي", orn, fg) { onOpenMine() }
+            IconBtnCircle(Icons.Filled.Settings, "الإعدادات", orn, fg) { onOpenSettings() }
+        }
+        val curPage = if (UserStore.mushafVertical) UserStore.lastPage else pagerState.currentPage + 1
+        val pageAyat = MushafIndex.pages[curPage] ?: emptyList()
+        val surahsHere = pageAyat.map { it.surah }.distinct()
+        val firstSurahName = QuranData.surahByNum[surahsHere.firstOrNull() ?: 1]?.name ?: ""
+        val label = if (surahsHere.size > 1) "سورة $firstSurahName · ${surahsHere.size} سور" else "سورة $firstSurahName"
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OrnamentPill(label, fg, orn, small = true)
+            val juz = pageAyat.firstOrNull()?.juz ?: 1
+            Text("الجزء ${arNum(juz)} · صفحة ${arNum(curPage)}", color = if (night) TextSoft else Color(0xFF6B5B3E), fontFamily = CairoFamily, fontSize = 11.sp)
+        }
+        if (UserStore.mushafVertical) {
+            LazyColumn(Modifier.weight(1f)) {
+                items((1..MushafIndex.maxPage()).toList()) { p ->
+                    PageBlock(p, fg, orn, UserStore.mushafByAyah, UserStore.fontSp) { s, a -> servicesAyah = s to a }
+                    HorizontalDivider(color = orn.copy(alpha = 0.25f), thickness = 1.dp)
+                }
+            }
+        } else {
+            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { p ->
+                Column {
+                    PageBlock(p + 1, fg, orn, UserStore.mushafByAyah, UserStore.fontSp) { s, a -> servicesAyah = s to a }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.Center) {
+            OrnamentPill("صفحة ${arNum(curPage)}", fg, orn, small = true)
+        }
+    }
+    if (showIndex) {
+        ModalBottomSheet(onDismissRequest = { showIndex = false }, containerColor = NavyCard) {
+            Text("الفهرس", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Gold, modifier = Modifier.padding(horizontal = 20.dp))
+            LazyColumn(Modifier.padding(bottom = 24.dp)) {
+                items(QuranData.surahs) { s ->
+                    val p = MushafIndex.startPage[s.num] ?: 1
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            showIndex = false
+                            if (!UserStore.mushafVertical) {
+                                UserStore.lastPage = p
+                                scope.launch { pagerState.scrollToPage(p - 1) }
+                            }
+                        }.padding(horizontal = 20.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("${arNum(s.num)}", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, modifier = Modifier.width(38.dp))
+                        Text("سورة ${s.name}", color = Color.White, fontFamily = ElMessiriFamily, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                        Text("صفحة ${arNum(p)}", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+    }
+    servicesAyah?.let { (s, a) ->
+        AyahServicesSheet(s, a, onClose = { servicesAyah = null }, onShowTafsir = {
+            servicesAyah = null
+        }, onOpenReader = onOpenReader)
+    }
+}
+
+@Composable
+fun IconBtnCircle(icon: androidx.compose.ui.graphics.vector.ImageVector, cd: String, orn: Color, fg: Color, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(38.dp)
+            .border(1.dp, orn.copy(alpha = 0.45f), CircleShape)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = cd, tint = fg, modifier = Modifier.size(19.dp))
+    }
+}
+
+@Composable
+fun SurahBanner(num: Int, fg: Color, orn: Color) {
+    val s = QuranData.surahByNum[num] ?: return
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.Center) {
+        OrnamentPill("سورة ${s.name} · ${if (s.meccan) "مكية" else "مدنية"}", fg, orn)
+    }
+}
+
+@Composable
+fun PageBlock(page: Int, fg: Color, orn: Color, byAyah: Boolean, sizeSp: Int, onTapAyah: (Int, Int) -> Unit) {
+    val ayat = MushafIndex.pages[page] ?: return
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        if (byAyah) {
+            ayat.forEach { ay ->
+                Surface(
+                    color = Color.Transparent,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, orn.copy(alpha = 0.3f)),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onTapAyah(ay.surah, ay.ayah) }
+                ) {
+                    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(30.dp).border(1.dp, orn, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) { Text(arNum(ay.ayah), color = orn, fontFamily = CairoFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        Spacer(Modifier.width(10.dp))
+                        Text(ay.text, color = fg, fontFamily = QuranFamily, fontSize = sizeSp.sp, lineHeight = (sizeSp * 1.7).sp)
+                    }
+                }
+            }
+        } else {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                var lastS = 0
+                ayat.forEach { ay ->
+                    if (ay.surah != lastS) {
+                        lastS = ay.surah
+                        val s = QuranData.surahByNum[lastS]
+                        if (s != null && s.ayahs.first().nInSurah == ay.ayah) {
+                            SurahBanner(lastS, fg, orn)
+                            if (lastS != 1 && lastS != 9) {
+                                Text(
+                                    "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+                                    color = orn, fontFamily = QuranFamily, fontSize = (sizeSp * 0.9).sp,
+                                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                                )
+                            }
+                        }
+                    }
+                    Row(
+                        Modifier.clickable { onTapAyah(ay.surah, ay.ayah) }.padding(horizontal = 2.dp),
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        Text(ay.text, color = fg, fontFamily = QuranFamily, fontSize = sizeSp.sp, lineHeight = (sizeSp * 2).sp, textAlign = TextAlign.Right)
+                        Spacer(Modifier.width(3.dp))
+                        Text("﴿${arNum(ay.ayah)}﴾", color = orn, fontFamily = QuranFamily, fontSize = (sizeSp * 0.72).sp)
+                        Spacer(Modifier.width(5.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: () -> Unit, onOpenReader: (Int, Int) -> Unit) {
+    val context = LocalContext.current
+    val s = QuranData.surahByNum[surah] ?: return
+    val ay = s.ayahs.getOrNull(ayah - 1) ?: return
+    var noteOpen by remember { mutableStateOf(false) }
+    var noteText by remember { mutableStateOf(UserStore.getNote(surah, ayah)) }
+    var catTick by remember { mutableStateOf(0) }
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = NavyCard) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
+            Text("خدمات الآية", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(4.dp))
+            Text("سورة ${s.name} · الآية ${arNum(ayah)}", fontFamily = CairoFamily, fontSize = 13.sp, color = TextSoft, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(12.dp))
+            Surface(color = Navy, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable { onOpenReader(surah, ayah) }) {
+                Text(ay.text + " ﴿${arNum(ayah)}﴾", color = Color(0xFFEAE2D0), fontFamily = QuranFamily, fontSize = 19.sp, lineHeight = 36.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(14.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                bookmarkCats.forEach { cat ->
+                    val on = UserStore.bookmarkCat(surah, ayah) == cat
+                    Surface(
+                        color = if (on) catColors[cat] ?: Gold else Navy,
+                        shape = RoundedCornerShape(50),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, catColors[cat] ?: Gold),
+                        modifier = Modifier.weight(1f).clickable {
+                            UserStore.setBookmarkCat(surah, ayah, if (on) "" else cat)
+                            catTick++
+                        }
+                    ) {
+                        Text(cat, color = if (on) Color.White else (catColors[cat] ?: Gold), fontFamily = CairoFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            val actions = listOf(
+                Triple("استماع الآية", Icons.Filled.PlayArrow) {
+                    val url = String.format("https://everyayah.com/data/Alafasy_128kbps/%03d%03d.mp3", surah, ayah)
+                    SudraPlayer.play(url)
+                    Toast.makeText(context, "جاري تشغيل تلاوة الآية", Toast.LENGTH_SHORT).show()
+                },
+                Triple("تفسير الآية", Icons.Filled.MenuBook) { onShowTafsir() },
+                Triple("نسخ الآية", Icons.Filled.ContentCopy) {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("ayah", ay.text))
+                    Toast.makeText(context, "تم النسخ", Toast.LENGTH_SHORT).show()
+                },
+                Triple("مشاركة الآية", Icons.Filled.Share) {
+                    val send = Intent(Intent.ACTION_SEND)
+                    send.type = "text/plain"
+                    send.putExtra(Intent.EXTRA_TEXT, "﴿${ay.text}﴾\n[سورة ${s.name}: ${ayah}]")
+                    context.startActivity(Intent.createChooser(send, "مشاركة الآية"))
+                },
+                Triple("ملاحظة", Icons.Filled.Edit) { noteText = UserStore.getNote(surah, ayah); noteOpen = true },
+                Triple("ترجمة الآية", Icons.Filled.Translate) { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }
+            )
+            actions.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (label, icon, action) ->
+                        Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).clickable { action() }) {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(icon, contentDescription = label, tint = Gold, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.height(5.dp))
+                                Text(label, color = Color.White, fontFamily = CairoFamily, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+    if (noteOpen) {
+        AlertDialog(
+            onDismissRequest = { noteOpen = false },
+            containerColor = NavyCard,
+            title = { Text("ملاحظة على الآية", fontFamily = ElMessiriFamily, color = Gold) },
+            text = {
+                OutlinedTextField(value = noteText, onValueChange = { noteText = it }, modifier = Modifier.fillMaxWidth(), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = TextSoft, focusedTextColor = Color.White, unfocusedTextColor = Color.White))
+            },
+            confirmButton = {
+                TextButton(onClick = { UserStore.setNote(surah, ayah, noteText); noteOpen = false }) { Text("حفظ", color = Gold, fontFamily = CairoFamily) }
+            },
+            dismissButton = {
+                TextButton(onClick = { noteOpen = false }) { Text("إلغاء", color = TextSoft, fontFamily = CairoFamily) }
+            }
+        )
+    }
+}
+
+@Composable
+fun MushafSettingsSheet(onClose: () -> Unit) {
+    var night by remember { mutableStateOf(UserStore.mushafNight) }
+    var bgIdx by remember { mutableStateOf(UserStore.mushafBg) }
+    var byAyah by remember { mutableStateOf(UserStore.mushafByAyah) }
+    var vertical by remember { mutableStateOf(UserStore.mushafVertical) }
+    var fontSp by remember { mutableStateOf(UserStore.fontSp) }
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = NavyCard) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
+            Text("إعدادات المصحف", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("الوضع الليلي", color = Color.White, fontFamily = CairoFamily, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Switch(checked = night, onCheckedChange = { night = it; UserStore.mushafNight = it }, colors = SwitchDefaults.colors(checkedTrackColor = Gold))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("لون الخلفية", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                mushafBgs.forEachIndexed { i, c ->
+                    Box(
+                        Modifier
+                            .size(44.dp)
+                            .border(if (bgIdx == i && !night) 2.dp else 1.dp, if (bgIdx == i && !night) Gold else TextSoft, CircleShape)
+                            .background(c, CircleShape)
+                            .clickable { bgIdx = i; UserStore.mushafBg = i; night = false; UserStore.mushafNight = false }
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("وضع القراءة", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilterChip(selected = !byAyah, onClick = { byAyah = false; UserStore.mushafByAyah = false }, label = { Text("بالمصفحة", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = byAyah, onClick = { byAyah = true; UserStore.mushafByAyah = true }, label = { Text("بالآية", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("تمرير الصفحة", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilterChip(selected = !vertical, onClick = { vertical = false; UserStore.mushafVertical = false }, label = { Text("أفقي", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = vertical, onClick = { vertical = true; UserStore.mushafVertical = true }, label = { Text("رأسي", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("حجم الخط", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { if (fontSp > 14) { fontSp -= 2; UserStore.fontSp = fontSp } }) { Icon(Icons.Filled.RemoveCircleOutline, null, tint = Gold) }
+                Text("${arNum(fontSp)}", color = Color.White, fontFamily = CairoFamily, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                IconButton(onClick = { if (fontSp < 36) { fontSp += 2; UserStore.fontSp = fontSp } }) { Icon(Icons.Filled.AddCircleOutline, null, tint = Gold) }
+            }
+        }
+    }
+}
+
+@Composable
+fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
+    var tabIndex by remember { mutableStateOf(0) }
+    var filter by remember { mutableStateOf("الكل") }
+    var tick by remember { mutableStateOf(0) }
+    val bookmarks = remember(tick) {
+        UserStore.favorites().mapNotNull { key ->
+            val parts = key.split(":")
+            val s = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+            val a = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+            Triple(s, a, UserStore.bookmarkCat(s, a))
+        }.sortedBy { it.first * 1000 + it.second }
+    }
+    val notes = remember(tick) {
+        (1..114).flatMap { s ->
+            val sur = QuranData.surahByNum[s] ?: return@flatMap emptyList()
+            (1..sur.ayahs.size).mapNotNull { a ->
+                val t = UserStore.getNote(s, a)
+                if (t.isNotBlank()) Triple(s, a, t) else null
+            }
+        }
+    }
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = NavyCard) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
+            Text("ملفائي", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilterChip(selected = tabIndex == 0, onClick = { tabIndex = 0 }, label = { Text("الفواصل", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = tabIndex == 1, onClick = { tabIndex = 1 }, label = { Text("الملاحظات", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            }
+            Spacer(Modifier.height(10.dp))
+            if (tabIndex == 0) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (listOf("الكل") + bookmarkCats).forEach { cat ->
+                        FilterChip(selected = filter == cat, onClick = { filter = cat }, label = { Text(cat, fontFamily = CairoFamily, fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                val shown = bookmarks.filter { filter == "الكل" || it.third == filter }
+                if (shown.isEmpty()) EmptyMine("لا توجد فواصل بعد · اضغط على أي آية في المصحف")
+                LazyColumn(Modifier.height(320.dp)) {
+                    items(shown) { (s, a, cat) ->
+                        val sur = QuranData.surahByNum[s]
+                        val txt = sur?.ayahs?.getOrNull(a - 1)?.text?.take(60) ?: ""
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onOpenAyah(s, a) }.padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(10.dp).background(catColors[cat] ?: TextSoft, CircleShape))
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("سورة ${sur?.name} · الآية ${arNum(a)}" + (if (cat.isNotBlank()) " · $cat" else ""), color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp)
+                                Text(txt, color = TextSoft, fontFamily = QuranFamily, fontSize = 14.sp, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (notes.isEmpty()) EmptyMine("لا توجد ملاحظات بعد")
+                LazyColumn(Modifier.height(320.dp)) {
+                    items(notes) { (s, a, t) ->
+                        val sur = QuranData.surahByNum[s]
+                        Column(Modifier.fillMaxWidth().clickable { onOpenAyah(s, a) }.padding(vertical = 8.dp)) {
+                            Text("سورة ${sur?.name} · الآية ${arNum(a)}", color = Gold, fontFamily = CairoFamily, fontSize = 12.sp)
+                            Text(t, color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp, maxLines = 2)
+                        }
+                        HorizontalDivider(color = Navy, thickness = 1.dp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyMine(text: String) {
+    Text(text, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 30.dp))
+}
+
+@Composable
+fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit) {
+    val context = LocalContext.current
+    data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
+    val items = listOf(
+        More("الأحاديث", "10 مجموعات صحيحة", Icons.Filled.Article, onOpenHadith, false),
+        More("القصص", "قصص القرآن والأنبياء والسيرة", Icons.Filled.AutoStories, onOpenStories, false),
+        More("المفضلة", "آياتك المحفوظة", Icons.Filled.Star, onOpenFav, false),
+        More("مواقيت الصلاة", "المواقيت والقبلة", Icons.Filled.AccessTime, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
+        More("السبحة", "مسبحة إلكترونية", Icons.Filled.Grain, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
+        More("الحفظ", "وضع الحفظ والمراجعة", Icons.Filled.FitnessCenter, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
+        More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, { Toast.makeText(context, "قريبًا في تحديث قادم", Toast.LENGTH_SHORT).show() }, true),
+        More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false)
+    )
+    Column(Modifier.fillMaxSize().background(Navy).statusBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("المزيد", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Gold)
+        }
+        LazyVerticalGrid(columns = GridCells.Fixed(2), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(items) { m ->
+                Surface(color = NavyCard, shape = RoundedCornerShape(18.dp), modifier = Modifier.clickable { m.action() }) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Box(Modifier.size(44.dp).background(Gold.copy(alpha = 0.12f), CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(m.icon, contentDescription = m.title, tint = Gold, modifier = Modifier.size(22.dp))
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text(m.title, color = Color.White, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(m.sub, color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp, maxLines = 1)
+                        if (m.soon) {
+                            Spacer(Modifier.height(4.dp))
+                            Text("قريبًا", color = Gold.copy(alpha = 0.8f), fontFamily = CairoFamily, fontSize = 10.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

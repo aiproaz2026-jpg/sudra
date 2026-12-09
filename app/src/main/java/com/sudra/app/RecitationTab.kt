@@ -1,0 +1,253 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.sudra.app
+
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+
+data class Reciter(val name: String, val folder: String)
+
+object SudraPlayer {
+    private var mp: MediaPlayer? = null
+    var onStateChange: (() -> Unit)? = null
+    var onDone: (() -> Unit)? = null
+
+    fun play(url: String, onFinished: (() -> Unit)? = null) {
+        stop()
+        try {
+            val p = MediaPlayer()
+            p.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build()
+            )
+            p.setDataSource(url)
+            p.setOnPreparedListener { it.start(); onStateChange?.invoke() }
+            p.setOnCompletionListener { onFinished?.invoke(); onStateChange?.invoke() }
+            p.setOnErrorListener { _, _, _ -> onStateChange?.invoke(); true }
+            p.prepareAsync()
+            mp = p
+        } catch (e: Exception) {
+            onStateChange?.invoke()
+        }
+    }
+
+    fun stop() {
+        try { mp?.release() } catch (_: Exception) {}
+        mp = null
+        onStateChange?.invoke()
+    }
+
+    fun toggle() {
+        val p = mp ?: return
+        try {
+            if (p.isPlaying) p.pause() else p.start()
+            onStateChange?.invoke()
+        } catch (_: Exception) {}
+    }
+
+    fun seekTo(ms: Int) { try { mp?.seekTo(ms) } catch (_: Exception) {} }
+    fun playing(): Boolean = try { mp?.isPlaying == true } catch (_: Exception) { false }
+    fun pos(): Int = try { mp?.currentPosition ?: 0 } catch (_: Exception) { 0 }
+    fun dur(): Int = try { mp?.duration ?: 0 } catch (_: Exception) { 0 }
+    fun active(): Boolean = mp != null
+}
+
+@Composable
+fun RecitationTab(onOpenMushaf: () -> Unit) {
+    val context = LocalContext.current
+    val reciters = listOf(
+        Reciter("مشاري العفاسي", "Alafasy_128kbps"),
+        Reciter("عبد الباسط", "Abdul_Basit_Murattal_192kbps"),
+        Reciter("ماهر المعيقلي", "Mahir_AlMuaiqly_128kbps"),
+        Reciter("ياسر الدوسري", "Yasser_Ad-Dussary_128kbps"),
+        Reciter("عبد الرحمن السديس", "Abdurrahmaan_As-Sudais_192kbps"),
+        Reciter("محمود الحصري", "Husary_128kbps"),
+        Reciter("محمد المنشاوي", "Minshawy_Murattal_128kbps"),
+        Reciter("ناصر القطامي", "Nasser_Alqatami_128kbps")
+    )
+    var reciter by remember { mutableStateOf(UserStore.reciter.coerceIn(0, reciters.size - 1)) }
+    var query by remember { mutableStateOf("") }
+    var curSurah by remember { mutableStateOf(0) }
+    var curAyah by remember { mutableStateOf(1) }
+    var tick by remember { mutableStateOf(0) }
+    DisposableEffect(Unit) {
+        SudraPlayer.onStateChange = { tick++ }
+        onDispose { SudraPlayer.onStateChange = null }
+    }
+    fun playFrom(s: Int, a: Int) {
+        val count = QuranData.surahByNum[s]?.ayahs?.size ?: return
+        if (a > count) { SudraPlayer.stop(); curSurah = 0; return }
+        curSurah = s
+        curAyah = a
+        UserStore.lastSurah = s
+        val url = "https://everyayah.com/data/" + reciters[reciter].folder + "/" + String.format("%03d%03d", s, a) + ".mp3"
+        SudraPlayer.play(url) { playFrom(s, a + 1) }
+    }
+    Box(Modifier.fillMaxSize().background(Navy)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp)
+    ) {
+        Spacer(Modifier.height(10.dp))
+        Text("التلاوة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Gold)
+        Text("استمع للقرآن الكريم بصوت نخبة القراء", fontFamily = CairoFamily, fontSize = 12.sp, color = TextSoft)
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = { playFrom(if (UserStore.lastSurah in 1..114) UserStore.lastSurah else 1, 1) },
+                colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(Icons.Filled.PlayCircle, null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("الاستماع", fontFamily = CairoFamily, fontWeight = FontWeight.Bold)
+            }
+            Surface(
+                color = Color.Transparent,
+                shape = RoundedCornerShape(50),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Gold),
+                modifier = Modifier.weight(1f).clickable { onOpenMushaf() }
+            ) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.School, null, modifier = Modifier.size(18.dp), tint = Gold)
+                    Spacer(Modifier.width(6.dp))
+                    Text("الحفظ", fontFamily = CairoFamily, fontWeight = FontWeight.Bold, color = Gold)
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text("ابحث عن سورة…", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp) },
+            leadingIcon = { Icon(Icons.Filled.Search, null, tint = TextSoft) },
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Gold, unfocusedBorderColor = TextSoft.copy(alpha = 0.4f),
+                focusedTextColor = Color.White, unfocusedTextColor = Color.White
+            ),
+            shape = RoundedCornerShape(50),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(16.dp))
+        Text("القراء", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+        Spacer(Modifier.height(10.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(reciters.size) { i ->
+                val on = reciter == i
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
+                    reciter = i
+                    UserStore.reciter = i
+                    SudraPlayer.stop()
+                    curSurah = 0
+                }) {
+                    Box(
+                        Modifier
+                            .size(62.dp)
+                            .border(if (on) 2.dp else 1.dp, if (on) Gold else TextSoft.copy(alpha = 0.4f), CircleShape)
+                            .background(if (on) Gold.copy(alpha = 0.15f) else NavyCard, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(reciters[i].name.first().toString(), color = if (on) Gold else TextSoft, fontFamily = ElMessiriFamily, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.height(5.dp))
+                    Text(reciters[i].name, color = if (on) Gold else TextSoft, fontFamily = CairoFamily, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.width(70.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("تلاوات مختارة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(1 to "الفاتحة", 36 to "يس", 55 to "الرحمن", 67 to "الملك", 18 to "الكهف").forEach { (n, label) ->
+                Surface(color = NavyCard, shape = RoundedCornerShape(50), modifier = Modifier.clickable { playFrom(n, 1) }) {
+                    Text(label, color = Gold, fontFamily = CairoFamily, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("السور", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+        Spacer(Modifier.height(6.dp))
+        val filtered = QuranData.surahs.filter { query.isBlank() || normalizeAr(it.name).contains(normalizeAr(query)) || it.num.toString() == query.trim() }
+        filtered.take(30).forEach { s ->
+            Row(
+                Modifier.fillMaxWidth().clickable { playFrom(s.num, 1) }.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(34.dp).border(1.dp, Gold.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
+                    Text(arNum(s.num), color = Gold, fontFamily = CairoFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(12.dp))
+                Text("سورة ${s.name}", color = Color.White, fontFamily = ElMessiriFamily, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Icon(Icons.Filled.PlayArrow, null, tint = Gold, modifier = Modifier.size(20.dp))
+            }
+            HorizontalDivider(color = NavyCard, thickness = 1.dp)
+        }
+        if (query.isBlank()) Text("اكتب في البحث لعرض باقي السور", color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+        Spacer(Modifier.height(if (curSurah > 0) 90.dp else 20.dp))
+    }
+    if (curSurah > 0) {
+        val s = QuranData.surahByNum[curSurah]
+        Surface(
+            color = NavyCard,
+            shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
+            modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).navigationBarsPadding()
+        ) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { SudraPlayer.toggle() }) {
+                        Icon(if (SudraPlayer.playing()) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Gold, modifier = Modifier.size(30.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("سورة ${s?.name} · الآية ${arNum(curAyah)}", color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(reciters[reciter].name, color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp)
+                    }
+                    IconButton(onClick = { SudraPlayer.stop(); curSurah = 0 }) {
+                        Icon(Icons.Filled.Close, null, tint = TextSoft)
+                    }
+                }
+                val d = SudraPlayer.dur()
+                if (d > 0) {
+                    Slider(
+                        value = (SudraPlayer.pos().toFloat() / d).coerceIn(0f, 1f),
+                        onValueChange = { SudraPlayer.seekTo((it * d).toInt()) },
+                        colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Gold, inactiveTrackColor = Navy)
+                    )
+                }
+            }
+        }
+    }
+    }
+}
+    
