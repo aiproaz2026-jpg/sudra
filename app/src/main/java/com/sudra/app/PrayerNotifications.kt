@@ -1,0 +1,137 @@
+package com.sudra.app
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import java.util.Calendar
+
+/**
+ * تنبيهات مواقيت الصلاة: جدولة إشعار عند كل صلاة من مواقيت اليوم المحسوبة أوفلاين،
+ * وكل إشعار يعيد جدولة الصلاة التالية تلقائيًا. الفجر/الظهر/العصر/المغرب/العشاء فقط.
+ */
+object PrayerReminder {
+    private const val CHANNEL = "prayers"
+    private val notifyIdx = listOf(0, 2, 3, 4, 5)
+
+    private fun pending(context: Context, code: Int, seed: Int): PendingIntent {
+        val it = Intent(context, PrayerAlarmReceiver::class.java)
+            .putExtra("idx", code)
+            .putExtra("seed", seed)
+        return PendingIntent.getBroadcast(
+            context, code, it,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun timeOfDayMs(base: Calendar, hours: Double): Long {
+        val minutes = ((hours * 60.0).toInt() + 1440) % 1440
+        val c = base.clone() as Calendar
+        c.set(Calendar.HOUR_OF_DAY, minutes / 60)
+        c.set(Calendar.MINUTE, minutes % 60)
+        c.set(Calendar.SECOND, 0)
+        c.set(Calendar.MILLISECOND, 0)
+        return c.timeInMillis
+    }
+
+    private fun setAlarm(am: AlarmManager, context: Context, at: Long, pi: PendingIntent) {
+        val canExact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+        if (canExact) {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        } else {
+            am.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60_000L, pi)
+        }
+    }
+
+    fun cancel(context: Context) {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        for (i in notifyIdx) am.cancel(pending(context, i, 0))
+    }
+
+    fun reschedule(context: Context) {
+        cancel(context)
+        if (!UserStore.prayerAlerts) return
+        val city = PrayerEngine.cities[UserStore.cityIndex.coerceIn(0, PrayerEngine.cities.size - 1)]
+        val fajrA = if (UserStore.prayerMethod == 0) 19.5 else 18.0
+        val ishaA = if (UserStore.prayerMethod == 0) 17.5 else 17.0
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val now = System.currentTimeMillis()
+        val cal = Calendar.getInstance()
+        val y = cal.get(Calendar.YEAR); val m = cal.get(Calendar.MONTH) + 1; val d = cal.get(Calendar.DAY_OF_MONTH)
+        val tz = PrayerEngine.zoneOffsetHours(city.zone, y, m, d)
+        val times = PrayerEngine.times(y, m, d, city.lat, city.lon, tz, fajrA, ishaA)
+        var scheduled = false
+        for (i in notifyIdx) {
+            val at = timeOfDayMs(cal, times[i])
+            if (at > now + 60_000L) {
+                setAlarm(am, context, at, pending(context, i, (at / 1000).toInt()))
+                scheduled = true
+                break
+            }
+        }
+        if (!scheduled) {
+            val tmr = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+            val y2 = tmr.get(Calendar.YEAR); val m2 = tmr.get(Calendar.MONTH) + 1; val d2 = tmr.get(Calendar.DAY_OF_MONTH)
+            val tz2 = PrayerEngine.zoneOffsetHours(city.zone, y2, m2, d2)
+            val t2 = PrayerEngine.times(y2, m2, d2, city.lat, city.lon, tz2, fajrA, ishaA)
+            val at = timeOfDayMs(tmr, t2[0])
+            setAlarm(am, context, at, pending(context, 0, (at / 1000).toInt()))
+        }
+    }
+
+    fun ensureChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val ch = NotificationChannel(CHANNEL, "تنبيهات الصلاة", NotificationManager.IMPORTANCE_HIGH)
+            ch.description = "إشعار عند كل موعد صلاة"
+            nm.createNotificationChannel(ch)
+        }
+    }
+
+    fun prayerName(idx: Int): String = when (idx) {
+        0 -> "الفجر"
+        2 -> "الظهر"
+        3 -> "العصر"
+        4 -> "المغرب"
+        else -> "العشاء"
+    }
+}
+
+class PrayerAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        try {
+            UserStore.init(context)
+            if (!UserStore.prayerAlerts) return
+            val idx = intent.getIntExtra("idx", 0)
+            val name = PrayerReminder.prayerName(idx)
+            val city = PrayerEngine.cities[UserStore.cityIndex.coerceIn(0, PrayerEngine.cities.size - 1)]
+            PrayerReminder.ensureChannel(context)
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notif = NotificationCompat.Builder(context, "prayers")
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle("حان الآن موعد صلاة $name")
+                .setContentText("حسب مواقيت ${city.name}")
+                .setAutoCancel(true)
+                .build()
+            nm.notify(1000 + idx, notif)
+            PrayerReminder.reschedule(context)
+        } catch (_: Exception) {
+        }
+    }
+}
+
+class SudraBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        try {
+            UserStore.init(context)
+            if (UserStore.prayerAlerts) PrayerReminder.reschedule(context)
+        } catch (_: Exception) {
+        }
+    }
+}

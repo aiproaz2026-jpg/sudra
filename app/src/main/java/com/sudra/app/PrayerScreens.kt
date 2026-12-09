@@ -1,7 +1,8 @@
 package com.sudra.app
 
 import android.content.Context
-import android.hardware.Sensor
+import android.Manifest
+import android.os.Buildimport android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
@@ -26,7 +27,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +60,16 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
     var showCities by remember { mutableStateOf(false) }
     var method by remember { mutableStateOf(UserStore.prayerMethod) }
     var nowMinute by remember { mutableStateOf(currentMinuteOfDay()) }
+    val alertCtx = LocalContext.current
+    var alerts by remember { mutableStateOf(UserStore.prayerAlerts) }
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) {
+            alerts = false
+            UserStore.prayerAlerts = false
+            PrayerReminder.cancel(alertCtx)
+        }
+    }
+    LaunchedEffect(alerts) { if (alerts) PrayerReminder.reschedule(alertCtx) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(30000)
@@ -132,12 +147,45 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
             }
         }
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
-            TextButton(onClick = { method = 0; UserStore.prayerMethod = 0 }) {
+            TextButton(onClick = { method = 0; UserStore.prayerMethod = 0; if (UserStore.prayerAlerts) PrayerReminder.reschedule(alertCtx) }) {
                 Text(text = if (method == 0) "الهيئة المصرية ✓" else "الهيئة المصرية", fontFamily = ElMessiriFamily, color = if (method == 0) Gold else TextSoft)
             }
-            TextButton(onClick = { method = 1; UserStore.prayerMethod = 1 }) {
+            TextButton(onClick = { method = 1; UserStore.prayerMethod = 1; if (UserStore.prayerAlerts) PrayerReminder.reschedule(alertCtx) }) {
                 Text(text = if (method == 1) "رابطة العالم ✓" else "رابطة العالم", fontFamily = ElMessiriFamily, color = if (method == 1) Gold else TextSoft)
             }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .background(NavyCard, RoundedCornerShape(18.dp))
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = "تنبيهات الصلاة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
+                Text(text = "إشعار عند كل موعد صلاة حسب مدينتك", fontFamily = CairoFamily, fontSize = 11.sp, color = TextSoft)
+            }
+            Switch(
+                checked = alerts,
+                onCheckedChange = { on ->
+                    if (on) {
+                        val granted = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(alertCtx, Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        if (granted) {
+                            alerts = true
+                            UserStore.prayerAlerts = true
+                            PrayerReminder.reschedule(alertCtx)
+                        } else {
+                            permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    } else {
+                        alerts = false
+                        UserStore.prayerAlerts = false
+                        PrayerReminder.cancel(alertCtx)
+                    }
+                }
+            )
         }
         Spacer(modifier = Modifier.height(6.dp))
         Column(
@@ -216,6 +264,7 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
                                     cityIdx = idx
                                     UserStore.cityIndex = idx
                                     showCities = false
+                                    if (UserStore.prayerAlerts) PrayerReminder.reschedule(alertCtx)
                                 }
                                 .padding(horizontal = 22.dp, vertical = 11.dp)
                         )
