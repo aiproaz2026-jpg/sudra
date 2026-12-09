@@ -161,17 +161,17 @@ fun TafsirBookScreen(bookIdx: Int, onBack: () -> Unit) {
                     items(QuranData.surahs.size) { i ->
                         val su = QuranData.surahs[i]
                         Surface(
-                            color = if (su.number == surah) NavyCard else Color.Transparent,
+                            color = if (su.num == surah) NavyCard else Color.Transparent,
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { surah = su.number; picker = false }
+                                .clickable { surah = su.num; picker = false }
                         ) {
                             Row(
                                 Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(arNum(su.number), fontFamily = CairoFamily, fontSize = 12.sp, color = Gold, modifier = Modifier.width(34.dp))
+                                Text(arNum(su.num), fontFamily = CairoFamily, fontSize = 12.sp, color = Gold, modifier = Modifier.width(34.dp))
                                 Text(su.name, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
                             }
                         }
