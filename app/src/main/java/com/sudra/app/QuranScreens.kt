@@ -133,6 +133,7 @@ fun RootNav() {
             onOpen = { key -> stack.add(Screen.HadithList(key)) },
             onBack = { stack.removeAt(stack.size - 1) }
         )
+        else -> {}
     }
 }
 
