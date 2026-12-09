@@ -581,7 +581,24 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
                     context.startActivity(Intent.createChooser(send, "مشاركة الآية"))
                 },
                 Triple("ملاحظة", Icons.Filled.Edit) { noteText = UserStore.getNote(surah, ayah); noteOpen = true },
-                Triple("ترجمة الآية", Icons.Filled.Translate) { onShowTranslation() }
+                Triple("ترجمة الآية", Icons.Filled.Translate) { onShowTranslation() },
+                Triple("صورة الآية", Icons.Filled.Image) {
+                    Toast.makeText(context, "جاري تجهيز صورة الآية…", Toast.LENGTH_SHORT).show()
+                    Thread {
+                        try {
+                            val f = AyahImageCard.render(context, ay.text, s.name, ayah)
+                            val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", f)
+                            val send = Intent(Intent.ACTION_SEND)
+                            send.type = "image/png"
+                            send.putExtra(Intent.EXTRA_STREAM, uri)
+                            send.putExtra(Intent.EXTRA_TEXT, "﴿${ay.text}﴾\n[سورة ${s.name}: ${ayah}]")
+                            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            context.startActivity(Intent.createChooser(send, "مشاركة صورة الآية"))
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "تعذر تجهيز الصورة", Toast.LENGTH_SHORT).show()
+                        }
+                    }.start()
+                }
             )
             actions.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
