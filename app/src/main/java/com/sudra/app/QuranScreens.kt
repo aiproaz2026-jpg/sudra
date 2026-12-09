@@ -73,7 +73,7 @@ sealed class Screen {
     object Favorites : Screen()
     data class Reader(val surah: Int, val ayah: Int) : Screen()
     object HadithCollections : Screen()
-    data class HadithList(val collectionKey: String) : Screen()
+    data class HadithList(val collectionKey: String, val hadithNo: Int = 0) : Screen()
     object HadithSearch : Screen()
     object Stories : Screen()
     data class StoryReader(val storyId: Int) : Screen()

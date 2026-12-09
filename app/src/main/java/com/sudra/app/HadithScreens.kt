@@ -1,7 +1,13 @@
 package com.sudra.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun HadithCollectionsScreen(onOpen: (String) -> Unit, onOpenSearch: () -> Unit, onBack: () -> Unit) {
@@ -125,11 +132,17 @@ fun HadithCollectionsScreen(onOpen: (String) -> Unit, onOpenSearch: () -> Unit, 
 }
 
 @Composable
-fun HadithListScreen(collectionKey: String, onBack: () -> Unit) {
+fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -> Unit) {
     val context = LocalContext.current
     var hadiths by remember { mutableStateOf<List<String>?>(null) }
+    var filter by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
     LaunchedEffect(collectionKey) {
         hadiths = HadithData.loadCollection(context, collectionKey)
+    }
+    LaunchedEffect(hadiths, initialHadith) {
+        val l = hadiths
+        if (l != null && initialHadith in 1..l.size) listState.scrollToItem(initialHadith - 1)
     }
     Column(
         modifier = Modifier
@@ -172,20 +185,39 @@ fun HadithListScreen(collectionKey: String, onBack: () -> Unit) {
                 CircularProgressIndicator(color = Gold)
             }
         } else {
+            OutlinedTextField(
+                value = filter,
+                onValueChange = { filter = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 15.sp, color = Color.White),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Gold,
+                    unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
+                ),
+                placeholder = { Text(text = "فلترة داخل الكتاب…", fontFamily = CairoFamily, color = TextSoft) },
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            val shown = if (normalizeAr(filter).length >= 2) list.filter { normalizeAr(it).contains(normalizeAr(filter)) } else list
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)
             ) {
-                itemsIndexed(list) { i, t ->
+                itemsIndexed(shown) { i, t ->
+                    val number = list.indexOf(t) + 1
+                    val highlight = initialHadith == number
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 10.dp)
-                            .background(NavyCard, RoundedCornerShape(14.dp))
+                            .background(if (highlight) Gold.copy(alpha = 0.18f) else NavyCard, RoundedCornerShape(14.dp))
                             .padding(horizontal = 16.dp, vertical = 14.dp)
                     ) {
                         Text(
-                            text = "حديث " + (i + 1),
+                            text = "حديث " + number,
                             fontFamily = ElMessiriFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
@@ -199,6 +231,39 @@ fun HadithListScreen(collectionKey: String, onBack: () -> Unit) {
                             lineHeight = 30.sp,
                             color = Color.White
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row {
+                            Text(
+                                text = "نسخ",
+                                fontFamily = ElMessiriFamily,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.sp,
+                                color = TextSoft,
+                                modifier = Modifier
+                                    .clickable {
+                                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                        cm.setPrimaryClip(ClipData.newPlainText("hadith", t))
+                                        Toast.makeText(context, "تم النسخ", Toast.LENGTH_SHORT).show()
+                                    }
+                                    .padding(4.dp)
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Text(
+                                text = "مشاركة",
+                                fontFamily = ElMessiriFamily,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.sp,
+                                color = TextSoft,
+                                modifier = Modifier
+                                    .clickable {
+                                        val send = Intent(Intent.ACTION_SEND)
+                                        send.type = "text/plain"
+                                        send.putExtra(Intent.EXTRA_TEXT, t + "\n[" + HadithData.titleFor(collectionKey) + ": حديث " + number + "]")
+                                        context.startActivity(Intent.createChooser(send, "مشاركة الحديث"))
+                                    }
+                                    .padding(4.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -207,7 +272,7 @@ fun HadithListScreen(collectionKey: String, onBack: () -> Unit) {
 }
 
 @Composable
-fun HadithSearchScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
+fun HadithSearchScreen(onOpen: (String, Int) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
@@ -309,7 +374,7 @@ fun HadithSearchScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
                         .fillMaxWidth()
                         .padding(bottom = 10.dp)
                         .background(NavyCard, RoundedCornerShape(14.dp))
-                        .clickable { onOpen(h.collectionKey) }
+                        .clickable { onOpen(h.collectionKey, h.number) }
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Text(
