@@ -22,6 +22,10 @@ object UserStore {
         get() = prefs.getInt("font_sp", 22)
         set(value) { prefs.edit().putInt("font_sp", value).apply() }
 
+    var fontChoice: Int
+        get() = prefs.getInt("font_choice", 0)
+        set(value) { prefs.edit().putInt("font_choice", value).apply() }
+
     var themeIndex: Int
         get() = prefs.getInt("theme_index", 0)
         set(value) { prefs.edit().putInt("theme_index", value).apply() }

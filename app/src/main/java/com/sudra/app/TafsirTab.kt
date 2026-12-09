@@ -118,7 +118,7 @@ fun TafsirTab() {
                             Column(Modifier.padding(14.dp)) {
                                 Text(
                                     ay.text + " ﴿${arNum(ay.nInSurah)}﴾",
-                                    color = Color(0xFFEAE2D0), fontFamily = QuranFamily, fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
+                                    color = Color(0xFFEAE2D0), fontFamily = ayahFont(), fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
                                 )
                                 if (expanded == idx) {
                                     Spacer(Modifier.height(10.dp))
@@ -176,7 +176,7 @@ fun TafsirTab() {
                                 Column(Modifier.padding(14.dp)) {
                                     Text(
                                         ay.text + " ﴿${arNum(ay.nInSurah)}﴾",
-                                        color = Color(0xFFEAE2D0), fontFamily = QuranFamily, fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
+                                        color = Color(0xFFEAE2D0), fontFamily = ayahFont(), fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
                                     )
                                     if (ws.isNotEmpty()) {
                                         Spacer(Modifier.height(10.dp))
@@ -186,7 +186,7 @@ fun TafsirTab() {
                                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                                                 Text(
                                                     w.w,
-                                                    color = Teal, fontFamily = QuranFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                                                    color = Teal, fontFamily = ayahFont(), fontWeight = FontWeight.Bold, fontSize = 15.sp,
                                                     modifier = Modifier.padding(end = 8.dp)
                                                 )
                                                 Text(
@@ -219,7 +219,7 @@ fun TafsirTab() {
                             Column(Modifier.padding(14.dp)) {
                                 Text(
                                     ay.text + " ﴿${arNum(ay.nInSurah)}﴾",
-                                    color = Color(0xFFEAE2D0), fontFamily = QuranFamily, fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
+                                    color = Color(0xFFEAE2D0), fontFamily = ayahFont(), fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
                                 )
                                 if (topic != null) {
                                     Spacer(Modifier.height(10.dp))

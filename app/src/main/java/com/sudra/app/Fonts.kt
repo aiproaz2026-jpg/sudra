@@ -3,6 +3,7 @@
 package com.sudra.app
 
 import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -29,3 +30,21 @@ val CairoFamily = FontFamily(
 val QuranFamily = FontFamily(
     Font(R.font.amiriquran, weight = FontWeight.Normal)
 )
+
+val RuqaaFamily = FontFamily(
+    Font(R.font.arefruqaa, weight = FontWeight.Normal),
+    Font(R.font.aref_ruqaa_bold, weight = FontWeight.Bold)
+)
+
+val KufiFamily = FontFamily(
+    Font(R.font.notokufi, weight = FontWeight.Normal),
+    Font(R.font.notokufi, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700)))
+)
+
+@Composable
+fun ayahFont(): FontFamily = when (UserStore.fontChoice) {
+    1 -> RuqaaFamily
+    2 -> KufiFamily
+    3 -> CairoFamily
+    else -> QuranFamily
+}

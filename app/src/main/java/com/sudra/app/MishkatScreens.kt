@@ -338,7 +338,7 @@ fun MishkatTopicScreen(idx: Int, onOpenAyah: (Int, Int) -> Unit, onBack: () -> U
                         Spacer(Modifier.height(8.dp))
                         Text(
                             (r[1]..r[2]).joinToString(" ") { MishkatData.ayahText(r[0], it) },
-                            fontFamily = QuranFamily,
+                            fontFamily = ayahFont(),
                             fontSize = 17.sp,
                             color = Color.White,
                             lineHeight = 30.sp,

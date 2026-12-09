@@ -479,7 +479,7 @@ fun PageBlock(page: Int, fg: Color, orn: Color, byAyah: Boolean, sizeSp: Int, on
                             contentAlignment = Alignment.Center
                         ) { Text(arNum(ay.ayah), color = orn, fontFamily = CairoFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         Spacer(Modifier.width(10.dp))
-                        Text(ay.text, color = fg, fontFamily = QuranFamily, fontSize = sizeSp.sp, lineHeight = (sizeSp * 1.7).sp)
+                        Text(ay.text, color = fg, fontFamily = ayahFont(), fontSize = sizeSp.sp, lineHeight = (sizeSp * 1.7).sp)
                     }
                 }
             }
@@ -499,7 +499,7 @@ fun PageBlock(page: Int, fg: Color, orn: Color, byAyah: Boolean, sizeSp: Int, on
                             if (lastS != 1 && lastS != 9) {
                                 Text(
                                     "۞ بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۞",
-                                    color = orn, fontFamily = QuranFamily, fontSize = (sizeSp * 0.9).sp,
+                                    color = orn, fontFamily = ayahFont(), fontSize = (sizeSp * 0.9).sp,
                                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
                                 )
                             }
@@ -509,9 +509,9 @@ fun PageBlock(page: Int, fg: Color, orn: Color, byAyah: Boolean, sizeSp: Int, on
                         Modifier.clickable { onTapAyah(ay.surah, ay.ayah) }.padding(horizontal = 2.dp),
                         verticalAlignment = Alignment.Bottom
                     ) {
-                        Text(ay.text, color = fg, fontFamily = QuranFamily, fontSize = sizeSp.sp, lineHeight = (sizeSp * 2).sp, textAlign = TextAlign.Right)
+                        Text(ay.text, color = fg, fontFamily = ayahFont(), fontSize = sizeSp.sp, lineHeight = (sizeSp * 2).sp, textAlign = TextAlign.Right)
                         Spacer(Modifier.width(3.dp))
-                        Text("﴿${arNum(ay.ayah)}﴾", color = orn, fontFamily = QuranFamily, fontSize = (sizeSp * 0.72).sp)
+                        Text("﴿${arNum(ay.ayah)}﴾", color = orn, fontFamily = ayahFont(), fontSize = (sizeSp * 0.72).sp)
                         Spacer(Modifier.width(5.dp))
                     }
                 }
@@ -535,7 +535,7 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
             Text("سورة ${s.name} · الآية ${arNum(ayah)}", fontFamily = CairoFamily, fontSize = 13.sp, color = TextSoft, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(12.dp))
             Surface(color = Navy, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable { onOpenReader(surah, ayah) }) {
-                Text(ay.text + " ﴿${arNum(ayah)}﴾", color = Color(0xFFEAE2D0), fontFamily = QuranFamily, fontSize = 19.sp, lineHeight = 36.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(14.dp))
+                Text(ay.text + " ﴿${arNum(ayah)}﴾", color = Color(0xFFEAE2D0), fontFamily = ayahFont(), fontSize = 19.sp, lineHeight = 36.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(14.dp))
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -678,6 +678,15 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
                 FilterChip(selected = vertical, onClick = { vertical = true; UserStore.mushafVertical = true }, label = { Text("رأسي", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
             }
             Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(14.dp))
+            Text("خط المصحف", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            var fontIdx by remember { mutableStateOf(UserStore.fontChoice) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("أميري" to 0, "رقعة" to 1, "كوفي" to 2, "كايرو" to 3).forEach { (lbl, v) ->
+                    FilterChip(selected = fontIdx == v, onClick = { fontIdx = v; UserStore.fontChoice = v }, label = { Text(lbl, fontFamily = CairoFamily, fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                }
+            }
             Text("حجم الخط", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -742,7 +751,7 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text("سورة ${sur?.name} · الآية ${arNum(a)}" + (if (cat.isNotBlank()) " · $cat" else ""), color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp)
-                                Text(txt, color = TextSoft, fontFamily = QuranFamily, fontSize = 14.sp, maxLines = 1)
+                                Text(txt, color = TextSoft, fontFamily = ayahFont(), fontSize = 14.sp, maxLines = 1)
                             }
                         }
                     }
@@ -891,7 +900,7 @@ fun AyahTranslationSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Text("سورة ${s.name} · الآية ${arNum(ayah)}", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(10.dp))
-            Text("﴿${s.ayahs.getOrNull(ayah - 1)?.text ?: ""}﴾", color = Color.White, fontFamily = QuranFamily, fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("﴿${s.ayahs.getOrNull(ayah - 1)?.text ?: ""}﴾", color = Color.White, fontFamily = ayahFont(), fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("الترجمات", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
@@ -957,7 +966,7 @@ fun AyahTafsirSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Text("سورة ${s.name} · الآية ${arNum(ayah)}", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(10.dp))
-            Text("﴿${s.ayahs.getOrNull(ayah - 1)?.text ?: ""}﴾", color = Color.White, fontFamily = QuranFamily, fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("﴿${s.ayahs.getOrNull(ayah - 1)?.text ?: ""}﴾", color = Color.White, fontFamily = ayahFont(), fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("الكتب", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)

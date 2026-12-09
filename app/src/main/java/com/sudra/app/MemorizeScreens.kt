@@ -151,7 +151,7 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
                 Text(
                     text = buildHiddenText(words, if (peek) emptySet() else hiddenIdx),
                     color = Color(0xFFF3EFE6),
-                    fontFamily = QuranFamily,
+                    fontFamily = ayahFont(),
                     fontSize = UserStore.fontSp.sp,
                     lineHeight = (UserStore.fontSp * 2).sp,
                     textAlign = TextAlign.Right

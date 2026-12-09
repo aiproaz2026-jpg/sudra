@@ -243,7 +243,7 @@ private fun QiraatItemCard(item: QiraatItem) {
                 Spacer(Modifier.width(10.dp))
                 Text(
                     item.word,
-                    fontFamily = QuranFamily,
+                    fontFamily = ayahFont(),
                     fontWeight = FontWeight.Bold,
                     fontSize = 19.sp,
                     color = Color.White
@@ -260,7 +260,7 @@ private fun QiraatItemCard(item: QiraatItem) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     item.context,
-                    fontFamily = QuranFamily,
+                    fontFamily = ayahFont(),
                     fontSize = 14.sp,
                     color = TextSoft,
                     lineHeight = 24.sp
@@ -272,7 +272,7 @@ private fun QiraatItemCard(item: QiraatItem) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
                     Text(
                         v.text,
-                        fontFamily = QuranFamily,
+                        fontFamily = ayahFont(),
                         fontWeight = FontWeight.Medium,
                         fontSize = 17.sp,
                         color = color,

@@ -26,6 +26,9 @@ jobs:
           curl -fsSL -o app/src/main/res/font/elmessiri.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/elmessiri/ElMessiri%5Bwght%5D.ttf"
           curl -fsSL -o app/src/main/res/font/cairo.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf"
           curl -fsSL -o app/src/main/res/font/amiriquran.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/amiriquran/AmiriQuran-Regular.ttf"
+          curl -fsSL -o app/src/main/res/font/arefruqaa.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/ArefRuqaa-Regular.ttf"
+          curl -fsSL -o app/src/main/res/font/aref_ruqaa_bold.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/ArefRuqaa-Bold.ttf"
+          curl -fsSL -o app/src/main/res/font/notokufi.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf"
       - name: Build debug APK
         run: |
           set -o pipefail

@@ -213,7 +213,7 @@ fun TafsirBookScreen(bookIdx: Int, onBack: () -> Unit) {
                             Spacer(Modifier.width(10.dp))
                             Text(
                                 ay.text,
-                                fontFamily = QuranFamily,
+                                fontFamily = ayahFont(),
                                 fontSize = 18.sp,
                                 color = Color.White,
                                 lineHeight = 30.sp,

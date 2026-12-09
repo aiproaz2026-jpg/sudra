@@ -225,7 +225,7 @@ fun MutListScreen(surahNum: Int, onBack: () -> Unit) {
                             )
                             Text(
                                 MutashabihatData.ayahText(r.surah, r.ayah, if (r == item.src.first()) item.ctx else 0),
-                                fontFamily = QuranFamily,
+                                fontFamily = ayahFont(),
                                 fontSize = 17.sp,
                                 color = Color.White,
                                 lineHeight = 30.sp,
@@ -252,7 +252,7 @@ fun MutListScreen(surahNum: Int, onBack: () -> Unit) {
                                         )
                                         Text(
                                             MutashabihatData.ayahText(r.surah, r.ayah, 0),
-                                            fontFamily = QuranFamily,
+                                            fontFamily = ayahFont(),
                                             fontSize = 16.sp,
                                             color = TextSoft,
                                             lineHeight = 28.sp,
