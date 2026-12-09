@@ -36,6 +36,7 @@ object SudraPlayer {
     private var mp: MediaPlayer? = null
     var onStateChange: (() -> Unit)? = null
     var onDone: (() -> Unit)? = null
+    var speed: Float = 1f
 
     fun play(url: String, onFinished: (() -> Unit)? = null) {
         stop()
@@ -48,7 +49,10 @@ object SudraPlayer {
                     .build()
             )
             p.setDataSource(url)
-            p.setOnPreparedListener { it.start(); onStateChange?.invoke() }
+            p.setOnPreparedListener {
+                try { if (speed != 1f) p.playbackParams = p.playbackParams.setSpeed(speed) } catch (_: Exception) {}
+                it.start(); onStateChange?.invoke()
+            }
             p.setOnCompletionListener { onFinished?.invoke(); onStateChange?.invoke() }
             p.setOnErrorListener { _, _, _ -> onStateChange?.invoke(); true }
             p.prepareAsync()
@@ -73,6 +77,20 @@ object SudraPlayer {
     }
 
     fun seekTo(ms: Int) { try { mp?.seekTo(ms) } catch (_: Exception) {} }
+
+    fun seekBy(ms: Int) {
+        try {
+            val d = mp?.duration ?: 0
+            mp?.seekTo(((mp?.currentPosition ?: 0) + ms).coerceIn(0, if (d > 0) d else Int.MAX_VALUE))
+            onStateChange?.invoke()
+        } catch (_: Exception) {}
+    }
+
+    fun setSpeed(f: Float) {
+        speed = f
+        try { mp?.let { it.playbackParams = it.playbackParams.setSpeed(f) } } catch (_: Exception) {}
+        onStateChange?.invoke()
+    }
     fun playing(): Boolean = try { mp?.isPlaying == true } catch (_: Exception) { false }
     fun pos(): Int = try { mp?.currentPosition ?: 0 } catch (_: Exception) { 0 }
     fun dur(): Int = try { mp?.duration ?: 0 } catch (_: Exception) { 0 }
@@ -93,6 +111,10 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         Reciter("ناصر القطامي", "Nasser_Alqatami_128kbps")
     )
     var reciter by remember { mutableStateOf(UserStore.reciter.coerceIn(0, reciters.size - 1)) }
+    val speeds = listOf(0.75f to "0.75x", 1f to "1x", 1.25f to "1.25x", 1.5f to "1.5x")
+    var speedIdx by remember { mutableStateOf(UserStore.reciterSpeed.coerceIn(0, speeds.size - 1)) }
+    var repeatAyah by remember { mutableStateOf(UserStore.reciterRepeat) }
+    var autoNext by remember { mutableStateOf(UserStore.reciterAutoNext) }
     var query by remember { mutableStateOf("") }
     var curSurah by remember { mutableStateOf(0) }
     var curAyah by remember { mutableStateOf(1) }
@@ -103,12 +125,16 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     }
     fun playFrom(s: Int, a: Int) {
         val count = QuranData.surahByNum[s]?.ayahs?.size ?: return
-        if (a > count) { SudraPlayer.stop(); curSurah = 0; return }
+        if (a > count) {
+            if (autoNext && s < 114) { playFrom(s + 1, 1) } else { SudraPlayer.stop(); curSurah = 0 }
+            return
+        }
         curSurah = s
         curAyah = a
         UserStore.lastSurah = s
+        SudraPlayer.speed = speeds[speedIdx].first
         val url = "https://everyayah.com/data/" + reciters[reciter].folder + "/" + String.format("%03d%03d", s, a) + ".mp3"
-        SudraPlayer.play(url) { playFrom(s, a + 1) }
+        SudraPlayer.play(url) { if (repeatAyah) playFrom(s, a) else playFrom(s, a + 1) }
     }
     Box(Modifier.fillMaxSize().background(Navy)) {
     Column(
@@ -187,6 +213,51 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             }
         }
         Spacer(Modifier.height(16.dp))
+        Text("إعدادات التلاوة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("السرعة", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+            speeds.forEachIndexed { i, (f, label) ->
+                val on = speedIdx == i
+                Text(
+                    label,
+                    color = if (on) Color.Black else Gold,
+                    fontFamily = CairoFamily,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .background(if (on) Gold else NavyCard, RoundedCornerShape(50))
+                        .clickable {
+                            speedIdx = i
+                            UserStore.reciterSpeed = i
+                            SudraPlayer.setSpeed(f)
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                Triple(repeatAyah, "تكرار الآية", { v: Boolean -> repeatAyah = v; UserStore.reciterRepeat = v }),
+                Triple(autoNext, "متواصل عبر السور", { v: Boolean -> autoNext = v; UserStore.reciterAutoNext = v })
+            ).forEach { (on, label, set) ->
+                Text(
+                    label + (if (on) " ✓" else ""),
+                    color = if (on) Color.White else TextSoft,
+                    fontFamily = CairoFamily,
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .background(
+                            if (on) Gold.copy(alpha = 0.25f) else NavyCard,
+                            RoundedCornerShape(50)
+                        )
+                        .clickable { set(!on) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         Text("تلاوات مختارة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -226,8 +297,14 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         ) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { SudraPlayer.seekBy(-10000) }) {
+                        Icon(Icons.Filled.Replay10, null, tint = TextSoft, modifier = Modifier.size(24.dp))
+                    }
                     IconButton(onClick = { SudraPlayer.toggle() }) {
                         Icon(if (SudraPlayer.playing()) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Gold, modifier = Modifier.size(30.dp))
+                    }
+                    IconButton(onClick = { SudraPlayer.seekBy(10000) }) {
+                        Icon(Icons.Filled.Forward10, null, tint = TextSoft, modifier = Modifier.size(24.dp))
                     }
                     Column(Modifier.weight(1f)) {
                         Text("سورة ${s?.name} · الآية ${arNum(curAyah)}", color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp, fontWeight = FontWeight.Bold)

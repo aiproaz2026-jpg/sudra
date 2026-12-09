@@ -105,6 +105,18 @@ object UserStore {
         get() = prefs.getInt("reciter", 0)
         set(value) { prefs.edit().putInt("reciter", value).apply() }
 
+    var reciterSpeed: Int
+        get() = prefs.getInt("reciter_speed", 1)
+        set(value) { prefs.edit().putInt("reciter_speed", value).apply() }
+
+    var reciterRepeat: Boolean
+        get() = prefs.getBoolean("reciter_repeat", false)
+        set(value) { prefs.edit().putBoolean("reciter_repeat", value).apply() }
+
+    var reciterAutoNext: Boolean
+        get() = prefs.getBoolean("reciter_auto_next", true)
+        set(value) { prefs.edit().putBoolean("reciter_auto_next", value).apply() }
+
     var lastPage: Int
         get() = prefs.getInt("last_page", 1)
         set(value) { prefs.edit().putInt("last_page", value).apply() }
