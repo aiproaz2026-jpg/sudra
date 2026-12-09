@@ -136,10 +136,11 @@ fun RootNav() {
         )
         is Screen.HadithList -> HadithListScreen(
             collectionKey = current.collectionKey,
+            initialHadith = current.hadithNo,
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.HadithSearch -> HadithSearchScreen(
-            onOpen = { key -> stack.add(Screen.HadithList(key)) },
+            onOpen = { key, no -> stack.add(Screen.HadithList(key, no)) },
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.AdhkarHome -> AdhkarHomeScreen(
