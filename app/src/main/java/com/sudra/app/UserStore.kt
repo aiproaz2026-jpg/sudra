@@ -158,6 +158,10 @@ object UserStore {
         get() = prefs.getBoolean("mushaf_vertical", false)
         set(value) { prefs.edit().putBoolean("mushaf_vertical", value).apply() }
 
+    var mushafColoring: Boolean
+        get() = prefs.getBoolean("mushaf_coloring", true)
+        set(value) { prefs.edit().putBoolean("mushaf_coloring", value).apply() }
+
     var reciter: Int
         get() = prefs.getInt("reciter", 0)
         set(value) { prefs.edit().putInt("reciter", value).apply() }

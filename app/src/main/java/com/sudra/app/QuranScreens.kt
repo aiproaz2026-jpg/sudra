@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -519,6 +521,10 @@ private fun buildSlots(surah: Surah): List<Pair<Int, Int>> {
 }
 
 @Composable
+/** لون عائلة مشكاة من نصه الست عشري. */
+fun mushafFamColor(hex: String): Color =
+    try { Color(android.graphics.Color.parseColor(hex)) } catch (e: Exception) { Gold }
+
 fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     val surah = QuranData.surahByNum[surahNum]
     if (surah == null) {
@@ -528,12 +534,16 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     var fontSp by remember { mutableStateOf(UserStore.fontSp) }
     var themeIdx by remember { mutableStateOf(UserStore.themeIndex) }
     var memMode by remember { mutableStateOf(false) }
+    var coloring by remember { mutableStateOf(UserStore.mushafColoring) }
     val revealed = remember(surah) { mutableStateListOf<Int>() }
     val th = readingThemes[themeIdx.coerceIn(0, readingThemes.size - 1)]
     var curIdx by remember { mutableStateOf((initialAyah - 1).coerceAtLeast(0)) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val slots = remember(surah) { buildSlots(surah) }
     val listState = rememberLazyListState()
+
+    val readerCtx = LocalContext.current
+    LaunchedEffect(coloring) { if (coloring) MishkatData.load(readerCtx) }
 
     LaunchedEffect(SudraPlayer.currentSurah, SudraPlayer.currentAyah) {
         if (SudraPlayer.currentSurah == surah.num && SudraPlayer.currentAyah >= 1) {
@@ -613,6 +623,12 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                 ) { Text(text = if (memMode) "إظهار" else "الحفظ", fontFamily = ElMessiriFamily, color = if (memMode) th.accent else TextSoft) }
                 TextButton(
                     onClick = {
+                        coloring = !coloring
+                        UserStore.mushafColoring = coloring
+                    }
+                ) { Text(text = "التلوين", fontFamily = ElMessiriFamily, color = if (coloring) th.accent else TextSoft) }
+                TextButton(
+                    onClick = {
                         themeIdx = (themeIdx + 1) % readingThemes.size
                         UserStore.themeIndex = themeIdx
                     }
@@ -630,6 +646,33 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                     }
                 ) { Text(text = "أ+", fontFamily = ElMessiriFamily, color = TextSoft) }
             }
+        }
+        if (coloring && MishkatData.ready()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MishkatData.families().forEach { f ->
+                    Surface(color = th.accent.copy(alpha = 0.10f), shape = RoundedCornerShape(50)) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(9.dp)
+                                    .background(mushafFamColor(f.color), CircleShape)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(text = f.name, fontFamily = ElMessiriFamily, fontSize = 10.sp, color = th.text)
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
         }
         LazyColumn(
             state = listState,
@@ -686,11 +729,17 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                     else -> {
                         val a = surah.ayahs[slot.second]
                         val playingHere = SudraPlayer.currentSurah == surah.num && SudraPlayer.currentAyah == a.nInSurah
+                        val ayahFam = if (coloring) MishkatData.topicOf(surah.num, a.nInSurah)?.let { MishkatData.famOf(it.fam) } else null
+                        val ayahFamColor = ayahFam?.let { mushafFamColor(it.color) }
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    if (playingHere) Gold.copy(alpha = 0.18f) else Color.Transparent,
+                                    when {
+                                        playingHere -> Gold.copy(alpha = 0.18f)
+                                        ayahFamColor != null -> ayahFamColor.copy(alpha = 0.12f)
+                                        else -> Color.Transparent
+                                    },
                                     RoundedCornerShape(10.dp)
                                 )
                                 .clickable {
@@ -728,7 +777,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                                         append(a.text)
                                         withStyle(
                                             SpanStyle(
-                                                color = th.accent,
+                                                color = ayahFamColor ?: th.accent,
                                                 fontFamily = ElMessiriFamily,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = (fontSp * 0.72f).sp
