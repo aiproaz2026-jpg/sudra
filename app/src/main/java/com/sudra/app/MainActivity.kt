@@ -169,7 +169,7 @@ fun LogoSplashScreen() {
 data class Section(val title: String, val subtitle: String)
 
 @Composable
-fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit, onOpenStories: () -> Unit = {}) {
+fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit, onOpenStories: () -> Unit = {}, onOpenRamadan: () -> Unit = {}) {
     val sections = listOf(
         Section("القرآن الكريم", "المصحف الكامل · تفسير الميسر والجلالين · بحث"),
         Section("التفسير", "تفاسير موثوقة لكل آية"),
@@ -178,7 +178,7 @@ fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit, onOpenStories:
         Section("مواقيت الصلاة", "المواقيت والقبلة"),
         Section("السبحة", "مسبحة إلكترونية"),
         Section("الحفظ", "وضع الحفظ والمراجعة"),
-        Section("رمضان", "قسم رمضان الخاص")
+        Section("رمضان", "التاريخ الهجري وجدول الإمساك والإفطار")
     )
     Column(
         modifier = Modifier
@@ -212,7 +212,7 @@ fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit, onOpenStories:
         )
         Spacer(modifier = Modifier.height(24.dp))
         sections.forEach { section ->
-            val active = section.title == "القرآن الكريم" || section.title == "الأحاديث" || section.title == "القصص"
+            val active = section.title == "القرآن الكريم" || section.title == "الأحاديث" || section.title == "القصص" || section.title == "رمضان"
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -222,6 +222,7 @@ fun HomeScreen(onOpenQuran: () -> Unit, onOpenHadith: () -> Unit, onOpenStories:
                         if (section.title == "القرآن الكريم") Modifier.clickable { onOpenQuran() }
                         else if (section.title == "الأحاديث") Modifier.clickable { onOpenHadith() }
                         else if (section.title == "القصص") Modifier.clickable { onOpenStories() }
+                        else if (section.title == "رمضان") Modifier.clickable { onOpenRamadan() }
                         else Modifier
                     )
                     .padding(horizontal = 18.dp, vertical = 14.dp),
