@@ -46,6 +46,10 @@ object UserStore {
         get() = prefs.getInt("tasbih_total", 0)
         set(value) { prefs.edit().putInt("tasbih_total", value).apply() }
 
+    var wirdTarget: Int
+        get() = prefs.getInt("wird_target", 0)
+        set(value) { prefs.edit().putInt("wird_target", value).apply() }
+
     // ---- سجل القراءة ----
     private fun readLogJson(): org.json.JSONObject {
         return try { org.json.JSONObject(prefs.getString("reading_log", "{}") ?: "{}") } catch (_: Exception) { org.json.JSONObject() }

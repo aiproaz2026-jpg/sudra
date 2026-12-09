@@ -85,6 +85,7 @@ sealed class Screen {
     object AsbabHome : Screen()
     object Sajda : Screen()
     object ReadingLog : Screen()
+    object Wird : Screen()
     object MemorizeHome : Screen()
     data class MemorizeSession(val surah: Int) : Screen()
     data class AsbabList(val surah: Int) : Screen()
@@ -115,6 +116,8 @@ fun RootNav() {
             onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
             onOpenSearch = { stack.add(Screen.Search) },
             onOpenFavorites = { stack.add(Screen.Favorites) },
+            onOpenWird = { stack.add(Screen.Wird) },
+            onOpenReadingLog = { stack.add(Screen.ReadingLog) },
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.Search -> SearchScreen(
@@ -156,6 +159,10 @@ fun RootNav() {
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.ReadingLog -> ReadingLogScreen(
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        Screen.Wird -> WirdHomeScreen(
+            onOpen = { su, ay -> stack.add(Screen.Reader(su, ay)) },
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.AsbabHome -> AsbabHomeScreen(
@@ -241,6 +248,7 @@ fun SurahListScreen(
     onOpen: (Int, Int) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenFavorites: () -> Unit,
+    onOpenWird: () -> Unit = {},
     onOpenReadingLog: () -> Unit = {},
     onBack: () -> Unit
 ) {
@@ -299,6 +307,16 @@ fun SurahListScreen(
                 color = Gold,
                 modifier = Modifier
                     .clickable { onOpenSearch() }
+                    .padding(6.dp)
+            )
+            Text(
+                text = "وردي",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 15.sp,
+                color = Gold,
+                modifier = Modifier
+                    .clickable { onOpenWird() }
                     .padding(6.dp)
             )
             Text(

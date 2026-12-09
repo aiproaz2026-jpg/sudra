@@ -142,6 +142,7 @@ fun SudraShell() {
                             onOpen = { s, a -> stack.add(Screen.Reader(s, a)) },
                             onOpenSearch = { stack.add(Screen.Search) },
                             onOpenFavorites = { stack.add(Screen.Favorites) },
+                            onOpenWird = { stack.add(Screen.Wird) },
                             onOpenReadingLog = { stack.add(Screen.ReadingLog) },
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
@@ -210,6 +211,10 @@ fun SudraShell() {
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         Screen.ReadingLog -> ReadingLogScreen(
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.Wird -> WirdHomeScreen(
+                            onOpen = { su, ay -> stack.add(Screen.Reader(su, ay)) },
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         Screen.Sajda -> SajdaScreen(
