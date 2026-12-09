@@ -363,9 +363,9 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                         SudraDownloads.activeSurah == s.num && SudraDownloads.total > 0 ->
                             Text("${arNum(SudraDownloads.done * 100 / SudraDownloads.total)}٪", color = Teal, fontFamily = CairoFamily, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         dlHave >= s.ayahs.size ->
-                            Icon(Icons.Filled.DownloadDone, null, tint = Teal, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Filled.FileDownloadDone, null, tint = Teal, modifier = Modifier.size(20.dp))
                         else ->
-                            Icon(Icons.Filled.Download, null, tint = TextSoft, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Filled.FileDownload, null, tint = TextSoft, modifier = Modifier.size(20.dp))
                     }
                 }
                 Spacer(Modifier.width(8.dp))
