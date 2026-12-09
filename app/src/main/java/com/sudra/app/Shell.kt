@@ -760,13 +760,49 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                     }
                 }
             } else {
+                val fmtKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                val cal7 = java.util.Calendar.getInstance()
+                val dayAr = java.text.SimpleDateFormat("EEE", java.util.Locale("ar"))
+                val last7 = (0..6).reversed().map { i ->
+                    val c = (cal7.clone() as java.util.Calendar)
+                    c.add(java.util.Calendar.DAY_OF_YEAR, -i)
+                    val key = fmtKey.format(c.time)
+                    Triple(key, UserStore.readingDayCount(key), dayAr.format(fmtKey.parse(key)!!))
+                }
+                val maxDay = (last7.maxOfOrNull { it.second } ?: 0).coerceAtLeast(1)
+                val best = last7.maxOfOrNull { it.second } ?: 0
+                Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        Text("آخر ٧ أيام", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+                        Spacer(Modifier.height(10.dp))
+                        Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            last7.forEach { (_, count, dow) ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                                    if (count > 0) {
+                                        Text(arNum(count), color = Gold, fontFamily = CairoFamily, fontSize = 9.sp)
+                                        Spacer(Modifier.height(2.dp))
+                                    }
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(((72f * count / maxDay).coerceAtLeast(4f)).dp)
+                                            .background(if (count > 0) Gold else Color(0xFF22344E), RoundedCornerShape(6.dp))
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(dow, color = TextSoft, fontFamily = CairoFamily, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                    }
+                }
                 val statRows = listOf(
                     "آيات اليوم" to "${arNum(UserStore.readingToday())} آية",
                     "السلسلة المتتالية" to "${arNum(UserStore.readingStreak())} يوم",
                     "إجمالي الآيات المقروءة" to "${arNum(UserStore.readingTotalAyat())} آية",
                     "الفواصل المحفوظة" to arNum(UserStore.favorites().size),
                     "الملاحظات" to arNum(notes.size),
-                    "الحفظ" to "${arNum(UserStore.memorizedCount())} آية في ${arNum(UserStore.surahsInMemorization())} سورة"
+                    "الحفظ" to "${arNum(UserStore.memorizedCount())} آية في ${arNum(UserStore.surahsInMemorization())} سورة",
+                    "أعلى قراءة في آخر ٧ أيام" to "${arNum(best)} آية"
                 )
                 Column {
                     statRows.forEach { (label, value) ->
