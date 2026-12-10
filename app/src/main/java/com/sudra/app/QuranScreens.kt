@@ -556,13 +556,13 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     var curIdx by remember { mutableStateOf((initialAyah - 1).coerceAtLeast(0)) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val slots = remember(surah) { buildSlots(surah) }
-    LaunchedEffect(tajweed) {
-        if (tajweed && !TajweedData.ready()) TajweedData.load(context)
-    }
     val listState = rememberLazyListState()
 
     val readerCtx = LocalContext.current
     LaunchedEffect(coloring) { if (coloring) MishkatData.load(readerCtx) }
+    LaunchedEffect(tajweed) {
+        if (tajweed && !TajweedData.ready()) TajweedData.load(readerCtx)
+    }
 
     LaunchedEffect(SudraPlayer.currentSurah, SudraPlayer.currentAyah) {
         if (SudraPlayer.currentSurah == surah.num && SudraPlayer.currentAyah >= 1) {
