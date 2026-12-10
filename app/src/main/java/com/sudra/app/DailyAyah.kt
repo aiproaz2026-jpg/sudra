@@ -95,6 +95,7 @@ class DailyAyahReceiver : BroadcastReceiver() {
                 .setAutoCancel(true)
                 .build()
             (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(DailyAyahReminder.NOTIF_ID, notif)
+            AyahWidget.push(context)
             DailyAyahReminder.reschedule(context)
         } catch (_: Exception) {
         }

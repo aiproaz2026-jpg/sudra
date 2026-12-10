@@ -71,6 +71,7 @@ val ElMessiriFamily = FontFamily(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try { AyahWidget.push(this) } catch (_: Exception) {}
         UserStore.init(this)
         setContent { SudraApp() }
     }
