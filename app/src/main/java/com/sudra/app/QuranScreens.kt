@@ -161,6 +161,7 @@ sealed class Screen {
     data class QiraatAyah(val surah: Int, val ayah: Int) : Screen()
     data class MutList(val surah: Int) : Screen()
     data class AdhkarList(val key: String) : Screen()
+    object Quiz : Screen()
     object Ruqya : Screen()
     data class RuqyaSection(val idx: Int) : Screen()
     object RuqyaDuas : Screen()

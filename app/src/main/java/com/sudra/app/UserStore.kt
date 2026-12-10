@@ -376,6 +376,14 @@ object UserStore {
         get() = prefs.getBoolean("reciter_auto_next", true)
         set(value) { prefs.edit().putBoolean("reciter_auto_next", value).apply() }
 
+    var quizBest: Int
+        get() = prefs.getInt("quiz_best", 0)
+        set(value) { prefs.edit().putInt("quiz_best", value).apply() }
+
+    var quizRounds: Int
+        get() = prefs.getInt("quiz_rounds", 0)
+        set(value) { prefs.edit().putInt("quiz_rounds", value).apply() }
+
     var lastPage: Int
         get() = prefs.getInt("last_page", 1)
         set(value) { prefs.edit().putInt("last_page", value).apply() }
