@@ -452,6 +452,20 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                     .clickable { autoNext = !autoNext; UserStore.reciterAutoNext = autoNext }
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "خلفية" + (if (bgPlay) " ✓" else ""),
+                color = if (bgPlay) Color.White else TextSoft,
+                fontFamily = uiFont(),
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .background(
+                        if (bgPlay) Gold.copy(alpha = 0.25f) else NavyCard,
+                        RoundedCornerShape(50)
+                    )
+                    .clickable { bgPlay = !bgPlay; UserStore.bgPlay = bgPlay; if (!bgPlay) { try { context.stopService(Intent(context, SudraAudioService::class.java)) } catch (_: Exception) {} } }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            )
         }
         Spacer(Modifier.height(16.dp))
         Text("تلاوات مختارة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
@@ -491,21 +505,6 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                             Text(if (playingThis) "جارٍ التشغيل" else "استمع", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         }
                     }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            "خلفية" + (if (bgPlay) " ✓" else ""),
-            color = if (bgPlay) Color.White else TextSoft,
-            fontFamily = uiFont(),
-            fontSize = 12.sp,
-            modifier = Modifier
-                .background(
-                    if (bgPlay) Gold.copy(alpha = 0.25f) else NavyCard,
-                    RoundedCornerShape(50)
-                )
-                .clickable { bgPlay = !bgPlay; UserStore.bgPlay = bgPlay; if (!bgPlay) { try { context.stopService(Intent(context, SudraAudioService::class.java)) } catch (_: Exception) {} } }
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-        )
-    }
                 }
             }
         }
