@@ -313,6 +313,18 @@ object UserStore {
         get() = prefs.getInt("reciter_repeat_count", 0)
         set(value) { prefs.edit().putInt("reciter_repeat_count", value).apply() }
 
+    var memRangeFrom: Int
+        get() = prefs.getInt("mem_range_from", 0)
+        set(value) { prefs.edit().putInt("mem_range_from", value).apply() }
+
+    var memRangeTo: Int
+        get() = prefs.getInt("mem_range_to", 0)
+        set(value) { prefs.edit().putInt("mem_range_to", value).apply() }
+
+    var memRangeLoop: Boolean
+        get() = prefs.getBoolean("mem_range_loop", false)
+        set(value) { prefs.edit().putBoolean("mem_range_loop", value).apply() }
+
     var reciterAutoNext: Boolean
         get() = prefs.getBoolean("reciter_auto_next", true)
         set(value) { prefs.edit().putBoolean("reciter_auto_next", value).apply() }

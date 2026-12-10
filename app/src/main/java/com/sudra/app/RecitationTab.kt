@@ -182,6 +182,11 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     val repeatOpts = listOf(0 to "بدون", 1 to "مرة", 3 to "3 مرات", 5 to "5 مرات", -1 to "مستمر")
     var repeatSel by remember { mutableStateOf(if (UserStore.reciterRepeat && UserStore.reciterRepeatCount == 0) -1 else UserStore.reciterRepeatCount) }
     var repeatLeft by remember { mutableStateOf(0) }
+    var rangeFrom by remember { mutableStateOf(if (UserStore.memRangeFrom > 0) UserStore.memRangeFrom.toString() else "") }
+    var rangeTo by remember { mutableStateOf(if (UserStore.memRangeTo > 0) UserStore.memRangeTo.toString() else "") }
+    var rangeLoop by remember { mutableStateOf(UserStore.memRangeLoop) }
+    var rangeActive by remember { mutableStateOf(false) }
+    var rangeSurah by remember { mutableStateOf(0) }
     var autoNext by remember { mutableStateOf(UserStore.reciterAutoNext) }
     val sleepOpts = listOf(0, 10, 20, 30, 60)
     var sleepIdx by remember { mutableStateOf(0) }
@@ -193,10 +198,17 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         SudraPlayer.onStateChange = { tick++ }
         onDispose { SudraPlayer.onStateChange = null }
     }
-    fun playFrom(s: Int, a: Int, fresh: Boolean = true) {
+    fun playFrom(s: Int, a: Int, fresh: Boolean = true, forceRange: Boolean = false) {
         val su = SudraPlayer.sleepUntil
         if (su in 1..System.currentTimeMillis()) { SudraPlayer.stop(); curSurah = 0; return }
+        if (fresh) rangeActive = forceRange
         val count = QuranData.surahByNum[s]?.ayahs?.size ?: return
+        val rf = rangeFrom.toIntOrNull()
+        val rt = rangeTo.toIntOrNull()
+        if (rangeActive && rf != null && rt != null && s == rangeSurah && a > rt) {
+            if (rangeLoop) { playFrom(s, rf, fresh = false) } else { SudraPlayer.stop(); curSurah = 0 }
+            return
+        }
         if (a > count) {
             if (autoNext && s < 114) { playFrom(s + 1, 1) } else { SudraPlayer.stop(); curSurah = 0 }
             return
@@ -225,6 +237,19 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             }
         }
     }
+    fun playRange() {
+        val s = if (curSurah in 1..114) curSurah else UserStore.lastSurah.coerceIn(1, 114)
+        val count = QuranData.surahByNum[s]?.ayahs?.size ?: return
+        val f = rangeFrom.toIntOrNull() ?: return
+        val t = rangeTo.toIntOrNull() ?: return
+        if (f !in 1..count || t !in f..count) return
+        rangeSurah = s
+        UserStore.memRangeFrom = f
+        UserStore.memRangeTo = t
+        UserStore.memRangeLoop = rangeLoop
+        playFrom(s, f, forceRange = true)
+    }
+
     Box(Modifier.fillMaxSize().background(Navy)) {
     Column(
         Modifier
@@ -274,6 +299,60 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             ),
             shape = RoundedCornerShape(50),
             modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(16.dp))
+        Text("تكرار نطاق للحفظ", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+        Text(
+            "يعمل على سورة " + (QuranData.surahByNum[if (curSurah in 1..114) curSurah else UserStore.lastSurah.coerceIn(1, 114)]?.name ?: ""),
+            fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("من آية", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
+            OutlinedTextField(
+                value = rangeFrom,
+                onValueChange = { rangeFrom = it.filter { ch -> ch.isDigit() }.take(3) },
+                singleLine = true,
+                textStyle = androidx.compose.material3.LocalTextStyle.current.copy(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.width(70.dp)
+            )
+            Text("إلى", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
+            OutlinedTextField(
+                value = rangeTo,
+                onValueChange = { rangeTo = it.filter { ch -> ch.isDigit() }.take(3) },
+                singleLine = true,
+                textStyle = androidx.compose.material3.LocalTextStyle.current.copy(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.width(70.dp)
+            )
+            Button(
+                onClick = { playRange() },
+                enabled = rangeFrom.toIntOrNull() != null && rangeTo.toIntOrNull() != null,
+                colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
+                shape = RoundedCornerShape(50)
+            ) {
+                Text("تشغيل", fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "دورة مستمرة" + (if (rangeLoop) " ✓" else " — بدّن على النطاق لوحده لحد ما توقّفه"),
+            color = if (rangeLoop) Color.White else TextSoft,
+            fontFamily = uiFont(),
+            fontSize = 12.sp,
+            modifier = Modifier
+                .background(
+                    if (rangeLoop) Gold.copy(alpha = 0.25f) else NavyCard,
+                    RoundedCornerShape(50)
+                )
+                .clickable {
+                    rangeLoop = !rangeLoop
+                    UserStore.memRangeLoop = rangeLoop
+                }
+                .padding(horizontal = 14.dp, vertical = 8.dp)
         )
         Spacer(Modifier.height(16.dp))
         Text("القراء", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
