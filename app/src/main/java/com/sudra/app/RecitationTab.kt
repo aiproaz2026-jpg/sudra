@@ -334,11 +334,41 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         Spacer(Modifier.height(16.dp))
         Text("تلاوات مختارة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
         Spacer(Modifier.height(8.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(listOf(1 to "الفاتحة", 18 to "الكهف", 36 to "يس", 44 to "الدخان", 55 to "الرحمن", 56 to "الواقعة", 67 to "الملك", 77 to "المرسلات", 78 to "النبأ").size) { i ->
-                val (n, label) = listOf(1 to "الفاتحة", 18 to "الكهف", 36 to "يس", 44 to "الدخان", 55 to "الرحمن", 56 to "الواقعة", 67 to "الملك", 77 to "المرسلات", 78 to "النبأ")[i]
-                Surface(color = NavyCard, shape = RoundedCornerShape(50), modifier = Modifier.clickable { playFrom(n, 1) }) {
-                    Text(label, color = Gold, fontFamily = uiFont(), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+        val featuredRecitations = listOf(1 to "الفاتحة", 18 to "الكهف", 36 to "يس", 44 to "الدخان", 55 to "الرحمن", 56 to "الواقعة", 67 to "الملك", 77 to "المرسلات", 78 to "النبأ")
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(featuredRecitations.size) { i ->
+                val (n, label) = featuredRecitations[i]
+                val playingThis = curSurah == n
+                Surface(
+                    color = if (playingThis) Gold.copy(alpha = 0.12f) else NavyCard,
+                    shape = RoundedCornerShape(16.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = if (playingThis) 0.8f else 0.35f)),
+                    modifier = Modifier.clickable { playFrom(n, 1) }
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.width(118.dp).padding(12.dp)
+                    ) {
+                        Box(
+                            Modifier
+                                .size(44.dp)
+                                .border(1.dp, Gold.copy(alpha = 0.5f), CircleShape)
+                                .background(Gold.copy(alpha = 0.1f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(arNum(n), color = Gold, fontFamily = uiFont(), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("سورة " + label, color = Color.White, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(2.dp))
+                        Text(arNum(QuranData.surahByNum[n]?.ayahs?.size ?: 0) + " آية", color = TextSoft, fontFamily = uiFont(), fontSize = 10.sp)
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.PlayArrow, null, tint = Gold, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (playingThis) "جارٍ التشغيل" else "استمع", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                    }
                 }
             }
         }
