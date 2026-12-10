@@ -395,7 +395,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             HorizontalDivider(color = NavyCard, thickness = 1.dp)
         }
         if (query.isBlank()) Text("اكتب في البحث لعرض باقي السور", color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
-        Spacer(Modifier.height(if (curSurah > 0) 90.dp else 20.dp))
+        Spacer(Modifier.height(if (curSurah > 0) 106.dp else 20.dp))
     }
     if (curSurah > 0) {
         val s = QuranData.surahByNum[curSurah]
@@ -437,6 +437,8 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                     Column(Modifier.weight(1f)) {
                         Text("سورة ${s?.name} · الآية ${arNum(curAyah)}", color = Color.White, fontFamily = uiFont(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Text(reciters[reciter].name, color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp)
+                        val curText = s?.ayahs?.getOrNull(curAyah - 1)?.text ?: ""
+                        if (curText.isNotBlank()) Text(curText, color = Gold, fontFamily = ayahFont(), fontSize = 12.sp, lineHeight = 20.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { SudraPlayer.stop(); curSurah = 0 }) {
                         Icon(Icons.Filled.Close, null, tint = TextSoft)
