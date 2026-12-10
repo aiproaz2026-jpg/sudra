@@ -1,5 +1,6 @@
 package com.sudra.app
 
+import java.util.zip.GZIPInputStream
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -40,6 +41,8 @@ object QuranData {
     var jalalayn: List<List<String>> = emptyList()
         private set
 
+    private var hizbQ: IntArray = IntArray(0)
+
     suspend fun load(context: Context) {
         if (ready) return
         withContext(Dispatchers.IO) {
@@ -78,8 +81,20 @@ object QuranData {
             surahByNum = list.associateBy { it.num }
             muyassar = parseTafsir(readAsset(context, "tafsir_muyassar.json"))
             jalalayn = parseTafsir(readAsset(context, "tafsir_jalalayn.json"))
+            runCatching {
+                val raw = GZIPInputStream(context.assets.open("hizb/hizb.json.gz")).readBytes().toString(Charsets.UTF_8)
+                val arr = JSONArray(raw)
+                val h = IntArray(arr.length())
+                for (i in 0 until arr.length()) h[i] = arr.getInt(i)
+                hizbQ = h
+            }
             ready = true
         }
+    }
+
+    fun hq(surahNum: Int, ayahNum: Int): Int {
+        val n = surahByNum[surahNum]?.ayahs?.getOrNull(ayahNum - 1)?.nInQuran ?: return 0
+        return hizbQ.getOrNull(n - 1) ?: 0
     }
 
     fun tafsirFor(which: Int, surahNum: Int, ayahNum: Int): String {

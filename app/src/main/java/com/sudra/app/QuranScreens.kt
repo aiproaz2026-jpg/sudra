@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,7 +60,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.Placeholder
+import androidx.compose.foundation.text.PlaceholderVerticalAlign
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -69,6 +76,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 data class ReadingTheme(val name: String, val bg: Color, val text: Color, val accent: Color)
@@ -80,6 +89,35 @@ val readingThemes = listOf(
     ReadingTheme("فاتح", Color(0xFFFAFAFA), Color(0xFF1B1B1B), Color(0xFFB08A2E))
 )
 
+
+@Composable
+fun AyahMedallion(n: Int, color: Color, numberSize: androidx.compose.ui.unit.TextUnit) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2f
+            val cx = size.width / 2f
+            val cy = size.height / 2f
+            val path = Path()
+            for (i in 0 until 16) {
+                val rad = if (i % 2 == 0) r else r * 0.62f
+                val ang = Math.PI * i / 8.0
+                val x = cx + rad * cos(ang).toFloat()
+                val y = cy + rad * sin(ang).toFloat()
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            path.close()
+            drawPath(path, color = color.copy(alpha = 0.14f))
+            drawPath(path, color = color, style = Stroke(width = 1.dp.toPx()))
+        }
+        Text(
+            text = n.toString(),
+            fontFamily = ElMessiriFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = numberSize,
+            color = color
+        )
+    }
+}
 
 sealed class Screen {
     object Home : Screen()
@@ -574,6 +612,15 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     var curIdx by remember { mutableStateOf((initialAyah - 1).coerceAtLeast(0)) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val slots = remember(surah, readMode, memMode) { buildSlots(surah, readMode == "flow" && !memMode) }
+    val medMap = remember(surah, fontSp) {
+        HashMap<String, InlineTextContent>().also { m ->
+            surah.ayahs.forEach { a ->
+                m["med" + a.nInSurah] = InlineTextContent(
+                    Placeholder(1.5.sp, 1.5.sp, PlaceholderVerticalAlign.TextCenter)
+                ) { AyahMedallion(a.nInSurah, Gold, (fontSp * 0.52f).sp) }
+            }
+        }
+    }
     val listState = rememberLazyListState()
 
     val readerCtx = LocalContext.current
@@ -741,6 +788,48 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(4.dp))
         }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val cur = surah.ayahs.getOrNull(curIdx.coerceIn(0, surah.ayahs.size - 1))
+            Surface(
+                shape = RoundedCornerShape(50),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = 0.7f)),
+                color = Gold.copy(alpha = 0.08f)
+            ) {
+                Text(
+                    text = "سورة " + surah.name,
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = Gold,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            if (cur != null) {
+                val hqN = QuranData.hq(surah.num, cur.nInSurah)
+                val hizb = if (hqN > 0) ((hqN - 1) / 4) + 1 else 0
+                val quarter = if (hqN > 0) ((hqN - 1) % 4) + 1 else 0
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "الجزء " + arNum(cur.juz) + " · الحزب " + arNum(hizb) + " · الربع " + arNum(quarter),
+                        fontFamily = uiFont(),
+                        fontSize = 11.sp,
+                        color = TextSoft
+                    )
+                    Text(
+                        text = "صفحة " + arNum(cur.page) + " · " + if (surah.meccan) "مكية" else "مدنية",
+                        fontFamily = uiFont(),
+                        fontSize = 11.sp,
+                        color = TextSoft
+                    )
+                }
+            }
+        }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -815,14 +904,8 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                                             append(a.text)
                                             append(" ")
                                         }
-                                        withStyle(
-                                            SpanStyle(
-                                                color = th.accent,
-                                                fontFamily = ElMessiriFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = (fontSp * 0.72f).sp
-                                            )
-                                        ) { append("﴿" + a.nInSurah + "﴾ ") }
+                                        append("  ")
+                                        appendInlineContent("med" + a.nInSurah, "﴿" + a.nInSurah + "﴾")
                                     }
                                 },
                                 fontFamily = uiFont(),
@@ -893,14 +976,8 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                                                 }
                                             }
                                         } else append(a.text)
-                                        withStyle(
-                                            SpanStyle(
-                                                color = ayahFamColor ?: th.accent,
-                                                fontFamily = ElMessiriFamily,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = (fontSp * 0.72f).sp
-                                            )
-                                        ) { append(" ﴿" + a.nInSurah + "﴾") }
+                                        append("  ")
+                                        appendInlineContent("med" + a.nInSurah, "﴿" + a.nInSurah + "﴾")
                                     },
                                     fontFamily = uiFont(),
                                     fontSize = fontSp.sp,
