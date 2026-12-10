@@ -90,6 +90,7 @@ sealed class Screen {
     object AsbabHome : Screen()
     object QiraatHome : Screen()
     object MutHome : Screen()
+    object Asma : Screen()
     object Mishkat : Screen()
     data class MishkatTopic(val idx: Int) : Screen()
     object Library : Screen()
