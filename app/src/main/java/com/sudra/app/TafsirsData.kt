@@ -9,7 +9,7 @@ import org.json.JSONArray
 
 /**
  * Tafsirs beyond the bundled Muyassar/Jalalayn, loaded lazily per book from
- * gzipped array-of-surahs assets: السعدي، البغوي، القرطبي، التحرير والتنوير
+ * gzipped array-of-surahs assets:     * السعدي، البغوي، القرطبي، التحرير والتنوير، الوسيط، المختصر
  * (SAFI174/tafsir-json والنص الرقمي للمصحف، بيانات تفسير لكل آية).
  */
 object TafsirsData {
@@ -19,7 +19,9 @@ object TafsirsData {
         "السعدي" to "saddi",
         "البغوي" to "baghawi",
         "القرطبي" to "qurtubi",
-        "التحرير والتنوير" to "tanwir"
+        "التحرير والتنوير" to "tanwir",
+        "الوسيط (طنطاوي)" to "wasit",
+        "المختصر (الكاظمي)" to "mukhtasar"
     )
 
     private val mutex = Mutex()
