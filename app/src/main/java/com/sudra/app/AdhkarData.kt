@@ -17,8 +17,12 @@ object AdhkarData {
 
     val sections = listOf(
         AdhkarSection("morning_evening", "أذكار الصباح والمساء", "من حصن المسلم"),
+        AdhkarSection("after_prayer", "أذكار بعد الصلاة", "من حصن المسلم"),
         AdhkarSection("sleep", "أذكار النوم", "من حصن المسلم"),
-        AdhkarSection("waking", "أذكار الاستيقاظ", "من حصن المسلم")
+        AdhkarSection("waking", "أذكار الاستيقاظ", "من حصن المسلم"),
+        AdhkarSection("home", "دخول وخروج المنزل", "من حصن المسلم"),
+        AdhkarSection("food", "أذكار الطعام", "قبل وبعد الأكل"),
+        AdhkarSection("travel", "أذكار السفر", "الركوب والعودة والنزول")
     )
 
     suspend fun loadSection(context: Context, key: String): List<Dhikr> = withContext(Dispatchers.IO) {
