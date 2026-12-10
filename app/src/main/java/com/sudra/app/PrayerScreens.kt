@@ -56,7 +56,7 @@ import kotlinx.coroutines.delay
 private val prayerNames = listOf("الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء")
 
 @Composable
-fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
+fun PrayerTimesScreen(onOpenQibla: () -> Unit, onOpenMonth: () -> Unit = {}, onBack: () -> Unit) {
     var cityIdx by remember { mutableStateOf(UserStore.cityIndex) }
     var showCities by remember { mutableStateOf(false) }
     var method by remember { mutableStateOf(UserStore.prayerMethod) }
@@ -131,6 +131,17 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
                 color = Gold,
                 modifier = Modifier
                     .clickable { onOpenQibla() }
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "التقويم",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 15.sp,
+                color = Teal,
+                modifier = Modifier
+                    .clickable { onOpenMonth() }
                     .padding(6.dp)
             )
         }

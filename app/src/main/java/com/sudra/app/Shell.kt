@@ -204,6 +204,10 @@ fun SudraShell() {
                         )
                         Screen.PrayerTimes -> PrayerTimesScreen(
                             onOpenQibla = { stack.add(Screen.Qibla) },
+                            onOpenMonth = { stack.add(Screen.PrayerMonth) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.PrayerMonth -> PrayerMonthScreen(
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         Screen.Qibla -> QiblaScreen(

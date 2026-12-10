@@ -133,6 +133,7 @@ sealed class Screen {
     object Stories : Screen()
     data class StoryReader(val storyId: Int) : Screen()
     object PrayerTimes : Screen()
+    object PrayerMonth : Screen()
     object Qibla : Screen()
     object Tasbih : Screen()
     object AdhkarHome : Screen()
