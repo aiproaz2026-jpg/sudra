@@ -177,7 +177,8 @@ fun SudraShell() {
                         is Screen.Reader -> SurahReaderScreen(
                             surahNum = cur.surah,
                             initialAyah = cur.ayah,
-                            onBack = { stack.removeAt(stack.size - 1) }
+                            onBack = { stack.removeAt(stack.size - 1) },
+                            onOpenQiraat = { su, ay -> stack.add(Screen.QiraatAyah(su, ay)) }
                         )
                         Screen.HadithCollections -> HadithCollectionsScreen(
                             onOpen = { key -> stack.add(Screen.HadithList(key)) },

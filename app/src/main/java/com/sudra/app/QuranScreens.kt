@@ -205,7 +205,8 @@ fun RootNav() {
             initialAyah = current.ayah,
             onBack = { stack.removeAt(stack.size - 1) },
             onOpenWird = { stack.add(Screen.Wird) },
-            onOpenSurah = { su, ay -> stack.add(Screen.Reader(su, ay)) }
+            onOpenSurah = { su, ay -> stack.add(Screen.Reader(su, ay)) },
+            onOpenQiraat = { su, ay -> stack.add(Screen.QiraatAyah(su, ay)) }
         )
         Screen.HadithCollections -> HadithCollectionsScreen(
             onOpen = { key -> stack.add(Screen.HadithList(key)) },
@@ -605,7 +606,7 @@ fun mushafFamColor(hex: String): Color =
     try { Color(android.graphics.Color.parseColor(hex)) } catch (e: Exception) { Gold }
 
 @Composable
-fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpenWird: () -> Unit = {}, onOpenSurah: (Int, Int) -> Unit = { _, _ -> }) {
+fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpenWird: () -> Unit = {}, onOpenSurah: (Int, Int) -> Unit = { _, _ -> }, onOpenQiraat: (Int, Int) -> Unit = { _, _ -> }) {
     val surah = QuranData.surahByNum[surahNum]
     if (surah == null) {
         LoadingScreen("جارٍ تحميل المصحف…")
@@ -1130,7 +1131,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpe
     }
     val sel = selected
     if (sel != null) {
-        TafsirSheet(surahNum = sel.first, ayahNum = sel.second, onQiraat = { stack.add(Screen.QiraatAyah(sel.first, sel.second)) }, onDismiss = { selected = null })
+        TafsirSheet(surahNum = sel.first, ayahNum = sel.second, onQiraat = { onOpenQiraat(sel.first, sel.second) }, onDismiss = { selected = null })
     }
     if (settingsOpen) {
         var scrollV by remember { mutableStateOf(UserStore.mushafVertical) }
