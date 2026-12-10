@@ -485,7 +485,7 @@ private fun MemPlanCard(onOpen: (Int) -> Unit) {
 @Composable
 private fun MemPlanCreateDialog(onCreate: (Int, Int) -> Unit, onDismiss: () -> Unit) {
     var query by remember { mutableStateOf("") }
-    var picked by remember { mutableStateOf<QuranData.Surah?>(null) }
+    var picked by remember { mutableStateOf<Surah?>(null) }
     var daily by remember { mutableStateOf(3) }
     val matches = QuranData.surahs.filter { normalizeAr(it.name).contains(normalizeAr(query)) || it.num.toString() == query.trim() }.take(6)
     AlertDialog(
