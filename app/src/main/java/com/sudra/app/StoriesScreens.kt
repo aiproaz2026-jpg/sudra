@@ -81,37 +81,50 @@ fun StoriesScreen(
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(list, key = { it.id }) { story ->
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(NavyCard, RoundedCornerShape(16.dp))
+                        .background(NavyCard, RoundedCornerShape(18.dp))
                         .clickable { onOpen(story.id) }
-                        .padding(16.dp)
+                        .padding(14.dp)
                 ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier.size(46.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AyahMedallion(n = story.id, color = Gold, numberSize = 14.sp)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = story.title,
+                                fontFamily = ElMessiriFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                lineHeight = 22.sp,
+                                color = Gold
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = story.category + " · " + story.source,
+                                fontFamily = uiFont(),
+                                fontSize = 11.sp,
+                                color = Color(0xFF7A8AA5),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = story.title,
-                        fontFamily = ElMessiriFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        color = Gold
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = story.paragraphs.first().take(90) + "…",
+                        text = story.paragraphs.first(),
                         fontFamily = uiFont(),
                         fontSize = 13.sp,
-                        lineHeight = 20.sp,
+                        lineHeight = 21.sp,
                         color = TextSoft,
                         maxLines = 2
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = story.source,
-                        fontFamily = uiFont(),
-                        fontSize = 11.sp,
-                        color = Color(0xFF7A8AA5)
                     )
                 }
             }
@@ -149,30 +162,47 @@ fun StoryScreen(
                         .clickable { onBack() }
                         .padding(end = 12.dp)
                 )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(NavyCard, RoundedCornerShape(18.dp))
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(
-                    text = story.category,
+                    text = "✦",
+                    fontSize = 14.sp,
+                    color = Gold
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = story.title,
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    lineHeight = 30.sp,
+                    color = Gold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f)
+                        .height(1.dp)
+                        .background(Gold.copy(alpha = 0.4f))
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = story.category + " · " + story.source,
                     fontFamily = uiFont(),
-                    fontSize = 13.sp,
-                    color = TextSoft
+                    fontSize = 12.sp,
+                    color = Color(0xFF7A8AA5),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = story.title,
-                fontFamily = ElMessiriFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
-                lineHeight = 32.sp,
-                color = Gold
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = story.source,
-                fontFamily = uiFont(),
-                fontSize = 12.sp,
-                color = Color(0xFF7A8AA5)
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
         }
         Column(
             modifier = Modifier
@@ -182,16 +212,35 @@ fun StoryScreen(
                 .padding(horizontal = 16.dp)
         ) {
             story.paragraphs.forEachIndexed { i, p ->
-                Text(
-                    text = p,
-                    fontFamily = uiFont(),
-                    fontSize = 16.sp,
-                    lineHeight = 28.sp,
-                    color = Color(0xFFE9E2D0)
-                )
+                Row {
+                    if (i == 0) {
+                        Box(
+                            modifier = Modifier
+                                .padding(top = 2.dp, end = 8.dp)
+                                .size(6.dp)
+                                .background(Gold.copy(alpha = 0.8f), androidx.compose.foundation.shape.CircleShape)
+                        )
+                    }
+                    Text(
+                        text = p,
+                        fontFamily = uiFont(),
+                        fontSize = 16.sp,
+                        lineHeight = 29.sp,
+                        color = Color(0xFFE9E2D0)
+                    )
+                }
                 Spacer(modifier = Modifier.height(14.dp))
             }
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = "✦ تمت القصة ✦",
+                    fontFamily = ElMessiriFamily,
+                    fontSize = 13.sp,
+                    color = Gold.copy(alpha = 0.8f)
+                )
+            }
+            Spacer(modifier = Modifier.height(30.dp))
         }
     }
 }
