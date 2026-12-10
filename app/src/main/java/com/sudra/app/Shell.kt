@@ -774,6 +774,31 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(14.dp))
+            var hadithNotif by remember { mutableStateOf(UserStore.hadithAlerts) }
+            var hSel by remember { mutableStateOf(UserStore.hadithHour * 60 + UserStore.hadithMinute) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("إشعار حديث يومي", color = Color.White, fontFamily = uiFont(), fontSize = 15.sp)
+                    Text("حديث شريف كل يوم في وقت تختاره", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
+                }
+                Switch(checked = hadithNotif, onCheckedChange = { on ->
+                    hadithNotif = on; UserStore.hadithAlerts = on
+                    if (on && Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    DailyHadithReminder.reschedule(ctx)
+                }, colors = SwitchDefaults.colors(checkedTrackColor = Gold))
+            }
+            if (hadithNotif) {
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5 to 0, 6 to 30, 8 to 0, 9 to 30).forEach { (h, m) ->
+                        val label = "${arNum(h)}:${if (m == 0) "٠٠" else arNum(m)} ص"
+                        FilterChip(selected = hSel == h * 60 + m, onClick = { hSel = h * 60 + m; UserStore.hadithHour = h; UserStore.hadithMinute = m; DailyHadithReminder.reschedule(ctx) }, label = { Text(label, fontFamily = uiFont(), fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
             Text("نسخ احتياطي للبيانات", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             BackupRow(onImported = { onClose() })

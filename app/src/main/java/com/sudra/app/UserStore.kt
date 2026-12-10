@@ -127,6 +127,18 @@ object UserStore {
         get() = prefs.getInt("adhkar_evening_min", 1020)
         set(value) { prefs.edit().putInt("adhkar_evening_min", value).apply() }
 
+    var hadithAlerts: Boolean
+        get() = prefs.getBoolean("hadith_alerts", false)
+        set(value) { prefs.edit().putBoolean("hadith_alerts", value).apply() }
+
+    var hadithHour: Int
+        get() = prefs.getInt("hadith_hour", 7)
+        set(value) { prefs.edit().putInt("hadith_hour", value).apply() }
+
+    var hadithMinute: Int
+        get() = prefs.getInt("hadith_minute", 0)
+        set(value) { prefs.edit().putInt("hadith_minute", value).apply() }
+
     var tasbihCount: Int
         get() = prefs.getInt("tasbih_count", 0)
         set(value) { prefs.edit().putInt("tasbih_count", value).apply() }
