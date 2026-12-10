@@ -783,6 +783,7 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
 
 @Composable
 fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
+    val context = LocalContext.current
     var tabIndex by remember { mutableStateOf(0) }
     var filter by remember { mutableStateOf("الكل") }
     var tick by remember { mutableStateOf(0) }
@@ -906,6 +907,97 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                         }
                     }
                 }
+                // تقدم الختمة
+                val kj = UserStore.khatmaJuz()
+                Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("تقدم الختمة", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text(arNum(kj.size) + " / " + arNum(30) + " جزءًا", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF22344E), RoundedCornerShape(4.dp))) {
+                            Box(Modifier.fillMaxWidth(kj.size / 30f).height(8.dp).background(Gold, RoundedCornerShape(4.dp)))
+                        }
+                        if (UserStore.khatmaCount() > 0) {
+                            Spacer(Modifier.height(6.dp))
+                            Text("ختمات مكتملة: " + arNum(UserStore.khatmaCount()), color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp)
+                        }
+                    }
+                }
+                // إحصاءات الشهر
+                val fmt30 = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                val cal30 = java.util.Calendar.getInstance()
+                cal30.add(java.util.Calendar.DAY_OF_YEAR, -29)
+                var total30 = 0
+                var active30 = 0
+                for (i in 0 until 30) {
+                    val key = fmt30.format(cal30.time)
+                    val c = UserStore.readingDayCount(key)
+                    total30 += c
+                    if (c > 0) active30++
+                    cal30.add(java.util.Calendar.DAY_OF_YEAR, 1)
+                }
+                val avg30 = total30 / 30
+                val monthRows = listOf(
+                    "آيات آخر ٣٠ يومًا" to "${arNum(total30)} آية",
+                    "أيام القراءة في الشهر" to "${arNum(active30)} يوم",
+                    "متوسط اليوم" to "${arNum(avg30)} آية"
+                )
+                Column {
+                    monthRows.forEach { (label, value) ->
+                        Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(label, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                Text(value, color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                    }
+                }
+                // توزيع الحفظ على السور
+                val memBySurah = (1..114).map { sn -> sn to UserStore.memorizedInSurah(sn) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(3)
+                if (memBySurah.isNotEmpty()) {
+                    Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                            Text("أكثر سورك حفظًا", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
+                            Spacer(Modifier.height(8.dp))
+                            memBySurah.forEach { (sn, cnt) ->
+                                val sur = QuranData.surahByNum[sn]
+                                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("سورة ${sur?.name ?: ""}", color = Color.White, fontFamily = uiFont(), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                    Text(arNum(cnt) + " آية", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+                FilterChip(
+                    selected = false,
+                    onClick = {
+                        try {
+                            val sb = StringBuilder()
+                            sb.append("تقرير سُدرة\n")
+                            sb.append("آيات اليوم: " + UserStore.readingToday() + "\n")
+                            sb.append("السلسلة المتتالية: " + UserStore.readingStreak() + " يوم\n")
+                            sb.append("إجمالي الآيات المقروءة: " + UserStore.readingTotalAyat() + "\n")
+                            sb.append("آيات آخر ٣٠ يومًا: " + total30 + "\n")
+                            sb.append("متوسط اليوم: " + avg30 + " آية\n")
+                            sb.append("الفواصل: " + UserStore.favorites().size + "\n")
+                            sb.append("الملاحظات: " + notes.size + "\n")
+                            sb.append("الآيات المحفوظة: " + UserStore.memorizedCount() + "\n")
+                            sb.append("تقدم الختمة: " + kj.size + "/30 جزءًا\n")
+                            val done = UserStore.khatmaCount()
+                            if (done > 0) sb.append("ختمات مكتملة: " + done + "\n")
+                            val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, sb.toString())
+                            context.startActivity(Intent.createChooser(intent, "مشاركة التقرير"))
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "فشل المشاركة", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    label = { Text("مشاركة التقرير", fontFamily = uiFont(), fontSize = 12.sp) },
+                    colors = FilterChipDefaults.filterChipColors(containerColor = NavyCard, labelColor = Color(0xFF9DB1C9)),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                )
             }
         }
     }
