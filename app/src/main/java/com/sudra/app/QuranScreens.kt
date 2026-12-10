@@ -1021,6 +1021,7 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
     }
     var query by remember { mutableStateOf("") }
     var searchTab by remember { mutableStateOf(0) }
+    var semanticMode by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     var hadithResults by remember { mutableStateOf<List<HadithHit>>(emptyList()) }
     val tafsirResults = remember(query, searchTab) {
@@ -1059,28 +1060,21 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
     val normTexts = remember {
         QuranData.surahs.flatMap { s -> s.ayahs.map { normalizeAr(it.text) } }
     }
-    val results = remember(query) {
+    val results = remember(query, semanticMode) {
         val nq = normalizeAr(query)
         if (nq.length < 2) return@remember emptyList<Pair<Int, Int>>()
-        val out = ArrayList<Pair<Int, Int>>()
-        for (i in normTexts.indices) {
-            if (normTexts[i].contains(nq)) {
-                var surahNum = 1
-                var ayahNum = 1
-                var offset = 0
-                for (s in QuranData.surahs) {
-                    if (i < offset + s.ayahs.size) {
-                        surahNum = s.num
-                        ayahNum = i - offset + 1
-                        break
-                    }
-                    offset += s.ayahs.size
+        if (semanticMode) {
+            SemanticSearch.rank(query, normTexts).map { SemanticSearch.indexToPos(it.first) }
+        } else {
+            val out = ArrayList<Pair<Int, Int>>()
+            for (i in normTexts.indices) {
+                if (normTexts[i].contains(nq)) {
+                    out.add(SemanticSearch.indexToPos(i))
+                    if (out.size >= 200) break
                 }
-                out.add(Pair(surahNum, ayahNum))
-                if (out.size >= 200) break
             }
+            out
         }
-        out
     }
     Column(
         modifier = Modifier
@@ -1137,6 +1131,31 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
             FilterChip(selected = searchTab == 2, onClick = { searchTab = 2 }, label = { Text("التفاسير", fontFamily = uiFont(), fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
             FilterChip(selected = searchTab == 1, onClick = { searchTab = 1 }, label = { Text("الأحاديث", fontFamily = uiFont(), fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
             FilterChip(selected = searchTab == 3, onClick = { searchTab = 3 }, label = { Text("القصص", fontFamily = uiFont(), fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+        }
+        Spacer(modifier = Modifier.height(2.dp))
+        Row(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            FilterChip(
+                selected = semanticMode,
+                onClick = { semanticMode = !semanticMode },
+                label = { Text("بحث دلالي", fontFamily = uiFont(), fontSize = 12.sp) },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Teal, selectedLabelColor = Color.Black)
+            )
+            if (semanticMode && searchTab == 0 && SemanticSearch.tokens(normalizeAr(query)).isNotEmpty()) {
+                val ex = SemanticSearch.expandAll(query).take(12)
+                if (ex.size > SemanticSearch.tokens(normalizeAr(query)).size) {
+                    Text(
+                        text = "بما يشمل: " + ex.joinToString("، "),
+                        fontFamily = uiFont(),
+                        fontSize = 11.sp,
+                        color = TextSoft,
+                        maxLines = 2,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+            }
         }
         Spacer(modifier = Modifier.height(4.dp))
         if (searchTab == 0 && results.isEmpty() && normalizeAr(query).length >= 2) {
