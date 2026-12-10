@@ -1124,6 +1124,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpe
         TafsirSheet(surahNum = sel.first, ayahNum = sel.second, onDismiss = { selected = null })
     }
     if (settingsOpen) {
+        var scrollV by remember { mutableStateOf(UserStore.mushafVertical) }
         ModalBottomSheet(onDismissRequest = { settingsOpen = false }, containerColor = NavyCard) {
             Column(
                 modifier = Modifier
@@ -1203,6 +1204,23 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpe
                         selected = readMode == "flow",
                         onClick = { readMode = "flow"; UserStore.readMode = "flow" },
                         label = { Text("متصل", fontFamily = uiFont(), fontSize = 13.sp) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black)
+                    )
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(text = "التمرير", fontFamily = ElMessiriFamily, fontSize = 14.sp, color = TextSoft)
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilterChip(
+                        selected = scrollV,
+                        onClick = { scrollV = true; UserStore.mushafVertical = true },
+                        label = { Text("رأسي", fontFamily = uiFont(), fontSize = 13.sp) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black)
+                    )
+                    FilterChip(
+                        selected = !scrollV,
+                        onClick = { scrollV = false; UserStore.mushafVertical = false },
+                        label = { Text("أفقي", fontFamily = uiFont(), fontSize = 13.sp) },
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black)
                     )
                 }

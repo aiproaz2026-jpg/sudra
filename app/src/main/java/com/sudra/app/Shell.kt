@@ -147,7 +147,8 @@ fun SudraShell() {
                             onOpenMut = { stack.add(Screen.MutHome) },
                             onOpenMishkat = { stack.add(Screen.Mishkat) },
                             onOpenLibrary = { stack.add(Screen.Library) },
-                            onOpenAsma = { stack.add(Screen.Asma) }
+                            onOpenAsma = { stack.add(Screen.Asma) },
+                            onOpenMine = { showMine = true }
                         )
                     }
                 } else {
@@ -892,13 +893,14 @@ fun EmptyMine(text: String) {
 
 @Composable
 fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit, onOpenRamadan: () -> Unit = {}, onOpenAsbab: () -> Unit = {}, onOpenSajda: () -> Unit = {}, onOpenMemorize: () -> Unit = {},
-    onOpenKhatma: () -> Unit = {}, onOpenQiraat: () -> Unit = {}, onOpenMut: () -> Unit = {}, onOpenMishkat: () -> Unit = {}, onOpenLibrary: () -> Unit = {}, onOpenAsma: () -> Unit = {}) {
+    onOpenKhatma: () -> Unit = {}, onOpenQiraat: () -> Unit = {}, onOpenMut: () -> Unit = {}, onOpenMishkat: () -> Unit = {}, onOpenLibrary: () -> Unit = {}, onOpenAsma: () -> Unit = {}, onOpenMine: () -> Unit = {}) {
     val context = LocalContext.current
     data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
     val items = listOf(
         More("الأحاديث", "10 مجموعات صحيحة", Icons.Filled.Article, onOpenHadith, false),
         More("القصص", "قصص القرآن والأنبياء والسيرة", Icons.Filled.AutoStories, onOpenStories, false),
         More("المفضلة", "آياتك المحفوظة", Icons.Filled.Star, onOpenFav, false),
+        More("ملفائي", "فواصلك وملاحظاتك وتقاريرك", Icons.Filled.Folder, onOpenMine, false),
         More("مواقيت الصلاة", "المواقيت والقبلة", Icons.Filled.AccessTime, onOpenPrayer, false),
         More("السبحة", "مسبحة إلكترونية", Icons.Filled.Grain, onOpenTasbih, false),
         More("الأذكار", "الصباح والمساء والنوم", Icons.Filled.Spa, onOpenAdhkar, false),
