@@ -288,12 +288,12 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onOpenMonth: () -> Unit = {}, onB
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(text = label, fontFamily = ElMessiriFamily, fontSize = 14.sp, color = Color.White)
-                        Text(text = arNum(String.format("%02d:%02d", h, m)), fontFamily = uiFont(), fontSize = 13.sp, color = Gold)
+                        Text(text = String.format("%02d:%02d", h, m).map { c -> if (c.isDigit()) arNum(c.toString().toInt()) else c.toString() }.joinToString(""), fontFamily = uiFont(), fontSize = 13.sp, color = Gold)
                     }
                 }
             }
         }
-        Column(        Column(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
