@@ -21,7 +21,8 @@ object TafsirsData {
         "القرطبي" to "qurtubi",
         "التحرير والتنوير" to "tanwir",
         "الوسيط (طنطاوي)" to "wasit",
-        "المختصر (الكاظمي)" to "mukhtasar"
+        "المختصر (الكاظمي)" to "mukhtasar",
+        "روح المعاني (اللوسي)" to "alusi"
     )
 
     private val mutex = Mutex()
