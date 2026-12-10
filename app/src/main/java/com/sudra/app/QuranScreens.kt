@@ -48,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 data class ReadingTheme(val name: String, val bg: Color, val text: Color, val accent: Color)
 
@@ -626,6 +628,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpe
         }
     }
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
     val readerCtx = LocalContext.current
     LaunchedEffect(coloring) { if (coloring) MishkatData.load(readerCtx) }
@@ -1228,7 +1231,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpe
             SurahIndexSheet(
                 onPick = { sn ->
                     indexOpen = false
-                    if (sn == surah.num) listState.scrollToItem(0) else onOpenSurah(sn, 1)
+                    if (sn == surah.num) scope.launch { listState.scrollToItem(0) } else onOpenSurah(sn, 1)
                 }
             )
         }
@@ -1240,7 +1243,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpe
                     fileOpen = false
                     if (fs == surah.num) {
                         val target = slots.indexOfFirst { it.first == 3 && it.second >= fa - 1 }
-                        if (target >= 0) listState.animateScrollToItem(target)
+                        if (target >= 0) scope.launch { listState.animateScrollToItem(target) }
                         curIdx = (fa - 1).coerceAtLeast(0)
                     } else onOpenSurah(fs, fa)
                 }
