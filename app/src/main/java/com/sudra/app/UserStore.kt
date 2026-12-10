@@ -256,6 +256,18 @@ object UserStore {
         get() = prefs.getBoolean("tajweed_on", false)
         set(value) { prefs.edit().putBoolean("tajweed_on", value).apply() }
 
+    var readMode: String
+        get() = prefs.getString("read_mode", "ayah") ?: "ayah"
+        set(value) { prefs.edit().putString("read_mode", value).apply() }
+
+    var lineH: Float
+        get() = prefs.getFloat("read_lineh", 1.9f)
+        set(value) { prefs.edit().putFloat("read_lineh", value).apply() }
+
+    var themeLight: Int
+        get() = prefs.getInt("theme_light", 0)
+        set(value) { prefs.edit().putInt("theme_light", value).apply() }
+
     var mushafBg: Int
         get() = prefs.getInt("mushaf_bg", 0)
         set(value) { prefs.edit().putInt("mushaf_bg", value).apply() }

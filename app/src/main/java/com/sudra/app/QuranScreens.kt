@@ -5,6 +5,7 @@ package com.sudra.app
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -521,10 +526,14 @@ fun surahDisplayName(num: Int): String {
     return s.name
 }
 
-private fun buildSlots(surah: Surah): List<Pair<Int, Int>> {
+private fun buildSlots(surah: Surah, flow: Boolean): List<Pair<Int, Int>> {
     val list = ArrayList<Pair<Int, Int>>()
     list.add(0 to 0)
     if (surah.num != 1 && surah.num != 9) list.add(1 to 0)
+    if (flow) {
+        list.add(4 to 0)
+        return list
+    }
     var prevJuz = 0
     for (i in surah.ayahs.indices) {
         val a = surah.ayahs[i]
@@ -551,11 +560,15 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     var memMode by remember { mutableStateOf(false) }
     var coloring by remember { mutableStateOf(UserStore.mushafColoring) }
     var tajweed by remember { mutableStateOf(UserStore.tajweedOn) }
+    var night by remember { mutableStateOf(UserStore.mushafNight) }
+    var readMode by remember { mutableStateOf(UserStore.readMode) }
+    var lineH by remember { mutableStateOf(UserStore.lineH) }
+    var settingsOpen by remember { mutableStateOf(false) }
     val revealed = remember(surah) { mutableStateListOf<Int>() }
-    val th = readingThemes[themeIdx.coerceIn(0, readingThemes.size - 1)]
+    val th = readingThemes[if (night) 1 else themeIdx.coerceIn(0, readingThemes.size - 1)]
     var curIdx by remember { mutableStateOf((initialAyah - 1).coerceAtLeast(0)) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    val slots = remember(surah) { buildSlots(surah) }
+    val slots = remember(surah, readMode, memMode) { buildSlots(surah, readMode == "flow" && !memMode) }
     val listState = rememberLazyListState()
 
     val readerCtx = LocalContext.current
@@ -653,11 +666,8 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                     }
                 ) { Text(text = "تجويد", fontFamily = ElMessiriFamily, color = if (tajweed) th.accent else TextSoft) }
                 TextButton(
-                    onClick = {
-                        themeIdx = (themeIdx + 1) % readingThemes.size
-                        UserStore.themeIndex = themeIdx
-                    }
-                ) { Text(text = "اللون", fontFamily = ElMessiriFamily, color = TextSoft) }
+                    onClick = { settingsOpen = true }
+                ) { Text(text = "الإعدادات", fontFamily = ElMessiriFamily, color = TextSoft) }
                 TextButton(
                     onClick = {
                         fontSp = (fontSp - 2).coerceAtLeast(16)
@@ -778,6 +788,46 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                                 .background(Teal.copy(alpha = 0.25f))
                         )
                     }
+                    4 -> {
+                        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                            Text(
+                                text = buildAnnotatedString {
+                                    surah.ayahs.forEachIndexed { ai, a ->
+                                        val twText = if (tajweed && TajweedData.ready()) TajweedData.text(surah.num, a.nInSurah) else null
+                                        if (twText != null) {
+                                            val base = length
+                                            append(twText)
+                                            append(" ")
+                                            val segs = TajweedData.segments(surah.num, a.nInSurah)
+                                            segs.forEach { sg ->
+                                                val st = base + sg.start.coerceIn(0, twText.length)
+                                                val en = base + sg.end.coerceIn(0, twText.length)
+                                                if (en > st) TajweedData.colorFor(sg.rule)?.let {
+                                                    addStyle(SpanStyle(color = it), st, en)
+                                                }
+                                            }
+                                        } else {
+                                            append(a.text)
+                                            append(" ")
+                                        }
+                                        withStyle(
+                                            SpanStyle(
+                                                color = th.accent,
+                                                fontFamily = ElMessiriFamily,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = (fontSp * 0.72f).sp
+                                            )
+                                        ) { append("﴿" + a.nInSurah + "﴾ ") }
+                                    }
+                                },
+                                fontFamily = uiFont(),
+                                fontSize = fontSp.sp,
+                                lineHeight = (fontSp * lineH).sp,
+                                textAlign = TextAlign.Justify,
+                                color = th.text
+                            )
+                        }
+                    }
                     else -> {
                         val a = surah.ayahs[slot.second]
                         val playingHere = SudraPlayer.currentSurah == surah.num && SudraPlayer.currentAyah == a.nInSurah
@@ -849,7 +899,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                                     },
                                     fontFamily = uiFont(),
                                     fontSize = fontSp.sp,
-                                    lineHeight = (fontSp * 1.9f).sp,
+                                    lineHeight = (fontSp * lineH).sp,
                                     textAlign = TextAlign.Justify,
                                     color = th.text
                                 )
@@ -872,6 +922,109 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     val sel = selected
     if (sel != null) {
         TafsirSheet(surahNum = sel.first, ayahNum = sel.second, onDismiss = { selected = null })
+    }
+    if (settingsOpen) {
+        ModalBottomSheet(onDismissRequest = { settingsOpen = false }, containerColor = NavyCard) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp)
+            ) {
+                Text(
+                    text = "إعدادات القراءة",
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    color = Gold
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "الوضع الليلي",
+                        fontFamily = ElMessiriFamily,
+                        fontSize = 15.sp,
+                        color = Color.White,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = night,
+                        onCheckedChange = {
+                            night = it
+                            UserStore.mushafNight = it
+                            if (it) UserStore.themeLight = themeIdx
+                            else {
+                                themeIdx = UserStore.themeLight.coerceIn(0, readingThemes.size - 1)
+                                UserStore.themeIndex = themeIdx
+                            }
+                        },
+                        colors = SwitchDefaults.colors(checkedTrackColor = Gold)
+                    )
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(text = "لون الخلفية", fontFamily = ElMessiriFamily, fontSize = 14.sp, color = TextSoft)
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    readingThemes.forEachIndexed { i, t ->
+                        val chosen = !night && themeIdx == i
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(t.bg, CircleShape)
+                                .border(
+                                    width = if (chosen) 2.dp else 1.dp,
+                                    color = if (chosen) Gold else TextSoft.copy(alpha = 0.4f),
+                                    shape = CircleShape
+                                )
+                                .clickable {
+                                    themeIdx = i
+                                    UserStore.themeIndex = i
+                                    night = false
+                                    UserStore.mushafNight = false
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (chosen) Text(text = "✓", color = Gold, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(text = "نمط القراءة", fontFamily = ElMessiriFamily, fontSize = 14.sp, color = TextSoft)
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilterChip(
+                        selected = readMode == "ayah",
+                        onClick = { readMode = "ayah"; UserStore.readMode = "ayah" },
+                        label = { Text("آية آية", fontFamily = uiFont(), fontSize = 13.sp) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black)
+                    )
+                    FilterChip(
+                        selected = readMode == "flow",
+                        onClick = { readMode = "flow"; UserStore.readMode = "flow" },
+                        label = { Text("متصل", fontFamily = uiFont(), fontSize = 13.sp) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black)
+                    )
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = "تباعد الأسطر: " + arNum(((lineH * 10).toInt() / 10f).toString().replace('.', '٫')),
+                    fontFamily = ElMessiriFamily,
+                    fontSize = 14.sp,
+                    color = TextSoft
+                )
+                Slider(
+                    value = lineH,
+                    onValueChange = {
+                        lineH = (it * 10).toInt() / 10f
+                        UserStore.lineH = lineH
+                    },
+                    valueRange = 1.7f..2.6f,
+                    steps = 8,
+                    colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Gold)
+                )
+            }
+        }
     }
 }
 
