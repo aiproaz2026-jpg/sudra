@@ -1008,7 +1008,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                 }
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
-                    text = "تباعد الأسطر: " + arNum(((lineH * 10).toInt() / 10f).toString().replace('.', '٫')),
+                    text = "تباعد الأسطر: " + arNum(lineH.toInt()) + if (((lineH * 10).toInt() % 10) != 0) "٫" + arNum((lineH * 10).toInt() % 10) else "",
                     fontFamily = ElMessiriFamily,
                     fontSize = 14.sp,
                     color = TextSoft
