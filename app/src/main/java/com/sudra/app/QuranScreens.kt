@@ -837,30 +837,73 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
         ) {
             itemsIndexed(slots) { _, slot ->
                 when (slot.first) {
-                    0 -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                    0 -> Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Gold.copy(alpha = 0.07f), RoundedCornerShape(22.dp))
+                                .border(1.dp, Gold.copy(alpha = 0.55f), RoundedCornerShape(22.dp))
+                                .padding(horizontal = 16.dp, vertical = 16.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(text = "✦", fontFamily = ElMessiriFamily, fontSize = 15.sp, color = Gold.copy(alpha = 0.85f))
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = "سورة " + surah.name,
+                                        fontFamily = ElMessiriFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 26.sp,
+                                        color = Gold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(text = "✦", fontFamily = ElMessiriFamily, fontSize = 15.sp, color = Gold.copy(alpha = 0.85f))
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                    Box(modifier = Modifier.weight(1f).height(1.dp).background(Gold.copy(alpha = 0.3f)))
+                                    Text(
+                                        text = (if (surah.meccan) "مكية" else "مدنية") + " · " + arNum(surah.ayahs.size) + " آية",
+                                        fontFamily = uiFont(),
+                                        fontSize = 12.sp,
+                                        color = Teal,
+                                        modifier = Modifier.padding(horizontal = 10.dp)
+                                    )
+                                    Box(modifier = Modifier.weight(1f).height(1.dp).background(Gold.copy(alpha = 0.3f)))
+                                }
+                            }
+                        }
+                    }
+
+                    1 -> Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp)) {
+                            Box(modifier = Modifier.weight(1f).height(1.dp).background(Gold.copy(alpha = 0.35f)))
+                            Text(text = "✦", fontFamily = ElMessiriFamily, fontSize = 12.sp, color = Gold.copy(alpha = 0.85f), modifier = Modifier.padding(horizontal = 8.dp))
+                            Box(modifier = Modifier.weight(1f).height(1.dp).background(Gold.copy(alpha = 0.35f)))
+                        }
                         Text(
-                            text = surah.name,
+                            text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
                             fontFamily = ElMessiriFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 26.sp,
+                            fontSize = 20.sp,
                             color = Gold,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Badge(
-                            text = (if (surah.meccan) "مكية" else "مدنية") + " · " + surah.ayahs.size + " آية",
-                            color = Teal
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp)) {
+                            Box(modifier = Modifier.weight(1f).height(1.dp).background(Gold.copy(alpha = 0.35f)))
+                            Text(text = "✦", fontFamily = ElMessiriFamily, fontSize = 12.sp, color = Gold.copy(alpha = 0.85f), modifier = Modifier.padding(horizontal = 8.dp))
+                            Box(modifier = Modifier.weight(1f).height(1.dp).background(Gold.copy(alpha = 0.35f)))
+                        }
                     }
-                    1 -> Text(
-                        text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                        fontFamily = ElMessiriFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = Gold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
-                    )
+
                     2 -> Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -996,6 +1039,39 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                                 )
                             }
                         }
+                    }
+                }
+            }
+            item {
+                val fpg = surah.ayahs.getOrNull(curIdx.coerceIn(0, surah.ayahs.size - 1))?.page ?: 1
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(modifier = Modifier.weight(1f).height(1.dp).background(Gold.copy(alpha = 0.35f)))
+                        Text(
+                            text = "✦",
+                            fontFamily = ElMessiriFamily,
+                            fontSize = 13.sp,
+                            color = Gold.copy(alpha = 0.85f),
+                            modifier = Modifier.padding(horizontal = 10.dp)
+                        )
+                        Box(modifier = Modifier.weight(1f).height(1.dp).background(Gold.copy(alpha = 0.35f)))
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = 0.6f)),
+                        color = Gold.copy(alpha = 0.07f)
+                    ) {
+                        Text(
+                            text = "✦ صفحة " + arNum(fpg) + " من " + arNum(604) + " ✦",
+                            fontFamily = uiFont(),
+                            fontSize = 12.sp,
+                            color = Gold,
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp)
+                        )
                     }
                 }
             }
