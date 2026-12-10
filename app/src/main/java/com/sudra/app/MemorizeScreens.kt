@@ -54,6 +54,8 @@ fun MemorizeHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit, onQuiz: (Int) 
             }
         }
         Spacer(Modifier.height(12.dp))
+        MemPlanCard(onOpen = onOpen)
+        Spacer(Modifier.height(10.dp))
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -398,4 +400,147 @@ fun MemorizeQuizScreen(surahNum: Int, onBack: () -> Unit) {
             }
         }
     }
+}
+
+/** بطاقة خطة الحفظ اليومية: اختيار سورة وعدد آيات يومي، تتبع الورد، ووسم الآيات محفوظة تلقائيًا. */
+@Composable
+private fun MemPlanCard(onOpen: (Int) -> Unit) {
+    var tick by remember { mutableStateOf(0) }
+    var showCreate by remember { mutableStateOf(false) }
+    val surahNum = remember(tick) { UserStore.memPlanSurah() }
+    val daily = remember(tick) { UserStore.memPlanDaily() }
+    val done = remember(tick) { UserStore.memPlanDone() }
+    val sur = QuranData.surahByNum[surahNum]
+    val total = sur?.ayahs?.size ?: 0
+    Surface(color = NavyCard, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            if (surahNum == 0) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Flag, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("ابدأ خطة حفظ", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
+                        Text("اختر سورة وعدد آياتك اليومية ونتابِع معك", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft)
+                    }
+                    Surface(color = Gold.copy(alpha = 0.15f), shape = RoundedCornerShape(50), modifier = Modifier.clickable { showCreate = true }) {
+                        Text("خطة", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                    }
+                }
+            } else {
+                val finished = done >= total
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Flag, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text("خطة الحفظ", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextSoft, modifier = Modifier.weight(1f))
+                    Text("إلغاء", color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp, modifier = Modifier.clickable { UserStore.clearMemPlan(); tick++ }.padding(4.dp))
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "سورة ${sur?.name ?: ""}",
+                    fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White,
+                    modifier = Modifier.clickable { onOpen(surahNum) }
+                )
+                Spacer(Modifier.height(8.dp))
+                Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF22344E), RoundedCornerShape(4.dp))) {
+                    Box(Modifier.fillMaxWidth((if (total > 0) done else 0) / total.coerceAtLeast(1).toFloat()).height(8.dp).background(Gold, RoundedCornerShape(4.dp)))
+                }
+                Spacer(Modifier.height(6.dp))
+                if (finished) {
+                    Text("بارك الله فيك، أكملت خطة السورة ✓", fontFamily = uiFont(), fontSize = 12.sp, color = Teal)
+                    Spacer(Modifier.height(8.dp))
+                    Surface(color = Gold.copy(alpha = 0.15f), shape = RoundedCornerShape(50), modifier = Modifier.clickable { showCreate = true }) {
+                        Text("خطة جديدة", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                    }
+                } else {
+                    val from = done + 1
+                    val to = (done + daily).coerceAtMost(total)
+                    Text("ورد اليوم: الآيات ${arNum(from)}–${arNum(to)} من ${arNum(total)}", fontFamily = uiFont(), fontSize = 12.sp, color = TextSoft)
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(color = Gold.copy(alpha = 0.15f), shape = RoundedCornerShape(50), modifier = Modifier.clickable {
+                            val start = UserStore.memPlanDone()
+                            if (UserStore.advanceMemPlan()) {
+                                val end = UserStore.memPlanDone()
+                                for (a in (start + 1)..end) UserStore.setMemorized(surahNum, a, true)
+                            }
+                            tick++
+                        }) {
+                            Text("تم ورد اليوم ✓", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                        }
+                        Surface(color = Teal.copy(alpha = 0.15f), shape = RoundedCornerShape(50), modifier = Modifier.clickable { onOpen(surahNum) }) {
+                            Text("فتح السورة", color = Teal, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                        }
+                    }
+                    Text("حُفظ ${arNum(done)} من ${arNum(total)}", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft, modifier = Modifier.padding(top = 6.dp))
+                }
+            }
+        }
+    }
+    if (showCreate) MemPlanCreateDialog(
+        onCreate = { sn, d -> UserStore.setMemPlan(sn, d); tick++; showCreate = false },
+        onDismiss = { showCreate = false }
+    )
+}
+
+@Composable
+private fun MemPlanCreateDialog(onCreate: (Int, Int) -> Unit, onDismiss: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var picked by remember { mutableStateOf<QuranData.Surah?>(null) }
+    var daily by remember { mutableStateOf(3) }
+    val matches = QuranData.surahs.filter { normalizeAr(it.name).contains(normalizeAr(query)) || it.num.toString() == query.trim() }.take(6)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = NavyCard,
+        titleContentColor = Gold,
+        textContentColor = Color.White,
+        title = { Text("خطة حفظ جديدة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
+        text = {
+            Column {
+                if (picked == null) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = { Text("ابحث عن سورة…", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp) },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = TextSoft.copy(alpha = 0.4f), focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    matches.forEach { s ->
+                        Row(Modifier.fillMaxWidth().clickable { picked = s }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(arNum(s.num), color = Gold, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.width(34.dp))
+                            Text(s.name, color = Color.White, fontFamily = ElMessiriFamily, fontSize = 14.sp)
+                        }
+                    }
+                } else {
+                    Text("سورة ${picked!!.name} · ${arNum(picked!!.ayahs.size)} آية", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
+                    Spacer(Modifier.height(12.dp))
+                    Text("كم آية في اليوم؟", fontFamily = uiFont(), fontSize = 13.sp, color = TextSoft)
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(1 to "١", 2 to "٢", 3 to "٣", 5 to "٥", 10 to "١٠").forEach { (n, label) ->
+                            FilterChip(
+                                selected = daily == n,
+                                onClick = { daily = n },
+                                label = { Text(label, fontFamily = uiFont(), fontSize = 13.sp) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = Gold, selectedLabelColor = Color.Black,
+                                    containerColor = Navy, labelColor = TextSoft
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (picked != null) TextButton(onClick = { onCreate(picked!!.num, daily) }) {
+                Text("ابدأ", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("إلغاء", color = TextSoft, fontFamily = uiFont()) }
+        }
+    )
 }

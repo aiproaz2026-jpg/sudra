@@ -209,6 +209,25 @@ object UserStore {
         prefs.edit().putStringSet("khatma_juz", emptySet<String>()).apply()
     }
 
+    // خطة الحفظ اليومية
+    fun memPlanSurah(): Int = prefs.getInt("mem_plan_surah", 0)
+    fun memPlanDaily(): Int = prefs.getInt("mem_plan_daily", 3)
+    fun memPlanDone(): Int = prefs.getInt("mem_plan_done", 0)
+    fun setMemPlan(surah: Int, daily: Int) {
+        prefs.edit().putInt("mem_plan_surah", surah).putInt("mem_plan_daily", daily).putInt("mem_plan_done", 0).apply()
+    }
+    fun advanceMemPlan(): Boolean {
+        val s = memPlanSurah()
+        if (s == 0) return false
+        val total = QuranData.surahByNum[s]?.ayahs?.size ?: 0
+        val done = (memPlanDone() + memPlanDaily()).coerceAtMost(total)
+        prefs.edit().putInt("mem_plan_done", done).apply()
+        return done >= total
+    }
+    fun clearMemPlan() {
+        prefs.edit().putInt("mem_plan_surah", 0).putInt("mem_plan_done", 0).apply()
+    }
+
     fun favoriteKey(surah: Int, ayah: Int) = "$surah:$ayah"
 
     fun favorites(): Set<String> {
