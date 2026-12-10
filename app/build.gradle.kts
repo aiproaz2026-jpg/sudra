@@ -15,9 +15,22 @@ android {
         versionName = "0.8.0"
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFileEnv = System.getenv("SUDRA_STORE_FILE")
+            if (storeFileEnv != null) {
+                storeFile = file(storeFileEnv)
+                storeType = "PKCS12"
+                storePassword = System.getenv("SUDRA_STORE_PASSWORD")
+                keyAlias = System.getenv("SUDRA_KEY_ALIAS") ?: "sudra"
+                keyPassword = System.getenv("SUDRA_STORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (System.getenv("SUDRA_STORE_FILE") != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
     compileOptions {

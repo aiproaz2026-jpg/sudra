@@ -43,3 +43,25 @@ jobs:
         with:
           name: sudra-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Restore release keystore
+        env:
+          SUDRA_KEYSTORE_B64: ${{ secrets.SUDRA_KEYSTORE_B64 }}
+        if: env.SUDRA_KEYSTORE_B64 != ''
+        run: echo "$SUDRA_KEYSTORE_B64" | base64 -d > /tmp/sudra-release.jks
+      - name: Build release APK (signed)
+        env:
+          SUDRA_STORE_FILE: /tmp/sudra-release.jks
+          SUDRA_STORE_PASSWORD: ${{ secrets.SUDRA_STORE_PASSWORD }}
+          SUDRA_KEY_ALIAS: sudra
+        if: env.SUDRA_STORE_PASSWORD != ''
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon 2>&1 | tee release.log
+      - name: Upload signed release APK
+        env:
+          SUDRA_STORE_PASSWORD: ${{ secrets.SUDRA_STORE_PASSWORD }}
+        if: env.SUDRA_STORE_PASSWORD != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sudra-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
