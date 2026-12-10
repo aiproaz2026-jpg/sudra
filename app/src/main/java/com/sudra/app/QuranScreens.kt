@@ -1376,8 +1376,7 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onQiraat: () -> Unit = {}, onDismis
                         .clickable {
                             SudraPlayer.currentSurah = surahNum
                             SudraPlayer.currentAyah = ayahNum
-                            val folder = SudraReciters.all[UserStore.reciter.coerceIn(0, SudraReciters.all.size - 1)].folder
-                            val url = String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, surahNum, ayahNum)
+                            val url = SudraReciters.ayahUrl(SudraReciters.reciterIdx(), surahNum, ayahNum, SudraReciters.globalNo(surahNum, ayahNum))
                             SudraPlayer.play(url) { SudraPlayer.currentAyah = 0 }
                             Toast.makeText(context, "جاري تشغيل تلاوة الآية", Toast.LENGTH_SHORT).show()
                         }

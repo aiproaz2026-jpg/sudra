@@ -39,7 +39,7 @@ object SudraDownloads {
     var pulse: Int by mutableStateOf(0)
     @Volatile var cancelled: Boolean = false
 
-    fun start(context: Context, reciterFolder: String, surah: Int, ayahCount: Int, onDone: (Boolean) -> Unit) {
+    fun start(context: Context, reciterFolder: String, surah: Int, ayahCount: Int, globalEdition: String? = null, onDone: (Boolean) -> Unit) {
         if (activeSurah != 0) return
         cancelled = false
         activeSurah = surah
@@ -51,7 +51,9 @@ object SudraDownloads {
             for (a in 1..ayahCount) {
                 if (cancelled) { ok = false; break }
                 if (SudraAudioStore.hasAyah(appContext, reciterFolder, surah, a)) continue
-                val url = String.format("https://everyayah.com/data/%s/%03d%03d.mp3", reciterFolder, surah, a)
+                val url = if (globalEdition != null)
+                    "https://cdn.islamic.network/quran/audio/128/" + globalEdition + "/" + (QuranData.surahByNum[surah]?.ayahs?.firstOrNull { it.nInSurah == a }?.nInQuran ?: 0) + ".mp3"
+                else String.format("https://everyayah.com/data/%s/%03d%03d.mp3", reciterFolder, surah, a)
                 try {
                     val conn = URL(url).openConnection() as HttpURLConnection
                     conn.connectTimeout = 10000

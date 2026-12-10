@@ -351,7 +351,7 @@ object RuqyaAudio {
             if (i >= ayat.size) { stop(); return }
             val (s, a) = ayat[i]
             playingAyah = a
-            SudraPlayer.play(String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, s, a)) {
+            SudraPlayer.play(SudraReciters.ayahUrl(SudraReciters.reciterIdx(), s, a, SudraReciters.globalNo(s, a))) {
                 pulse++
                 playAt(i + 1)
             }

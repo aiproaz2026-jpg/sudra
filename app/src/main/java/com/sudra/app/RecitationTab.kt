@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-data class Reciter(val name: String, val folder: String)
+data class Reciter(val name: String, val folder: String, val globalEdition: String? = null)
 
 object SudraReciters {
     val all = listOf(
@@ -46,8 +46,22 @@ object SudraReciters {
         Reciter("ناصر القطامي", "Nasser_Alqatami_128kbps"),
         Reciter("سعود الشريم", "Saood_ash-Shuraym_128kbps"),
         Reciter("عبد الباسط المجود", "Abdul_Basit_Mujawwad_128kbps"),
-        Reciter("المنشاوي المجود", "Minshawy_Mujawwad_192kbps")
+        Reciter("المنشاوي المجود", "Minshawy_Mujawwad_192kbps"),
+        Reciter("أحمد بن علي العجمي", "Ajamy", "ar.ahmedajamy")
     )
+
+    /** رابط آية واحدة: المصدر العام (islamic.network) للقراء المضافين بترقيم عالمي، وإلا everyayah. */
+    fun ayahUrl(idx: Int, surah: Int, ayah: Int, global: Int): String {
+        val r = all[idx.coerceIn(0, all.size - 1)]
+        return if (r.globalEdition != null)
+            "https://cdn.islamic.network/quran/audio/128/" + r.globalEdition + "/" + global + ".mp3"
+        else String.format("https://everyayah.com/data/%s/%03d%03d.mp3", r.folder, surah, ayah)
+    }
+
+    fun reciterIdx(): Int = UserStore.reciter.coerceIn(0, all.size - 1)
+
+    fun globalNo(surah: Int, ayah: Int): Int =
+        QuranData.surahByNum[surah]?.ayahs?.firstOrNull { it.nInSurah == ayah }?.nInQuran ?: 0
 }
 
 object SudraPlayer {
@@ -165,7 +179,7 @@ object SudraSurahPlayer {
         val folder = SudraReciters.all[UserStore.reciter.coerceIn(0, SudraReciters.all.size - 1)].folder
         val local = SudraPlayer.appContext?.let { SudraAudioStore.ayahFile(it, folder, chainSurah, ayahNo) }
         val url = if (local != null && local.exists() && local.length() > 0) local.absolutePath
-            else String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, chainSurah, ayahNo)
+            else SudraReciters.ayahUrl(SudraReciters.reciterIdx(), chainSurah, ayahNo, SudraReciters.globalNo(chainSurah, ayahNo))
         SudraPlayer.play(url) {
             chainAyah = ayahNo + 1
             playNext()
@@ -232,7 +246,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         SudraPlayer.speed = speeds[speedIdx].first
         val local = SudraAudioStore.ayahFile(context, reciters[reciter].folder, s, a)
         val url = if (local.exists() && local.length() > 0) local.absolutePath
-            else "https://everyayah.com/data/" + reciters[reciter].folder + "/" + String.format("%03d%03d", s, a) + ".mp3"
+            else SudraReciters.ayahUrl(reciter, s, a, SudraReciters.globalNo(s, a))
         SudraPlayer.play(url) {
             if (repeatSel == 0) {
                 playFrom(s, a + 1)
@@ -536,7 +550,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                                 Toast.makeText(context, "تم حذف التلاوة المحمّلة", Toast.LENGTH_SHORT).show()
                             }
                             SudraDownloads.activeSurah == 0 -> {
-                                SudraDownloads.start(context, folderNow, s.num, totalAyat) { ok ->
+                                SudraDownloads.start(context, folderNow, s.num, totalAyat, reciters[reciter].globalEdition) { ok ->
                                     SudraDownloads.pulse++
                                     if (!ok) Toast.makeText(context, "تعذّر تحميل السورة كاملة، تأكد من الاتصال وحاول تاني", Toast.LENGTH_SHORT).show()
                                 }

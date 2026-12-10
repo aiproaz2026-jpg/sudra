@@ -56,7 +56,7 @@ class SudraAudioService : Service() {
         val folder = SudraReciters.all[UserStore.reciter.coerceIn(0, SudraReciters.all.size - 1)].folder
         val local = SudraAudioStore.ayahFile(this, folder, surah, ayah)
         val url = if (local.exists() && local.length() > 0) local.absolutePath
-            else String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, surah, ayah)
+            else SudraReciters.ayahUrl(SudraReciters.reciterIdx(), surah, ayah, SudraReciters.globalNo(surah, ayah))
         try {
             val p = MediaPlayer()
             p.setAudioAttributes(

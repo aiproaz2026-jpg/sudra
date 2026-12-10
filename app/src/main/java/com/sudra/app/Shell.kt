@@ -632,7 +632,7 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
                     SudraPlayer.currentSurah = surah
                     SudraPlayer.currentAyah = ayah
                     val folder = SudraReciters.all[UserStore.reciter.coerceIn(0, SudraReciters.all.size - 1)].folder
-                    val url = String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, surah, ayah)
+                    val url = SudraReciters.ayahUrl(SudraReciters.reciterIdx(), surah, ayah, SudraReciters.globalNo(surah, ayah))
                     SudraPlayer.play(url) { SudraPlayer.currentAyah = 0 }
                     Toast.makeText(context, "جاري تشغيل تلاوة الآية", Toast.LENGTH_SHORT).show()
                 },
