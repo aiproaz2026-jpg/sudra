@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -307,6 +309,141 @@ private fun QiraatItemCard(item: QiraatItem) {
                     fontSize = 10.sp,
                     color = TextSoft.copy(alpha = 0.7f)
                 )
+            }
+        }
+    }
+}
+
+/** مقارنة نص آية واحدة بين الروايات المضمّنة، مع تظليل الكلمات المخالفة لحفص بالذهبي. */
+@Composable
+fun QiraatAyahScreen(surahNum: Int, ayahNum: Int, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val surah = QuranData.surahByNum[surahNum]
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "‹",
+                fontFamily = ElMessiriFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                color = Gold,
+                modifier = Modifier.clickable { onBack() }.padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Column {
+                Text(
+                    text = "مقارنة القراءات",
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = Color.White
+                )
+                if (surah != null) {
+                    Text(
+                        text = surah.name + " · آية " + arNum(ayahNum),
+                        fontFamily = uiFont(),
+                        fontSize = 12.sp,
+                        color = Gold
+                    )
+                }
+            }
+        }
+        LazyColumn(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 30.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item {
+                Surface(
+                    color = NavyCard,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(
+                            text = "نص الآية كما في كل رواية مضمّنة في التطبيق. الكلمات المختلفة عن حفص مظللة بالذهبي. فرش القراء العشرين كاملة في «القراءات العشر» من المكتبة.",
+                            fontFamily = uiFont(),
+                            fontSize = 12.sp,
+                            color = TextSoft,
+                            lineHeight = 19.sp
+                        )
+                    }
+                }
+            }
+            items(QiraatTextData.riwayat.filter { it.key != "hafs" }) { r ->
+                var loaded by remember(r.key) { mutableStateOf(QiraatTextData.isReady(r.key)) }
+                LaunchedEffect(r.key) {
+                    if (!QiraatTextData.isReady(r.key)) QiraatTextData.load(context, r.key)
+                    loaded = QiraatTextData.isReady(r.key)
+                }
+                Surface(
+                    color = NavyCard,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(
+                            text = r.name,
+                            fontFamily = ElMessiriFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = Gold
+                        )
+                        Text(
+                            text = r.src,
+                            fontFamily = uiFont(),
+                            fontSize = 11.sp,
+                            color = TextSoft
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        if (loaded) {
+                            val txt = QiraatTextData.ayahText(r.key, surahNum, ayahNum) ?: ""
+                            val diff = QiraatTextData.diffAgainstHafs(r.key, surahNum, ayahNum)
+                            val ann = buildAnnotatedString {
+                                val words = txt.split(' ')
+                                words.forEachIndexed { i, w ->
+                                    if (i > 0) append(' ')
+                                    if (diff != null && i < words.size && diff.contains(i)) {
+                                        pushStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Gold))
+                                        append(w)
+                                        pop()
+                                    } else {
+                                        append(w)
+                                    }
+                                }
+                            }
+                            Text(
+                                text = ann,
+                                fontFamily = ayahFont(),
+                                fontSize = 20.sp,
+                                lineHeight = 36.sp,
+                                color = Color.White,
+                                textAlign = TextAlign.Right,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            Text(
+                                text = "جارٍ تحميل الرواية…",
+                                fontFamily = uiFont(),
+                                fontSize = 12.sp,
+                                color = TextSoft
+                            )
+                        }
+                    }
+                }
             }
         }
     }

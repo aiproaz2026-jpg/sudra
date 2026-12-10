@@ -157,6 +157,7 @@ sealed class Screen {
     data class MemorizeQuiz(val surah: Int) : Screen()
     data class AsbabList(val surah: Int) : Screen()
     data class QiraatList(val surah: Int) : Screen()
+    data class QiraatAyah(val surah: Int, val ayah: Int) : Screen()
     data class MutList(val surah: Int) : Screen()
     data class AdhkarList(val key: String) : Screen()
     object About : Screen()
@@ -256,6 +257,11 @@ fun RootNav() {
         )
         Screen.QiraatHome -> QiraatHomeScreen(
             onOpen = { s -> stack.add(Screen.QiraatList(s)) },
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.QiraatAyah -> QiraatAyahScreen(
+            surahNum = current.surah,
+            ayahNum = current.ayah,
             onBack = { stack.removeAt(stack.size - 1) }
         )
         Screen.MutHome -> MutHomeScreen(
@@ -1124,7 +1130,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpe
     }
     val sel = selected
     if (sel != null) {
-        TafsirSheet(surahNum = sel.first, ayahNum = sel.second, onDismiss = { selected = null })
+        TafsirSheet(surahNum = sel.first, ayahNum = sel.second, onQiraat = { stack.add(Screen.QiraatAyah(sel.first, sel.second)) }, onDismiss = { selected = null })
     }
     if (settingsOpen) {
         var scrollV by remember { mutableStateOf(UserStore.mushafVertical) }
@@ -1274,7 +1280,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit, onOpe
 }
 
 @Composable
-fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
+fun TafsirSheet(surahNum: Int, ayahNum: Int, onQiraat: () -> Unit = {}, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val surah = QuranData.surahByNum[surahNum]
     if (surah == null) return
@@ -1385,6 +1391,16 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onQiraat) {
+                    Text(
+                        text = "القراءات العشر",
+                        fontFamily = ElMessiriFamily,
+                        fontWeight = FontWeight.Medium,
+                        color = Teal
+                    )
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { tab = 0 }) {
                     Text(

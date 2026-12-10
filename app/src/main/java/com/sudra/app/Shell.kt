@@ -241,6 +241,11 @@ fun SudraShell() {
                         Screen.Asma -> AsmaScreen(
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
+                        is Screen.QiraatAyah -> QiraatAyahScreen(
+                            surahNum = cur.surah,
+                            ayahNum = cur.ayah,
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
                         Screen.MutHome -> MutHomeScreen(
                             onOpen = { su -> stack.add(Screen.MutList(su)) },
                             onBack = { stack.removeAt(stack.size - 1) }
