@@ -1,3 +1,15 @@
+package com.sudra.app
+
+data class Story(
+    val id: Int,
+    val title: String,
+    val category: String,
+    val source: String,
+    val paragraphs: List<String>
+)
+
+object StoriesData {
+    val stories: List<Story> = listOf(
         Story(
             id = 1,
             title = "آدم وهواة: أول البشر في الجنة",
@@ -296,3 +308,12 @@
                 "ولما ولي عمر الخلافة سار في العدل، فساوى في المسلمين، وقام على الدلاء والسواعي، وقيل له: راكمت السماء كأنها رقم فتار. ولم يزل حذرًا حتى كانت إصابة لُؤْلُؤَة المجوسي في صلاة الفجر، فمات عمر شهيدًا، وله من الخير ما يعلمه الله."
             )
         )
+    )
+
+    val categories: List<String>
+        get() = listOf("قصص القرآن", "قصص الأنبياء", "السيرة النبوية", "قصص الصحابة")
+
+    fun byCategory(cat: String): List<Story> = stories.filter { it.category == cat }
+
+    fun byId(id: Int): Story? = stories.firstOrNull { it.id == id }
+}
