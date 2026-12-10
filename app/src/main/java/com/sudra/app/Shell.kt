@@ -148,6 +148,8 @@ fun SudraShell() {
                             onOpenMishkat = { stack.add(Screen.Mishkat) },
                             onOpenLibrary = { stack.add(Screen.Library) },
                             onOpenAsma = { stack.add(Screen.Asma) },
+                            onOpenWird = { stack.add(Screen.Wird) },
+                            onOpenReadingLog = { stack.add(Screen.ReadingLog) },
                             onOpenMine = { showMine = true }
                         )
                     }
@@ -893,7 +895,7 @@ fun EmptyMine(text: String) {
 
 @Composable
 fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit, onOpenRamadan: () -> Unit = {}, onOpenAsbab: () -> Unit = {}, onOpenSajda: () -> Unit = {}, onOpenMemorize: () -> Unit = {},
-    onOpenKhatma: () -> Unit = {}, onOpenQiraat: () -> Unit = {}, onOpenMut: () -> Unit = {}, onOpenMishkat: () -> Unit = {}, onOpenLibrary: () -> Unit = {}, onOpenAsma: () -> Unit = {}, onOpenMine: () -> Unit = {}) {
+    onOpenKhatma: () -> Unit = {}, onOpenQiraat: () -> Unit = {}, onOpenMut: () -> Unit = {}, onOpenMishkat: () -> Unit = {}, onOpenLibrary: () -> Unit = {}, onOpenAsma: () -> Unit = {}, onOpenMine: () -> Unit = {}, onOpenWird: () -> Unit = {}, onOpenReadingLog: () -> Unit = {}) {
     val context = LocalContext.current
     data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
     val items = listOf(
@@ -907,13 +909,15 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
         More("رمضان", "التاريخ الهجري والإمساك والإفطار", Icons.Filled.Event, onOpenRamadan, false),
         More("أسباب النزول", "سبب نزول كل آية", Icons.Filled.History, onOpenAsbab, false),
         More("الحفظ", "وضع الحفظ والمراجعة", Icons.Filled.FitnessCenter, onOpenMemorize, false),
+        More("الوردي اليومي", "خطتك اليومية من القرآن والأذكار", Icons.Filled.TaskAlt, onOpenWird, false),
+        More("سجل القراءة", "تقدمك وآياتك وسلسلة أيامك", Icons.Filled.Timeline, onOpenReadingLog, false),
         More("ختمة القرآن", "تتبع ختمتك للأجزاء الثلاثين", Icons.Filled.Flag, onOpenKhatma, false),
         More("مواضع السجدة", "آيات السجدة في القرآن", Icons.Filled.Place, onOpenSajda, false),
         More("القراءات العشر", "فرش القراء من النشر", Icons.Filled.RecordVoiceOver, onOpenQiraat, false),
         More("التشابهات", "مواضع التشابه في الآيات", Icons.Filled.CompareArrows, onOpenMut, false),
         More("مشكاة القرآن", "موضوعات القرآن وتقسيمها", Icons.Filled.Lightbulb, onOpenMishkat, false),
         More("مكتبة الكتب", "كل الكتب والمحتوى في مكان واحد", Icons.Filled.MenuBook, onOpenLibrary, false),
-        More("أسماء الله الحسنى", "٩٩ اسمًا ومعانيها", Icons.Filled.Star, onOpenAsma, false),
+        More("أسماء الله الحسنى", "٩٩ اسمًا ومعانيها", Icons.Filled.AutoAwesome, onOpenAsma, false),
         More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false)
     )
     Column(Modifier.fillMaxSize().background(Navy).statusBarsPadding()) {
