@@ -179,7 +179,9 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     var reciter by remember { mutableStateOf(UserStore.reciter.coerceIn(0, reciters.size - 1)) }
     val speeds = listOf(0.75f to "0.75x", 1f to "1x", 1.25f to "1.25x", 1.5f to "1.5x")
     var speedIdx by remember { mutableStateOf(UserStore.reciterSpeed.coerceIn(0, speeds.size - 1)) }
-    var repeatAyah by remember { mutableStateOf(UserStore.reciterRepeat) }
+    val repeatOpts = listOf(0 to "بدون", 1 to "مرة", 3 to "3 مرات", 5 to "5 مرات", -1 to "مستمر")
+    var repeatSel by remember { mutableStateOf(if (UserStore.reciterRepeat && UserStore.reciterRepeatCount == 0) -1 else UserStore.reciterRepeatCount) }
+    var repeatLeft by remember { mutableStateOf(0) }
     var autoNext by remember { mutableStateOf(UserStore.reciterAutoNext) }
     val sleepOpts = listOf(0, 10, 20, 30, 60)
     var sleepIdx by remember { mutableStateOf(0) }
@@ -191,7 +193,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         SudraPlayer.onStateChange = { tick++ }
         onDispose { SudraPlayer.onStateChange = null }
     }
-    fun playFrom(s: Int, a: Int) {
+    fun playFrom(s: Int, a: Int, fresh: Boolean = true) {
         val su = SudraPlayer.sleepUntil
         if (su in 1..System.currentTimeMillis()) { SudraPlayer.stop(); curSurah = 0; return }
         val count = QuranData.surahByNum[s]?.ayahs?.size ?: return
@@ -201,6 +203,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         }
         curSurah = s
         curAyah = a
+        if (fresh) repeatLeft = repeatSel
         UserStore.lastSurah = s
         SudraPlayer.currentSurah = s
         SudraPlayer.currentAyah = a
@@ -208,7 +211,19 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         val local = SudraAudioStore.ayahFile(context, reciters[reciter].folder, s, a)
         val url = if (local.exists() && local.length() > 0) local.absolutePath
             else "https://everyayah.com/data/" + reciters[reciter].folder + "/" + String.format("%03d%03d", s, a) + ".mp3"
-        SudraPlayer.play(url) { if (repeatAyah) playFrom(s, a) else playFrom(s, a + 1) }
+        SudraPlayer.play(url) {
+            if (repeatSel == 0) {
+                playFrom(s, a + 1)
+            } else if (repeatSel == -1) {
+                playFrom(s, a, fresh = false)
+            } else if (repeatLeft > 1) {
+                repeatLeft--
+                playFrom(s, a, fresh = false)
+            } else {
+                repeatLeft = repeatSel
+                playFrom(s, a + 1)
+            }
+        }
     }
     Box(Modifier.fillMaxSize().background(Navy)) {
     Column(
@@ -311,25 +326,43 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             }
         }
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                Triple(repeatAyah, "تكرار الآية", { v: Boolean -> repeatAyah = v; UserStore.reciterRepeat = v }),
-                Triple(autoNext, "متواصل عبر السور", { v: Boolean -> autoNext = v; UserStore.reciterAutoNext = v })
-            ).forEach { (on, label, set) ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("تكرار الآية", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
+            repeatOpts.forEach { (v, label) ->
+                val on = repeatSel == v
                 Text(
-                    label + (if (on) " ✓" else ""),
-                    color = if (on) Color.White else TextSoft,
+                    label,
+                    color = if (on) Color.Black else Gold,
                     fontFamily = uiFont(),
                     fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier
-                        .background(
-                            if (on) Gold.copy(alpha = 0.25f) else NavyCard,
-                            RoundedCornerShape(50)
-                        )
-                        .clickable { set(!on) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .background(if (on) Gold else NavyCard, RoundedCornerShape(50))
+                        .clickable {
+                            repeatSel = v
+                            UserStore.reciterRepeatCount = v
+                            UserStore.reciterRepeat = v != 0
+                            repeatLeft = v
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "متواصل عبر السور" + (if (autoNext) " ✓" else ""),
+                color = if (autoNext) Color.White else TextSoft,
+                fontFamily = uiFont(),
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .background(
+                        if (autoNext) Gold.copy(alpha = 0.25f) else NavyCard,
+                        RoundedCornerShape(50)
+                    )
+                    .clickable { autoNext = !autoNext; UserStore.reciterAutoNext = autoNext }
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            )
         }
         Spacer(Modifier.height(16.dp))
         Text("تلاوات مختارة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)

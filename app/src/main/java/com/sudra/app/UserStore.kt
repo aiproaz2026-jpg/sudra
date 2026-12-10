@@ -309,6 +309,10 @@ object UserStore {
         get() = prefs.getBoolean("reciter_repeat", false)
         set(value) { prefs.edit().putBoolean("reciter_repeat", value).apply() }
 
+    var reciterRepeatCount: Int
+        get() = prefs.getInt("reciter_repeat_count", 0)
+        set(value) { prefs.edit().putInt("reciter_repeat_count", value).apply() }
+
     var reciterAutoNext: Boolean
         get() = prefs.getBoolean("reciter_auto_next", true)
         set(value) { prefs.edit().putBoolean("reciter_auto_next", value).apply() }
