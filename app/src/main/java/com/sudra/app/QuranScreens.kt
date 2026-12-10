@@ -143,6 +143,8 @@ sealed class Screen {
     object QiraatHome : Screen()
     object MutHome : Screen()
     object Asma : Screen()
+    object Topics : Screen()
+    data class TopicDetail(val idx: Int) : Screen()
     object Duas : Screen()
     data class DuaDetail(val id: Int) : Screen()
     object Mishkat : Screen()
