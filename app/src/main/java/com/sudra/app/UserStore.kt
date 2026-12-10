@@ -252,6 +252,10 @@ object UserStore {
         get() = prefs.getBoolean("mushaf_night", false)
         set(value) { prefs.edit().putBoolean("mushaf_night", value).apply() }
 
+    var tajweedOn: Boolean
+        get() = prefs.getBoolean("tajweed_on", false)
+        set(value) { prefs.edit().putBoolean("tajweed_on", value).apply() }
+
     var mushafBg: Int
         get() = prefs.getInt("mushaf_bg", 0)
         set(value) { prefs.edit().putInt("mushaf_bg", value).apply() }

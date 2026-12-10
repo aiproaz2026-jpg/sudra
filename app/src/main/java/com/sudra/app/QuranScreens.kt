@@ -550,11 +550,15 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
     var themeIdx by remember { mutableStateOf(UserStore.themeIndex) }
     var memMode by remember { mutableStateOf(false) }
     var coloring by remember { mutableStateOf(UserStore.mushafColoring) }
+    var tajweed by remember { mutableStateOf(UserStore.tajweedOn) }
     val revealed = remember(surah) { mutableStateListOf<Int>() }
     val th = readingThemes[themeIdx.coerceIn(0, readingThemes.size - 1)]
     var curIdx by remember { mutableStateOf((initialAyah - 1).coerceAtLeast(0)) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val slots = remember(surah) { buildSlots(surah) }
+    LaunchedEffect(tajweed) {
+        if (tajweed && !TajweedData.ready()) TajweedData.load(context)
+    }
     val listState = rememberLazyListState()
 
     val readerCtx = LocalContext.current
@@ -644,6 +648,12 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                 ) { Text(text = "التلوين", fontFamily = ElMessiriFamily, color = if (coloring) th.accent else TextSoft) }
                 TextButton(
                     onClick = {
+                        tajweed = !tajweed
+                        UserStore.tajweedOn = tajweed
+                    }
+                ) { Text(text = "تجويد", fontFamily = ElMessiriFamily, color = if (tajweed) th.accent else TextSoft) }
+                TextButton(
+                    onClick = {
                         themeIdx = (themeIdx + 1) % readingThemes.size
                         UserStore.themeIndex = themeIdx
                     }
@@ -661,6 +671,33 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                     }
                 ) { Text(text = "أ+", fontFamily = ElMessiriFamily, color = TextSoft) }
             }
+        }
+        if (tajweed && TajweedData.ready()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TajweedData.legend.forEach { (rule, name) ->
+                    Surface(color = th.accent.copy(alpha = 0.10f), shape = RoundedCornerShape(50)) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(9.dp)
+                                    .background(TajweedData.colorFor(rule) ?: th.accent, CircleShape)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(text = name, fontFamily = ElMessiriFamily, fontSize = 10.sp, color = th.text)
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
         }
         if (coloring && MishkatData.ready()) {
             Row(
@@ -787,9 +824,20 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                                     )
                                 }
                             } else {
+                                val twText = if (tajweed && TajweedData.ready()) TajweedData.text(surah.num, a.nInSurah) else null
                                 Text(
                                     text = buildAnnotatedString {
-                                        append(a.text)
+                                        if (twText != null) {
+                                            append(twText)
+                                            val segs = TajweedData.segments(surah.num, a.nInSurah)
+                                            segs.forEach { sg ->
+                                                val st = sg.start.coerceIn(0, twText.length)
+                                                val en = sg.end.coerceIn(0, twText.length)
+                                                if (en > st) TajweedData.colorFor(sg.rule)?.let {
+                                                    addStyle(SpanStyle(color = it), st, en)
+                                                }
+                                            }
+                                        } else append(a.text)
                                         withStyle(
                                             SpanStyle(
                                                 color = ayahFamColor ?: th.accent,
