@@ -148,6 +148,7 @@ fun SudraShell() {
                             onOpenMishkat = { stack.add(Screen.Mishkat) },
                             onOpenLibrary = { stack.add(Screen.Library) },
                             onOpenAsma = { stack.add(Screen.Asma) },
+                            onOpenDuas = { stack.add(Screen.Duas) },
                             onOpenWird = { stack.add(Screen.Wird) },
                             onOpenReadingLog = { stack.add(Screen.ReadingLog) },
                             onOpenAbout = { stack.add(Screen.About) },
@@ -291,6 +292,14 @@ fun SudraShell() {
                         )
                         Screen.Sajda -> SajdaScreen(
                             onOpen = { su, ay -> stack.add(Screen.Reader(su, ay)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.Duas -> DuasHomeScreen(
+                            onOpen = { id -> stack.add(Screen.DuaDetail(id)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        is Screen.DuaDetail -> DuaScreen(
+                            duaId = cur.id,
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         else -> {}
@@ -899,7 +908,7 @@ fun EmptyMine(text: String) {
 
 @Composable
 fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit, onOpenRamadan: () -> Unit = {}, onOpenAsbab: () -> Unit = {}, onOpenSajda: () -> Unit = {}, onOpenMemorize: () -> Unit = {},
-    onOpenKhatma: () -> Unit = {}, onOpenQiraat: () -> Unit = {}, onOpenMut: () -> Unit = {}, onOpenMishkat: () -> Unit = {}, onOpenLibrary: () -> Unit = {}, onOpenAsma: () -> Unit = {}, onOpenMine: () -> Unit = {}, onOpenWird: () -> Unit = {}, onOpenReadingLog: () -> Unit = {}, onOpenAbout: () -> Unit = {}) {
+    onOpenKhatma: () -> Unit = {}, onOpenQiraat: () -> Unit = {}, onOpenMut: () -> Unit = {}, onOpenMishkat: () -> Unit = {}, onOpenLibrary: () -> Unit = {}, onOpenAsma: () -> Unit = {}, onOpenDuas: () -> Unit = {}, onOpenMine: () -> Unit = {}, onOpenWird: () -> Unit = {}, onOpenReadingLog: () -> Unit = {}, onOpenAbout: () -> Unit = {}) {
     val context = LocalContext.current
     data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
     val items = listOf(
@@ -922,6 +931,7 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
         More("مشكاة القرآن", "موضوعات القرآن وتقسيمها", Icons.Filled.Lightbulb, onOpenMishkat, false),
         More("مكتبة الكتب", "كل الكتب والمحتوى في مكان واحد", Icons.Filled.MenuBook, onOpenLibrary, false),
         More("أسماء الله الحسنى", "٩٩ اسمًا ومعانيها", Icons.Filled.AutoAwesome, onOpenAsma, false),
+        More("الأدعية القرآنية", "٣٩ دعاءً من آيات القرآن", Icons.Filled.Favorite, onOpenDuas, false),
         More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false),
         More("حول سُدرة", "التطوير والمصادر والإصدار", Icons.Filled.Info, onOpenAbout, false)
     )
