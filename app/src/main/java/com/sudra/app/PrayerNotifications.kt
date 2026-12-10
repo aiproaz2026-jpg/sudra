@@ -157,6 +157,7 @@ class SudraBootReceiver : BroadcastReceiver() {
         try {
             UserStore.init(context)
             if (UserStore.prayerAlerts) PrayerReminder.reschedule(context)
+            if (UserStore.dailyAyahOn) DailyAyahReminder.reschedule(context)
         } catch (_: Exception) {
         }
     }

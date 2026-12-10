@@ -6,7 +6,12 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.Manifest
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -641,6 +646,8 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
     var byAyah by remember { mutableStateOf(UserStore.mushafByAyah) }
     var vertical by remember { mutableStateOf(UserStore.mushafVertical) }
     var fontSp by remember { mutableStateOf(UserStore.fontSp) }
+    var ayahNotif by remember { mutableStateOf(UserStore.dailyAyahOn) }
+    var tSel by remember { mutableStateOf(UserStore.dailyAyahHour * 60 + UserStore.dailyAyahMinute) }
     ModalBottomSheet(onDismissRequest = onClose, containerColor = NavyCard) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
             Text("إعدادات المصحف", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -693,6 +700,33 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
                 IconButton(onClick = { if (fontSp > 14) { fontSp -= 2; UserStore.fontSp = fontSp } }) { Icon(Icons.Filled.RemoveCircleOutline, null, tint = Gold) }
                 Text("${arNum(fontSp)}", color = Color.White, fontFamily = CairoFamily, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 IconButton(onClick = { if (fontSp < 36) { fontSp += 2; UserStore.fontSp = fontSp } }) { Icon(Icons.Filled.AddCircleOutline, null, tint = Gold) }
+            }
+            Spacer(Modifier.height(14.dp))
+            val ctx = LocalContext.current
+            val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                if (!granted) Toast.makeText(ctx, "اسمح بالإشعارات من إعدادات النظام ليصلك إشعار الآية", Toast.LENGTH_SHORT).show()
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("إشعار آية يومية", color = Color.White, fontFamily = CairoFamily, fontSize = 15.sp)
+                    Text("آية جديدة كل يوم في وقت تختاره", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+                }
+                Switch(checked = ayahNotif, onCheckedChange = { on ->
+                    ayahNotif = on; UserStore.dailyAyahOn = on
+                    if (on && Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    DailyAyahReminder.reschedule(ctx)
+                }, colors = SwitchDefaults.colors(checkedTrackColor = Gold))
+            }
+            if (ayahNotif) {
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5 to 0, 6 to 30, 8 to 0, 9 to 30).forEach { (h, m) ->
+                        val label = "${arNum(h)}:${if (m == 0) "٠٠" else arNum(m)} ص"
+                        FilterChip(selected = tSel == h * 60 + m, onClick = { tSel = h * 60 + m; UserStore.dailyAyahHour = h; UserStore.dailyAyahMinute = m; DailyAyahReminder.reschedule(ctx) }, label = { Text(label, fontFamily = CairoFamily, fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                    }
+                }
             }
         }
     }

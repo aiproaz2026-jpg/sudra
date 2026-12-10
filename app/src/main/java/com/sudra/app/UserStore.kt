@@ -26,6 +26,18 @@ object UserStore {
         get() = prefs.getInt("font_choice", 0)
         set(value) { prefs.edit().putInt("font_choice", value).apply() }
 
+    var dailyAyahOn: Boolean
+        get() = prefs.getBoolean("daily_ayah_on", false)
+        set(value) { prefs.edit().putBoolean("daily_ayah_on", value).apply() }
+
+    var dailyAyahHour: Int
+        get() = prefs.getInt("daily_ayah_hour", 7)
+        set(value) { prefs.edit().putInt("daily_ayah_hour", value).apply() }
+
+    var dailyAyahMinute: Int
+        get() = prefs.getInt("daily_ayah_minute", 0)
+        set(value) { prefs.edit().putInt("daily_ayah_minute", value).apply() }
+
     var themeIndex: Int
         get() = prefs.getInt("theme_index", 0)
         set(value) { prefs.edit().putInt("theme_index", value).apply() }
