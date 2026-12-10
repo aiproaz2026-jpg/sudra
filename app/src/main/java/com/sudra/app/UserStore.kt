@@ -38,6 +38,58 @@ object UserStore {
         get() = prefs.getInt("daily_ayah_minute", 0)
         set(value) { prefs.edit().putInt("daily_ayah_minute", value).apply() }
 
+    /** تصدير كل إعدادات وبيانات المستخدم كسلسلة JSON (فواصل، ملاحظات، حفظ، إعدادات). */
+    fun exportJson(): String {
+        val arr = org.json.JSONArray()
+        for ((k, v) in prefs.all) {
+            val o = org.json.JSONObject()
+            o.put("k", k)
+            when (v) {
+                is Int -> { o.put("t", "i"); o.put("v", v) }
+                is Boolean -> { o.put("t", "b"); o.put("v", v) }
+                is String -> { o.put("t", "s"); o.put("v", v) }
+                is Long -> { o.put("t", "l"); o.put("v", v) }
+                is Float -> { o.put("t", "f"); o.put("v", v.toDouble()) }
+                is Set<*> -> { o.put("t", "set"); o.put("v", org.json.JSONArray((v as Set<String>).toList())) }
+                else -> continue
+            }
+            arr.put(o)
+        }
+        val root = org.json.JSONObject()
+        root.put("app", "sudra")
+        root.put("v", 1)
+        root.put("prefs", arr)
+        return root.toString()
+    }
+
+    /** استيراد نسخة احتياطية: يدمج المفاتيح ويُرجع عدد ما استُورد، أو -1 لو الملف غير صالح. */
+    fun importJson(json: String): Int {
+        val root = org.json.JSONObject(json)
+        val arr = root.optJSONArray("prefs") ?: return -1
+        val e = prefs.edit()
+        var n = 0
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val k = o.getString("k")
+            when (o.getString("t")) {
+                "i" -> e.putInt(k, o.getInt("v"))
+                "b" -> e.putBoolean(k, o.getBoolean("v"))
+                "s" -> e.putString(k, o.getString("v"))
+                "l" -> e.putLong(k, o.getLong("v"))
+                "f" -> e.putFloat(k, o.getDouble("v").toFloat())
+                "set" -> {
+                    val a2 = o.getJSONArray("v")
+                    val set = HashSet<String>()
+                    for (j in 0 until a2.length()) set.add(a2.getString(j))
+                    e.putStringSet(k, set)
+                }
+            }
+            n++
+        }
+        e.apply()
+        return n
+    }
+
     var themeIndex: Int
         get() = prefs.getInt("theme_index", 0)
         set(value) { prefs.edit().putInt("theme_index", value).apply() }

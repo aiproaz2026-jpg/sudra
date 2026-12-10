@@ -728,6 +728,10 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
                     }
                 }
             }
+            Spacer(Modifier.height(14.dp))
+            Text("نسخ احتياطي للبيانات", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            BackupRow(onImported = { onClose() })
         }
     }
 }
