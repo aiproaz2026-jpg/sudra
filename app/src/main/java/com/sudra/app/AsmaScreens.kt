@@ -65,14 +65,14 @@ fun AsmaScreen(onBack: () -> Unit) {
             )
             Text(
                 text = arNum(99) + " اسمًا",
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 12.sp,
                 color = Gold
             )
         }
         Text(
             text = "«وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا» — من أحصاها دخل الجنة",
-            fontFamily = CairoFamily,
+            fontFamily = uiFont(),
             fontSize = 12.sp,
             color = TextSoft,
             textAlign = TextAlign.Center,
@@ -94,7 +94,7 @@ fun AsmaScreen(onBack: () -> Unit) {
                                 .background(Gold.copy(alpha = 0.14f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(arNum(n.id), color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(arNum(n.id), color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(
@@ -108,7 +108,7 @@ fun AsmaScreen(onBack: () -> Unit) {
                         Spacer(Modifier.height(5.dp))
                         Text(
                             text = n.meaning,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 11.sp,
                             color = TextSoft,
                             textAlign = TextAlign.Center,

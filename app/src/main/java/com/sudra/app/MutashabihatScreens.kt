@@ -76,7 +76,7 @@ fun MutHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             if (ready) {
                 Text(
                     text = arNum(MutashabihatData.total()) + " موضع",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = Gold
                 )
@@ -94,7 +94,7 @@ fun MutHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             Column(Modifier.padding(14.dp)) {
                 Text(
                     "المواضع المتشابهة لفظيًا في المصحف التي يلتبس عليها الحفّاظ، من عمل القارئ إدريس الأقصى، مع عرض الآية المصدر وآياتها المشابهة نصًا كاملًا.",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = TextSoft,
                     lineHeight = 19.sp
@@ -126,7 +126,7 @@ fun MutHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
                                 .background(Gold.copy(alpha = 0.14f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(arNum(s), fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Gold)
+                            Text(arNum(s), fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Gold)
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
@@ -140,7 +140,7 @@ fun MutHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
                         }
                         Text(
                             arNum(count) + " موضع",
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 12.sp,
                             color = TextSoft
                         )
@@ -194,7 +194,7 @@ fun MutListScreen(surahNum: Int, onBack: () -> Unit) {
             if (data != null) {
                 Text(
                     text = arNum(data.items.size) + " موضع",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = Gold
                 )
@@ -219,7 +219,7 @@ fun MutListScreen(surahNum: Int, onBack: () -> Unit) {
                         item.src.forEach { r ->
                             Text(
                                 MutashabihatData.label(r),
-                                fontFamily = CairoFamily,
+                                fontFamily = uiFont(),
                                 fontSize = 11.sp,
                                 color = Gold
                             )
@@ -246,7 +246,7 @@ fun MutListScreen(surahNum: Int, onBack: () -> Unit) {
                                     Column(Modifier.padding(10.dp)) {
                                         Text(
                                             MutashabihatData.label(r),
-                                            fontFamily = CairoFamily,
+                                            fontFamily = uiFont(),
                                             fontSize = 11.sp,
                                             color = Teal
                                         )
@@ -267,7 +267,7 @@ fun MutListScreen(surahNum: Int, onBack: () -> Unit) {
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 if (item.ctx == 1) "السياق يشمل الآية السابقة" else "السياق يشمل الآية التالية",
-                                fontFamily = CairoFamily,
+                                fontFamily = uiFont(),
                                 fontSize = 10.sp,
                                 color = TextSoft
                             )

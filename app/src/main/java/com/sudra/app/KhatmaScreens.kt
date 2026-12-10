@@ -55,7 +55,7 @@ fun KhatmaHomeScreen(onBack: () -> Unit) {
             Text("ختمة القرآن", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Color.White, modifier = Modifier.weight(1f))
             Surface(color = Gold.copy(alpha = 0.15f), shape = RoundedCornerShape(50)) {
                 Text(
-                    "${arNum(pct)}٪", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                    "${arNum(pct)}٪", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
@@ -67,7 +67,7 @@ fun KhatmaHomeScreen(onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(arNum(doneCount), color = Teal, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
                     Text(
-                        " / ${arNum(30)} جزء", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp,
+                        " / ${arNum(30)} جزء", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp,
                         modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)
                     )
                 }
@@ -81,7 +81,7 @@ fun KhatmaHomeScreen(onBack: () -> Unit) {
                     if (doneCount == 0) "اضغط على أي جزء لتحديده كمقروء. الختمة بتتابع معاك جزء جزء لحد ما تخلص القرآن كامل."
                     else if (doneCount >= 30) "ما شاء الله! ختمت القرآن كامل. اضغط «ختمت الختمة» لتسجيلها وبدء ختمة جديدة."
                     else "فاضل عليك ${arNum(30 - doneCount)} جزء لختم القرآن. خليك مستمر كل يوم ولو ورد صغير.",
-                    color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp, lineHeight = 18.sp
+                    color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp, lineHeight = 18.sp
                 )
             }
         }
@@ -107,7 +107,7 @@ fun KhatmaHomeScreen(onBack: () -> Unit) {
                             Text(arNum(j), color = if (on) Color.White else Gold, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text(
                                 KHATMA_JUZ_STARTS[j - 1], color = if (on) Color.White.copy(alpha = 0.85f) else TextSoft,
-                                fontFamily = CairoFamily, fontSize = 8.sp, maxLines = 1, textAlign = TextAlign.Center
+                                fontFamily = uiFont(), fontSize = 8.sp, maxLines = 1, textAlign = TextAlign.Center
                             )
                         }
                     }
@@ -128,13 +128,13 @@ fun KhatmaHomeScreen(onBack: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black, disabledContainerColor = NavyCard, disabledContentColor = TextSoft),
                 shape = RoundedCornerShape(50),
                 modifier = Modifier.weight(1f)
-            ) { Text("ختمت الختمة", fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+            ) { Text("ختمت الختمة", fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp) }
             Button(
                 onClick = { UserStore.resetKhatma(); tick++ },
                 colors = ButtonDefaults.buttonColors(containerColor = NavyCard, contentColor = Gold),
                 shape = RoundedCornerShape(50),
                 modifier = Modifier.weight(1f)
-            ) { Text("ختمة جديدة", fontFamily = CairoFamily, fontSize = 13.sp) }
+            ) { Text("ختمة جديدة", fontFamily = uiFont(), fontSize = 13.sp) }
         }
 
         Spacer(Modifier.height(16.dp))
@@ -152,7 +152,7 @@ private fun KhatmaStat(label: String, value: String, modifier: Modifier = Modifi
     Surface(color = NavyCard, shape = RoundedCornerShape(16.dp), modifier = modifier) {
         Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, color = Teal, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text(label, color = TextSoft, fontFamily = CairoFamily, fontSize = 10.sp, textAlign = TextAlign.Center)
+            Text(label, color = TextSoft, fontFamily = uiFont(), fontSize = 10.sp, textAlign = TextAlign.Center)
         }
     }
 }

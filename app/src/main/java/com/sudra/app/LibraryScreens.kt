@@ -36,7 +36,7 @@ private fun LibCard(title: String, sub: String, onClick: () -> Unit) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                Text(sub, fontFamily = CairoFamily, fontSize = 11.sp, color = TextSoft, maxLines = 1)
+                Text(sub, fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft, maxLines = 1)
             }
             Text("‹", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Gold)
         }
@@ -171,7 +171,7 @@ fun TafsirBookScreen(bookIdx: Int, onBack: () -> Unit) {
                                 Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(arNum(su.num), fontFamily = CairoFamily, fontSize = 12.sp, color = Gold, modifier = Modifier.width(34.dp))
+                                Text(arNum(su.num), fontFamily = uiFont(), fontSize = 12.sp, color = Gold, modifier = Modifier.width(34.dp))
                                 Text(su.name, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
                             }
                         }
@@ -185,7 +185,7 @@ fun TafsirBookScreen(bookIdx: Int, onBack: () -> Unit) {
                 "${arNum(s.ayahs.size)} آية"
             ).forEach { chip ->
                 Surface(color = NavyCard, shape = RoundedCornerShape(50)) {
-                    Text(chip, color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    Text(chip, color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                 }
             }
         }
@@ -208,7 +208,7 @@ fun TafsirBookScreen(bookIdx: Int, onBack: () -> Unit) {
                                     .background(Gold.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(arNum(ay.nInSurah), fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Gold)
+                                Text(arNum(ay.nInSurah), fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Gold)
                             }
                             Spacer(Modifier.width(10.dp))
                             Text(
@@ -223,9 +223,9 @@ fun TafsirBookScreen(bookIdx: Int, onBack: () -> Unit) {
                         }
                         Spacer(Modifier.height(8.dp))
                         if (tafsir.isNotBlank()) {
-                            Text(tafsir, fontFamily = CairoFamily, fontSize = 13.sp, color = TextSoft, lineHeight = 21.sp)
+                            Text(tafsir, fontFamily = uiFont(), fontSize = 13.sp, color = TextSoft, lineHeight = 21.sp)
                         } else {
-                            Text("غير متوفر في النسخة المضمّنة", fontFamily = CairoFamily, fontSize = 12.sp, color = TextSoft.copy(alpha = 0.6f))
+                            Text("غير متوفر في النسخة المضمّنة", fontFamily = uiFont(), fontSize = 12.sp, color = TextSoft.copy(alpha = 0.6f))
                         }
                     }
                 }

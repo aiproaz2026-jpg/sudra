@@ -58,7 +58,7 @@ fun WirdHomeScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
             Text(
                 "اختار وردك اليومي. القراءة في المصحف بتتسجل تلقائي، والورد يتابع معاك لحد ما تخلص هدفك.",
                 color = TextSoft,
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 13.sp
             )
             Spacer(Modifier.height(14.dp))
@@ -133,7 +133,7 @@ fun WirdHomeScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
                 Text(
                     if (today >= target) "اكتمل الورد $pct٪" else "باقي ${arNum((target - today).coerceAtLeast(0))} آية ($pct٪ اكتمل)",
                     color = TextSoft,
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp
                 )
             }
@@ -161,7 +161,7 @@ fun WirdHomeScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
             Text(
                 text = "غيّر الورد",
                 color = TextSoft,
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 13.sp,
                 modifier = Modifier
                     .clickable { editing = true }
@@ -181,6 +181,6 @@ private fun WirdStat(label: String, value: String, modifier: Modifier = Modifier
     ) {
         Text(value, color = Gold, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Spacer(Modifier.height(4.dp))
-        Text(label, color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+        Text(label, color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
     }
 }

@@ -220,7 +220,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
     ) {
         Spacer(Modifier.height(10.dp))
         Text("التلاوة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Gold)
-        Text("استمع للقرآن الكريم بصوت نخبة القراء", fontFamily = CairoFamily, fontSize = 12.sp, color = TextSoft)
+        Text("استمع للقرآن الكريم بصوت نخبة القراء", fontFamily = uiFont(), fontSize = 12.sp, color = TextSoft)
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
@@ -231,7 +231,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             ) {
                 Icon(Icons.Filled.PlayCircle, null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("الاستماع", fontFamily = CairoFamily, fontWeight = FontWeight.Bold)
+                Text("الاستماع", fontFamily = uiFont(), fontWeight = FontWeight.Bold)
             }
             Surface(
                 color = Color.Transparent,
@@ -242,7 +242,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.School, null, modifier = Modifier.size(18.dp), tint = Gold)
                     Spacer(Modifier.width(6.dp))
-                    Text("الحفظ", fontFamily = CairoFamily, fontWeight = FontWeight.Bold, color = Gold)
+                    Text("الحفظ", fontFamily = uiFont(), fontWeight = FontWeight.Bold, color = Gold)
                 }
             }
         }
@@ -250,7 +250,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("ابحث عن سورة…", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp) },
+            placeholder = { Text("ابحث عن سورة…", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp) },
             leadingIcon = { Icon(Icons.Filled.Search, null, tint = TextSoft) },
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
@@ -282,7 +282,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                         Text(reciters[i].name.first().toString(), color = if (on) Gold else TextSoft, fontFamily = ElMessiriFamily, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(5.dp))
-                    Text(reciters[i].name, color = if (on) Gold else TextSoft, fontFamily = CairoFamily, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.width(70.dp))
+                    Text(reciters[i].name, color = if (on) Gold else TextSoft, fontFamily = uiFont(), fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.width(70.dp))
                 }
             }
         }
@@ -290,13 +290,13 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         Text("إعدادات التلاوة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("السرعة", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+            Text("السرعة", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
             speeds.forEachIndexed { i, (f, label) ->
                 val on = speedIdx == i
                 Text(
                     label,
                     color = if (on) Color.Black else Gold,
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
@@ -319,7 +319,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                 Text(
                     label + (if (on) " ✓" else ""),
                     color = if (on) Color.White else TextSoft,
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     modifier = Modifier
                         .background(
@@ -338,7 +338,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             items(listOf(1 to "الفاتحة", 18 to "الكهف", 36 to "يس", 44 to "الدخان", 55 to "الرحمن", 56 to "الواقعة", 67 to "الملك", 77 to "المرسلات", 78 to "النبأ").size) { i ->
                 val (n, label) = listOf(1 to "الفاتحة", 18 to "الكهف", 36 to "يس", 44 to "الدخان", 55 to "الرحمن", 56 to "الواقعة", 67 to "الملك", 77 to "المرسلات", 78 to "النبأ")[i]
                 Surface(color = NavyCard, shape = RoundedCornerShape(50), modifier = Modifier.clickable { playFrom(n, 1) }) {
-                    Text(label, color = Gold, fontFamily = CairoFamily, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                    Text(label, color = Gold, fontFamily = uiFont(), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                 }
             }
         }
@@ -352,7 +352,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(34.dp).border(1.dp, Gold.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
-                    Text(arNum(s.num), color = Gold, fontFamily = CairoFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(arNum(s.num), color = Gold, fontFamily = uiFont(), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text("سورة ${s.name}", color = Color.White, fontFamily = ElMessiriFamily, fontSize = 15.sp, modifier = Modifier.weight(1f))
@@ -382,7 +382,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                 ) {
                     when {
                         SudraDownloads.activeSurah == s.num && SudraDownloads.total > 0 ->
-                            Text("${arNum(SudraDownloads.done * 100 / SudraDownloads.total)}٪", color = Teal, fontFamily = CairoFamily, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("${arNum(SudraDownloads.done * 100 / SudraDownloads.total)}٪", color = Teal, fontFamily = uiFont(), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         dlHave >= s.ayahs.size ->
                             Icon(Icons.Filled.FileDownloadDone, null, tint = Teal, modifier = Modifier.size(20.dp))
                         else ->
@@ -394,7 +394,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             }
             HorizontalDivider(color = NavyCard, thickness = 1.dp)
         }
-        if (query.isBlank()) Text("اكتب في البحث لعرض باقي السور", color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+        if (query.isBlank()) Text("اكتب في البحث لعرض باقي السور", color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
         Spacer(Modifier.height(if (curSurah > 0) 90.dp else 20.dp))
     }
     if (curSurah > 0) {
@@ -424,7 +424,7 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                     if (sleepIdx > 0) {
                         Text(
                             text = "${arNum(sleepOpts[sleepIdx])} د",
-                            color = Gold, fontFamily = CairoFamily, fontSize = 11.sp, fontWeight = FontWeight.Bold
+                            color = Gold, fontFamily = uiFont(), fontSize = 11.sp, fontWeight = FontWeight.Bold
                         )
                     }
                     IconButton(onClick = {
@@ -435,8 +435,8 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                         Icon(Icons.Filled.Timer, null, tint = if (sleepIdx > 0) Gold else TextSoft, modifier = Modifier.size(22.dp))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("سورة ${s?.name} · الآية ${arNum(curAyah)}", color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text(reciters[reciter].name, color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp)
+                        Text("سورة ${s?.name} · الآية ${arNum(curAyah)}", color = Color.White, fontFamily = uiFont(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(reciters[reciter].name, color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp)
                     }
                     IconButton(onClick = { SudraPlayer.stop(); curSurah = 0 }) {
                         Icon(Icons.Filled.Close, null, tint = TextSoft)

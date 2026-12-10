@@ -74,7 +74,7 @@ fun AsbabHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
         }
         Text(
             text = "من كتاب «صحيح أسباب النزول دراسة حديثية» لإبرام العلي، متاح أوفلاين بالكامل",
-            fontFamily = CairoFamily,
+            fontFamily = uiFont(),
             fontSize = 12.sp,
             color = TextSoft,
             modifier = Modifier.padding(horizontal = 22.dp)
@@ -191,7 +191,7 @@ fun AsbabListScreen(surahNum: Int, onBack: () -> Unit) {
                             if (occasions.size > 1) {
                                 Text(
                                     text = "السبب ${i + 1}:",
-                                    fontFamily = CairoFamily,
+                                    fontFamily = uiFont(),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
                                     color = Teal
@@ -200,7 +200,7 @@ fun AsbabListScreen(surahNum: Int, onBack: () -> Unit) {
                             }
                             Text(
                                 text = text,
-                                fontFamily = CairoFamily,
+                                fontFamily = uiFont(),
                                 fontSize = 14.sp,
                                 color = Color.White,
                                 lineHeight = 22.sp

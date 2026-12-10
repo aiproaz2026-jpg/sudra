@@ -107,7 +107,7 @@ fun SudraShell() {
                                 selected = tab == i,
                                 onClick = { tab = i },
                                 icon = { Icon(icons[i], contentDescription = label, tint = if (tab == i) Gold else TextSoft) },
-                                label = { Text(label, fontFamily = CairoFamily, fontSize = 11.sp, color = if (tab == i) Gold else TextSoft) },
+                                label = { Text(label, fontFamily = uiFont(), fontSize = 11.sp, color = if (tab == i) Gold else TextSoft) },
                                 colors = NavigationBarItemDefaults.colors(indicatorColor = Navy)
                             )
                         }
@@ -367,7 +367,7 @@ fun MushafTab(
                 val rub = ((hizb - 1) % 4) + 1
                 info = "الجزء ${arNum(faMeta.juz)} · الحزب ${arNum(hizb)} · الربع ${arNum(rub)} · صفحة ${arNum(curPage)}"
             }
-            Text(info, color = if (night) TextSoft else Color(0xFF6B5B3E), fontFamily = CairoFamily, fontSize = 10.sp, maxLines = 1)
+            Text(info, color = if (night) TextSoft else Color(0xFF6B5B3E), fontFamily = uiFont(), fontSize = 10.sp, maxLines = 1)
         }
         if (UserStore.mushafVertical) {
             LazyColumn(Modifier.weight(1f)) {
@@ -403,9 +403,9 @@ fun MushafTab(
                         }.padding(horizontal = 20.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("${arNum(s.num)}", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, modifier = Modifier.width(38.dp))
+                        Text("${arNum(s.num)}", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, modifier = Modifier.width(38.dp))
                         Text("سورة ${s.name}", color = Color.White, fontFamily = ElMessiriFamily, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                        Text("صفحة ${arNum(p)}", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+                        Text("صفحة ${arNum(p)}", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
                     }
                 }
             }
@@ -486,7 +486,7 @@ fun PageBlock(page: Int, fg: Color, orn: Color, byAyah: Boolean, sizeSp: Int, on
                         Box(
                             Modifier.size(30.dp).background(orn.copy(alpha = 0.14f), CircleShape).border(1.dp, orn.copy(alpha = 0.85f), CircleShape),
                             contentAlignment = Alignment.Center
-                        ) { Text(arNum(ay.ayah), color = orn, fontFamily = CairoFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        ) { Text(arNum(ay.ayah), color = orn, fontFamily = uiFont(), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         Spacer(Modifier.width(10.dp))
                         Text(ay.text, color = fg, fontFamily = ayahFont(), fontSize = sizeSp.sp, lineHeight = (sizeSp * 1.7).sp)
                     }
@@ -541,7 +541,7 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
             Text("خدمات الآية", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(4.dp))
-            Text("سورة ${s.name} · الآية ${arNum(ayah)}", fontFamily = CairoFamily, fontSize = 13.sp, color = TextSoft, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text("سورة ${s.name} · الآية ${arNum(ayah)}", fontFamily = uiFont(), fontSize = 13.sp, color = TextSoft, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(12.dp))
             Surface(color = Navy, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable { onOpenReader(surah, ayah) }) {
                 Text(ay.text + " ﴿${arNum(ayah)}﴾", color = Color(0xFFEAE2D0), fontFamily = ayahFont(), fontSize = 19.sp, lineHeight = 36.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(14.dp))
@@ -559,7 +559,7 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
                             catTick++
                         }
                     ) {
-                        Text(cat, color = if (on) Color.White else (catColors[cat] ?: Gold), fontFamily = CairoFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
+                        Text(cat, color = if (on) Color.White else (catColors[cat] ?: Gold), fontFamily = uiFont(), fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
                     }
                 }
             }
@@ -616,7 +616,7 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
                             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(icon, contentDescription = label, tint = Gold, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.height(5.dp))
-                                Text(label, color = Color.White, fontFamily = CairoFamily, fontSize = 11.sp)
+                                Text(label, color = Color.White, fontFamily = uiFont(), fontSize = 11.sp)
                             }
                         }
                     }
@@ -634,10 +634,10 @@ fun AyahServicesSheet(surah: Int, ayah: Int, onClose: () -> Unit, onShowTafsir: 
                 OutlinedTextField(value = noteText, onValueChange = { noteText = it }, modifier = Modifier.fillMaxWidth(), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = TextSoft, focusedTextColor = Color.White, unfocusedTextColor = Color.White))
             },
             confirmButton = {
-                TextButton(onClick = { UserStore.setNote(surah, ayah, noteText); noteOpen = false }) { Text("حفظ", color = Gold, fontFamily = CairoFamily) }
+                TextButton(onClick = { UserStore.setNote(surah, ayah, noteText); noteOpen = false }) { Text("حفظ", color = Gold, fontFamily = uiFont()) }
             },
             dismissButton = {
-                TextButton(onClick = { noteOpen = false }) { Text("إلغاء", color = TextSoft, fontFamily = CairoFamily) }
+                TextButton(onClick = { noteOpen = false }) { Text("إلغاء", color = TextSoft, fontFamily = uiFont()) }
             }
         )
     }
@@ -657,11 +657,11 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
             Text("إعدادات المصحف", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("الوضع الليلي", color = Color.White, fontFamily = CairoFamily, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Text("الوضع الليلي", color = Color.White, fontFamily = uiFont(), fontSize = 15.sp, modifier = Modifier.weight(1f))
                 Switch(checked = night, onCheckedChange = { night = it; UserStore.mushafNight = it }, colors = SwitchDefaults.colors(checkedTrackColor = Gold))
             }
             Spacer(Modifier.height(12.dp))
-            Text("لون الخلفية", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Text("لون الخلفية", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 mushafBgs.forEachIndexed { i, c ->
@@ -675,34 +675,43 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Text("وضع القراءة", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Text("وضع القراءة", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilterChip(selected = !byAyah, onClick = { byAyah = false; UserStore.mushafByAyah = false }, label = { Text("بالمصفحة", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
-                FilterChip(selected = byAyah, onClick = { byAyah = true; UserStore.mushafByAyah = true }, label = { Text("بالآية", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = !byAyah, onClick = { byAyah = false; UserStore.mushafByAyah = false }, label = { Text("بالمصفحة", fontFamily = uiFont()) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = byAyah, onClick = { byAyah = true; UserStore.mushafByAyah = true }, label = { Text("بالآية", fontFamily = uiFont()) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
             }
             Spacer(Modifier.height(14.dp))
-            Text("تمرير الصفحة", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Text("تمرير الصفحة", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilterChip(selected = !vertical, onClick = { vertical = false; UserStore.mushafVertical = false }, label = { Text("أفقي", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
-                FilterChip(selected = vertical, onClick = { vertical = true; UserStore.mushafVertical = true }, label = { Text("رأسي", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = !vertical, onClick = { vertical = false; UserStore.mushafVertical = false }, label = { Text("أفقي", fontFamily = uiFont()) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = vertical, onClick = { vertical = true; UserStore.mushafVertical = true }, label = { Text("رأسي", fontFamily = uiFont()) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
             }
             Spacer(Modifier.height(14.dp))
             Spacer(Modifier.height(14.dp))
-            Text("خط المصحف", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Text("خط المصحف", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             var fontIdx by remember { mutableStateOf(UserStore.fontChoice) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("أميري" to 0, "رقعة" to 1, "كوفي" to 2, "كايرو" to 3).forEach { (lbl, v) ->
-                    FilterChip(selected = fontIdx == v, onClick = { fontIdx = v; UserStore.fontChoice = v }, label = { Text(lbl, fontFamily = CairoFamily, fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                    FilterChip(selected = fontIdx == v, onClick = { fontIdx = v; UserStore.fontChoice = v }, label = { Text(lbl, fontFamily = uiFont(), fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
                 }
             }
-            Text("حجم الخط", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Spacer(Modifier.height(14.dp))
+            Text("خط الواجهة العامة", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            var uiFontIdx by remember { mutableStateOf(UserStore.uiFontChoice) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("كايرو" to 0, "رقعة" to 1, "كوفي" to 2).forEach { (lbl, v) ->
+                    FilterChip(selected = uiFontIdx == v, onClick = { uiFontIdx = v; UserStore.uiFontChoice = v }, label = { Text(lbl, fontFamily = CairoFamily, fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                }
+            }
+            Text("حجم الخط", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (fontSp > 14) { fontSp -= 2; UserStore.fontSp = fontSp } }) { Icon(Icons.Filled.RemoveCircleOutline, null, tint = Gold) }
-                Text("${arNum(fontSp)}", color = Color.White, fontFamily = CairoFamily, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text("${arNum(fontSp)}", color = Color.White, fontFamily = uiFont(), modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 IconButton(onClick = { if (fontSp < 36) { fontSp += 2; UserStore.fontSp = fontSp } }) { Icon(Icons.Filled.AddCircleOutline, null, tint = Gold) }
             }
             Spacer(Modifier.height(14.dp))
@@ -712,8 +721,8 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("إشعار آية يومية", color = Color.White, fontFamily = CairoFamily, fontSize = 15.sp)
-                    Text("آية جديدة كل يوم في وقت تختاره", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+                    Text("إشعار آية يومية", color = Color.White, fontFamily = uiFont(), fontSize = 15.sp)
+                    Text("آية جديدة كل يوم في وقت تختاره", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
                 }
                 Switch(checked = ayahNotif, onCheckedChange = { on ->
                     ayahNotif = on; UserStore.dailyAyahOn = on
@@ -728,12 +737,12 @@ fun MushafSettingsSheet(onClose: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(5 to 0, 6 to 30, 8 to 0, 9 to 30).forEach { (h, m) ->
                         val label = "${arNum(h)}:${if (m == 0) "٠٠" else arNum(m)} ص"
-                        FilterChip(selected = tSel == h * 60 + m, onClick = { tSel = h * 60 + m; UserStore.dailyAyahHour = h; UserStore.dailyAyahMinute = m; DailyAyahReminder.reschedule(ctx) }, label = { Text(label, fontFamily = CairoFamily, fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                        FilterChip(selected = tSel == h * 60 + m, onClick = { tSel = h * 60 + m; UserStore.dailyAyahHour = h; UserStore.dailyAyahMinute = m; DailyAyahReminder.reschedule(ctx) }, label = { Text(label, fontFamily = uiFont(), fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
                     }
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Text("نسخ احتياطي للبيانات", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+            Text("نسخ احتياطي للبيانات", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             BackupRow(onImported = { onClose() })
         }
@@ -767,15 +776,15 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
             Text("ملفائي", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilterChip(selected = tabIndex == 0, onClick = { tabIndex = 0 }, label = { Text("الفواصل", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
-                FilterChip(selected = tabIndex == 1, onClick = { tabIndex = 1 }, label = { Text("الملاحظات", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
-                FilterChip(selected = tabIndex == 2, onClick = { tabIndex = 2 }, label = { Text("التقارير", fontFamily = CairoFamily) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = tabIndex == 0, onClick = { tabIndex = 0 }, label = { Text("الفواصل", fontFamily = uiFont()) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = tabIndex == 1, onClick = { tabIndex = 1 }, label = { Text("الملاحظات", fontFamily = uiFont()) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                FilterChip(selected = tabIndex == 2, onClick = { tabIndex = 2 }, label = { Text("التقارير", fontFamily = uiFont()) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
             }
             Spacer(Modifier.height(10.dp))
             if (tabIndex == 0) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     (listOf("الكل") + bookmarkCats).forEach { cat ->
-                        FilterChip(selected = filter == cat, onClick = { filter = cat }, label = { Text(cat, fontFamily = CairoFamily, fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+                        FilterChip(selected = filter == cat, onClick = { filter = cat }, label = { Text(cat, fontFamily = uiFont(), fontSize = 11.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -792,7 +801,7 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                             Box(Modifier.size(10.dp).background(catColors[cat] ?: TextSoft, CircleShape))
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("سورة ${sur?.name} · الآية ${arNum(a)}" + (if (cat.isNotBlank()) " · $cat" else ""), color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp)
+                                Text("سورة ${sur?.name} · الآية ${arNum(a)}" + (if (cat.isNotBlank()) " · $cat" else ""), color = Color.White, fontFamily = uiFont(), fontSize = 13.sp)
                                 Text(txt, color = TextSoft, fontFamily = ayahFont(), fontSize = 14.sp, maxLines = 1)
                             }
                         }
@@ -804,8 +813,8 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                     items(notes) { (s, a, t) ->
                         val sur = QuranData.surahByNum[s]
                         Column(Modifier.fillMaxWidth().clickable { onOpenAyah(s, a) }.padding(vertical = 8.dp)) {
-                            Text("سورة ${sur?.name} · الآية ${arNum(a)}", color = Gold, fontFamily = CairoFamily, fontSize = 12.sp)
-                            Text(t, color = Color.White, fontFamily = CairoFamily, fontSize = 13.sp, maxLines = 2)
+                            Text("سورة ${sur?.name} · الآية ${arNum(a)}", color = Gold, fontFamily = uiFont(), fontSize = 12.sp)
+                            Text(t, color = Color.White, fontFamily = uiFont(), fontSize = 13.sp, maxLines = 2)
                         }
                         HorizontalDivider(color = Navy, thickness = 1.dp)
                     }
@@ -824,13 +833,13 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                 val best = last7.maxOfOrNull { it.second } ?: 0
                 Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                        Text("آخر ٧ أيام", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+                        Text("آخر ٧ أيام", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
                         Spacer(Modifier.height(10.dp))
                         Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             last7.forEach { (_, count, dow) ->
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom, modifier = Modifier.weight(1f).fillMaxHeight()) {
                                     if (count > 0) {
-                                        Text(arNum(count), color = Gold, fontFamily = CairoFamily, fontSize = 9.sp)
+                                        Text(arNum(count), color = Gold, fontFamily = uiFont(), fontSize = 9.sp)
                                         Spacer(Modifier.height(2.dp))
                                     }
                                     Box(
@@ -840,7 +849,7 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                                             .background(if (count > 0) Gold else Color(0xFF22344E), RoundedCornerShape(6.dp))
                                     )
                                     Spacer(Modifier.height(4.dp))
-                                    Text(dow, color = TextSoft, fontFamily = CairoFamily, fontSize = 9.sp)
+                                    Text(dow, color = TextSoft, fontFamily = uiFont(), fontSize = 9.sp)
                                 }
                             }
                         }
@@ -859,8 +868,8 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
                     statRows.forEach { (label, value) ->
                         Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(label, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                                Text(value, color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(label, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                Text(value, color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             }
                         }
                     }
@@ -872,7 +881,7 @@ fun MineSheet(onClose: () -> Unit, onOpenAyah: (Int, Int) -> Unit) {
 
 @Composable
 fun EmptyMine(text: String) {
-    Text(text, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 30.dp))
+    Text(text, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 30.dp))
 }
 
 @Composable
@@ -912,10 +921,10 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(m.title, color = Color.White, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text(m.sub, color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp, maxLines = 1)
+                        Text(m.sub, color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp, maxLines = 1)
                         if (m.soon) {
                             Spacer(Modifier.height(4.dp))
-                            Text("قريبًا", color = Gold.copy(alpha = 0.8f), fontFamily = CairoFamily, fontSize = 10.sp)
+                            Text("قريبًا", color = Gold.copy(alpha = 0.8f), fontFamily = uiFont(), fontSize = 10.sp)
                         }
                     }
                 }
@@ -941,14 +950,14 @@ fun AyahTranslationSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
             Text("ترجمة الآية", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(6.dp))
-            Text("سورة ${s.name} · الآية ${arNum(ayah)}", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text("سورة ${s.name} · الآية ${arNum(ayah)}", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(10.dp))
             Text("﴿${s.ayahs.getOrNull(ayah - 1)?.text ?: ""}﴾", color = Color.White, fontFamily = ayahFont(), fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("الترجمات", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+                Text("الترجمات", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
-                Text("${TranslationsData.books.size} ترجمات", color = Gold, fontFamily = CairoFamily, fontSize = 12.sp)
+                Text("${TranslationsData.books.size} ترجمات", color = Gold, fontFamily = uiFont(), fontSize = 12.sp)
             }
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -957,7 +966,7 @@ fun AyahTranslationSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
                     FilterChip(
                         selected = bookIdx == i,
                         onClick = { bookIdx = i },
-                        label = { Text(book.label, fontFamily = CairoFamily, fontSize = 11.sp) },
+                        label = { Text(book.label, fontFamily = uiFont(), fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black)
                     )
                 }
@@ -967,12 +976,12 @@ fun AyahTranslationSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
             val text = book?.let { TranslationsData.get(it.key, surah, ayah - 1) } ?: ""
             Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text(book?.label ?: "", color = Gold, fontFamily = CairoFamily, fontSize = 12.sp)
+                    Text(book?.label ?: "", color = Gold, fontFamily = uiFont(), fontSize = 12.sp)
                     Spacer(Modifier.height(8.dp))
                     if (text.isBlank()) {
-                        Text("جاري التحميل…", color = TextSoft, fontFamily = CairoFamily, fontSize = 14.sp)
+                        Text("جاري التحميل…", color = TextSoft, fontFamily = uiFont(), fontSize = 14.sp)
                     } else {
-                        Text(text, color = Color.White, fontFamily = CairoFamily, fontSize = 15.sp, lineHeight = 24.sp, textAlign = TextAlign.Left, modifier = Modifier.fillMaxWidth())
+                        Text(text, color = Color.White, fontFamily = uiFont(), fontSize = 15.sp, lineHeight = 24.sp, textAlign = TextAlign.Left, modifier = Modifier.fillMaxWidth())
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1007,14 +1016,14 @@ fun AyahTafsirSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
             Text("تفسير الآية", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gold, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(6.dp))
-            Text("سورة ${s.name} · الآية ${arNum(ayah)}", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text("سورة ${s.name} · الآية ${arNum(ayah)}", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(10.dp))
             Text("﴿${s.ayahs.getOrNull(ayah - 1)?.text ?: ""}﴾", color = Color.White, fontFamily = ayahFont(), fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("الكتب", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp)
+                Text("الكتب", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
-                Text("${TafsirsData.books.size} كتب", color = Gold, fontFamily = CairoFamily, fontSize = 12.sp)
+                Text("${TafsirsData.books.size} كتب", color = Gold, fontFamily = uiFont(), fontSize = 12.sp)
             }
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1023,7 +1032,7 @@ fun AyahTafsirSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
                     FilterChip(
                         selected = bookIdx == i,
                         onClick = { bookIdx = i },
-                        label = { Text(book.first, fontFamily = CairoFamily, fontSize = 11.sp) },
+                        label = { Text(book.first, fontFamily = uiFont(), fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black)
                     )
                 }
@@ -1033,12 +1042,12 @@ fun AyahTafsirSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
             val text = book?.let { TafsirsData.get(it.second, surah, ayah - 1) } ?: ""
             Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text(book?.first ?: "", color = Gold, fontFamily = CairoFamily, fontSize = 12.sp)
+                    Text(book?.first ?: "", color = Gold, fontFamily = uiFont(), fontSize = 12.sp)
                     Spacer(Modifier.height(8.dp))
                     if (text.isBlank()) {
-                        Text("جاري التحميل…", color = TextSoft, fontFamily = CairoFamily, fontSize = 14.sp)
+                        Text("جاري التحميل…", color = TextSoft, fontFamily = uiFont(), fontSize = 14.sp)
                     } else {
-                        Text(text, color = Color.White, fontFamily = CairoFamily, fontSize = 15.sp, lineHeight = 26.sp, modifier = Modifier.fillMaxWidth())
+                        Text(text, color = Color.White, fontFamily = uiFont(), fontSize = 15.sp, lineHeight = 26.sp, modifier = Modifier.fillMaxWidth())
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

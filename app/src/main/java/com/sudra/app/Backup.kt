@@ -55,13 +55,13 @@ fun BackupRow(onImported: () -> Unit) {
                     Toast.makeText(ctx, "فشل التصدير", Toast.LENGTH_SHORT).show()
                 }
             },
-            label = { Text("تصدير نسخة", fontFamily = CairoFamily, fontSize = 12.sp) },
+            label = { Text("تصدير نسخة", fontFamily = uiFont(), fontSize = 12.sp) },
             colors = FilterChipDefaults.filterChipColors(containerColor = NavyCard, labelColor = Color(0xFF9DB1C9))
         )
         FilterChip(
             selected = false,
             onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*")) },
-            label = { Text("استيراد نسخة", fontFamily = CairoFamily, fontSize = 12.sp) },
+            label = { Text("استيراد نسخة", fontFamily = uiFont(), fontSize = 12.sp) },
             colors = FilterChipDefaults.filterChipColors(containerColor = NavyCard, labelColor = Color(0xFF9DB1C9))
         )
     }

@@ -788,7 +788,7 @@ fun SurahReaderScreen(surahNum: Int, initialAyah: Int, onBack: () -> Unit) {
                                             )
                                         ) { append(" ﴿" + a.nInSurah + "﴾") }
                                     },
-                                    fontFamily = CairoFamily,
+                                    fontFamily = uiFont(),
                                     fontSize = fontSp.sp,
                                     lineHeight = (fontSp * 1.9f).sp,
                                     textAlign = TextAlign.Justify,
@@ -848,7 +848,7 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = ayah.text,
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 20.sp,
                 lineHeight = 38.sp,
                 color = Color.White,
@@ -875,7 +875,7 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
             }
             Text(
                 text = tafsirText,
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 16.sp,
                 lineHeight = 30.sp,
                 color = Color(0xFFE6EDF5),
@@ -926,12 +926,12 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
                 value = note,
                 onValueChange = { note = it; noteSaved = false },
                 modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 15.sp, color = Color.White),
+                textStyle = TextStyle(fontFamily = uiFont(), fontSize = 15.sp, color = Color.White),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Gold,
                     unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
                 ),
-                placeholder = { Text(text = "اكتب ملاحظة…", fontFamily = CairoFamily, color = TextSoft) },
+                placeholder = { Text(text = "اكتب ملاحظة…", fontFamily = uiFont(), color = TextSoft) },
                 minLines = 1
             )
             Spacer(modifier = Modifier.height(6.dp))
@@ -1061,12 +1061,12 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
-            textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 17.sp, color = Color.White),
+            textStyle = TextStyle(fontFamily = uiFont(), fontSize = 17.sp, color = Color.White),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Gold,
                 unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
             ),
-            placeholder = { Text(text = "اكتب كلمة من الآية…", fontFamily = CairoFamily, color = TextSoft) },
+            placeholder = { Text(text = "اكتب كلمة من الآية…", fontFamily = uiFont(), color = TextSoft) },
             singleLine = true
         )
         Spacer(modifier = Modifier.height(4.dp))
@@ -1074,10 +1074,10 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            FilterChip(selected = searchTab == 0, onClick = { searchTab = 0 }, label = { Text("القرآن", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
-            FilterChip(selected = searchTab == 2, onClick = { searchTab = 2 }, label = { Text("التفاسير", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
-            FilterChip(selected = searchTab == 1, onClick = { searchTab = 1 }, label = { Text("الأحاديث", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
-            FilterChip(selected = searchTab == 3, onClick = { searchTab = 3 }, label = { Text("القصص", fontFamily = CairoFamily, fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            FilterChip(selected = searchTab == 0, onClick = { searchTab = 0 }, label = { Text("القرآن", fontFamily = uiFont(), fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            FilterChip(selected = searchTab == 2, onClick = { searchTab = 2 }, label = { Text("التفاسير", fontFamily = uiFont(), fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            FilterChip(selected = searchTab == 1, onClick = { searchTab = 1 }, label = { Text("الأحاديث", fontFamily = uiFont(), fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
+            FilterChip(selected = searchTab == 3, onClick = { searchTab = 3 }, label = { Text("القصص", fontFamily = uiFont(), fontSize = 12.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Gold, selectedLabelColor = Color.Black))
         }
         Spacer(modifier = Modifier.height(4.dp))
         if (searchTab == 0 && results.isEmpty() && normalizeAr(query).length >= 2) {
@@ -1145,7 +1145,7 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = h.text,
-                                fontFamily = CairoFamily,
+                                fontFamily = uiFont(),
                                 fontSize = 14.sp,
                                 lineHeight = 25.sp,
                                 color = Color.White,
@@ -1181,7 +1181,7 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = t.text,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 14.sp,
                             lineHeight = 25.sp,
                             color = Color.White,
@@ -1216,14 +1216,14 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = st.category,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 11.sp,
                             color = TextSoft
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = st.paragraphs.firstOrNull() ?: "",
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 14.sp,
                             lineHeight = 25.sp,
                             color = Color.White,
@@ -1260,7 +1260,7 @@ fun SearchScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit, onOpenHadith: (
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = a.text,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 15.sp,
                             lineHeight = 27.sp,
                             color = Color.White,
@@ -1355,7 +1355,7 @@ fun FavoritesScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = a.text,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 15.sp,
                             lineHeight = 27.sp,
                             color = Color.White,

@@ -92,7 +92,7 @@ fun ReadingLogScreen(onBack: () -> Unit) {
                 Text(
                     text = label,
                     color = TextSoft,
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 8.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.weight(1f)
@@ -104,14 +104,14 @@ fun ReadingLogScreen(onBack: () -> Unit) {
             Text(
                 "لسه مفيش قراءة النهاردة. افتح المصحف وابدأ، بسورة واحدة بتبدأ بيها السلسلة.",
                 color = TextSoft,
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 13.sp
             )
         } else {
             Text(
                 "تمام، قرأت ${arNum(today)} آية النهاردة. حافظ على السلسلة.",
                 color = TextSoft,
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 13.sp
             )
         }
@@ -128,6 +128,6 @@ private fun LogStat(label: String, value: String, modifier: Modifier = Modifier)
     ) {
         Text(value, color = Gold, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         Spacer(Modifier.height(4.dp))
-        Text(label, color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+        Text(label, color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
     }
 }

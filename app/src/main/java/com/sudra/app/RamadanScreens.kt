@@ -91,14 +91,14 @@ fun RamadanScreen(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "اليوم هجريًا: " + hijriNow[2] + " " + RamadanEngine.hijriMonths[hijriNow[1] - 1] + " " + hijriNow[0] + "هـ",
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 13.sp,
                 color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "التاريخ الهجري محسوب بجداول تقديرية، والأحكم على الرؤية الشرعية",
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 11.sp,
                 color = TextSoft
             )
@@ -111,7 +111,7 @@ fun RamadanScreen(onBack: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = city.name, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Gold)
-                Text(text = "مواقيت الصيام", fontFamily = CairoFamily, fontSize = 12.sp, color = TextSoft)
+                Text(text = "مواقيت الصيام", fontFamily = uiFont(), fontSize = 12.sp, color = TextSoft)
             }
             TextButton(onClick = { cityIdx = (cityIdx + 1) % PrayerEngine.cities.size; UserStore.cityIndex = cityIdx }) {
                 Text(text = "تغيير المدينة", fontFamily = ElMessiriFamily, color = Teal)
@@ -127,7 +127,7 @@ fun RamadanScreen(onBack: () -> Unit) {
         }
         Text(
             text = "جدول ٣٠ يومًا: الإمساك (الفجر) والإفطار (المغرب)",
-            fontFamily = CairoFamily,
+            fontFamily = uiFont(),
             fontSize = 12.sp,
             color = TextSoft,
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 4.dp)
@@ -156,7 +156,7 @@ fun RamadanScreen(onBack: () -> Unit) {
                         )
                         Text(
                             text = "${row.gregorian[2]}/${row.gregorian[1]}",
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 12.sp,
                             color = TextSoft,
                             modifier = Modifier.weight(1f)

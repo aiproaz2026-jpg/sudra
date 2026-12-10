@@ -38,18 +38,18 @@ fun MemorizeHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Column {
                 Text("الحفظ", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Gold)
-                Text("احفظ القرآن آية آية بإخفاء تدريجي", fontFamily = CairoFamily, fontSize = 11.sp, color = TextSoft)
+                Text("احفظ القرآن آية آية بإخفاء تدريجي", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft)
             }
         }
         Surface(color = NavyCard, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(arNum(UserStore.memorizedCount()), fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Gold)
-                    Text("آية محفوظة", fontFamily = CairoFamily, fontSize = 11.sp, color = TextSoft)
+                    Text("آية محفوظة", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(arNum(UserStore.surahsInMemorization()), fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Teal)
-                    Text("سورة قيد الحفظ", fontFamily = CairoFamily, fontSize = 11.sp, color = TextSoft)
+                    Text("سورة قيد الحفظ", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft)
                 }
             }
         }
@@ -57,7 +57,7 @@ fun MemorizeHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("ابحث عن سورة…", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp) },
+            placeholder = { Text("ابحث عن سورة…", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp) },
             leadingIcon = { Icon(Icons.Filled.Search, null, tint = TextSoft) },
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = TextSoft.copy(alpha = 0.4f), focusedTextColor = Color.White, unfocusedTextColor = Color.White),
@@ -76,11 +76,11 @@ fun MemorizeHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(s.name, color = Color.White, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("${arNum(s.ayahs.size)} آية · ${if (s.meccan) "مكية" else "مدنية"}", color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp)
+                            Text("${arNum(s.ayahs.size)} آية · ${if (s.meccan) "مكية" else "مدنية"}", color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp)
                         }
                         if (done > 0) {
                             Surface(color = Teal.copy(alpha = 0.15f), shape = RoundedCornerShape(50)) {
-                                Text("${arNum(done)}/${arNum(s.ayahs.size)}", color = Teal, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                                Text("${arNum(done)}/${arNum(s.ayahs.size)}", color = Teal, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                             }
                         }
                     }
@@ -130,10 +130,10 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("سورة ${s.name}", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Gold)
-                Text("الآية ${arNum(ay.nInSurah)} من ${arNum(s.ayahs.size)} · محفوظ ${arNum(doneInSurah)}", fontFamily = CairoFamily, fontSize = 11.sp, color = TextSoft)
+                Text("الآية ${arNum(ay.nInSurah)} من ${arNum(s.ayahs.size)} · محفوظ ${arNum(doneInSurah)}", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft)
             }
             Surface(color = Gold.copy(alpha = 0.15f), shape = RoundedCornerShape(50)) {
-                Text("${arNum(doneInSurah * 100 / s.ayahs.size)}٪", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                Text("${arNum(doneInSurah * 100 / s.ayahs.size)}٪", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
             }
         }
         LinearProgressIndicator(
@@ -157,7 +157,7 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
                     textAlign = TextAlign.Right
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(if (peek) "اضغط لإخفاء النص" else if (hiddenCount == 0) "اضغط على البطاقة لبدء الإخفاء" else "اضغط لكشف النص كاملًا", color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Text(if (peek) "اضغط لإخفاء النص" else if (hiddenCount == 0) "اضغط على البطاقة لبدء الإخفاء" else "اضغط لكشف النص كاملًا", color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -169,7 +169,7 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
                     shape = RoundedCornerShape(50),
                     modifier = Modifier.weight(1f).clickable { level = i; UserStore.memorizeLevel = i; peek = false }
                 ) {
-                    Text(label, color = if (on) Color.Black else Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
+                    Text(label, color = if (on) Color.Black else Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
                 }
             }
         }
@@ -182,13 +182,13 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = NavyCard, contentColor = Color.White, disabledContainerColor = NavyCard.copy(alpha = 0.4f), disabledContentColor = TextSoft),
                 shape = RoundedCornerShape(50),
                 modifier = Modifier.weight(1f)
-            ) { Text("الآية السابقة", fontFamily = CairoFamily, fontSize = 13.sp) }
+            ) { Text("الآية السابقة", fontFamily = uiFont(), fontSize = 13.sp) }
             Button(
                 onClick = { if (idx < s.ayahs.size - 1) { idx++; UserStore.sessionPos = surahNum * 10000 + idx; peek = false } },
                 colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
                 shape = RoundedCornerShape(50),
                 modifier = Modifier.weight(1f)
-            ) { Text("الآية التالية", fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+            ) { Text("الآية التالية", fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp) }
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -207,7 +207,7 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, modifier = Modifier.size(18.dp), tint = Gold)
                     Spacer(Modifier.width(6.dp))
-                    Text(if (playing) "إيقاف" else "استمع للآية", fontFamily = CairoFamily, fontWeight = FontWeight.Bold, color = Gold, fontSize = 13.sp)
+                    Text(if (playing) "إيقاف" else "استمع للآية", fontFamily = uiFont(), fontWeight = FontWeight.Bold, color = Gold, fontSize = 13.sp)
                 }
             }
             Surface(
@@ -219,7 +219,7 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (mem) Icons.Filled.CheckCircle else Icons.Filled.Check, null, modifier = Modifier.size(18.dp), tint = if (mem) Color.White else Gold)
                     Spacer(Modifier.width(6.dp))
-                    Text(if (mem) "محفوظة" else "تم الحفظ", fontFamily = CairoFamily, fontWeight = FontWeight.Bold, color = if (mem) Color.White else Gold, fontSize = 13.sp)
+                    Text(if (mem) "محفوظة" else "تم الحفظ", fontFamily = uiFont(), fontWeight = FontWeight.Bold, color = if (mem) Color.White else Gold, fontSize = 13.sp)
                 }
             }
         }
@@ -228,7 +228,7 @@ fun MemorizeSessionScreen(surahNum: Int, onBack: () -> Unit) {
             Column(Modifier.padding(14.dp)) {
                 Text("كيف تحفظ؟", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, color = Gold, fontSize = 13.sp)
                 Spacer(Modifier.height(4.dp))
-                Text("اختر نسبة الإخفاء ثم اقرأ الآية ظاهرة ثلاث مرات، ثم اضغط على البطاقة لكشفها واختبر نفسك. كرر حتى تحفظها واضغط «تم الحفظ»، ثم انتقل للآية التالية. عند المراجعة استخدم نسبة إخفاء أعلى. وضع «عشوائي» بيخفي كلمات متفرقة عشوائيًا كاختبار أقوى للحفظ.", fontFamily = CairoFamily, color = TextSoft, fontSize = 11.sp, lineHeight = 16.sp)
+                Text("اختر نسبة الإخفاء ثم اقرأ الآية ظاهرة ثلاث مرات، ثم اضغط على البطاقة لكشفها واختبر نفسك. كرر حتى تحفظها واضغط «تم الحفظ»، ثم انتقل للآية التالية. عند المراجعة استخدم نسبة إخفاء أعلى. وضع «عشوائي» بيخفي كلمات متفرقة عشوائيًا كاختبار أقوى للحفظ.", fontFamily = uiFont(), color = TextSoft, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }
         Spacer(Modifier.weight(1f))

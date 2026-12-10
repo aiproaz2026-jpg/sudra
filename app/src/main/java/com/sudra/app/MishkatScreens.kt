@@ -92,7 +92,7 @@ fun MishkatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             if (ready) {
                 Text(
                     text = arNum(all.size) + " موضوع",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = Gold
                 )
@@ -110,7 +110,7 @@ fun MishkatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             Column(Modifier.padding(14.dp)) {
                 Text(
                     "التقسيم الموضوعي لآيات القرآن الكريم من كتاب التفسير الموضوعي للحافظ المتقن: ١١٤٩ موضوعًا في ٧ عائلات و٢١ تصنيفًا تغطي آيات القرآن كلها. ابحث في الموضوعات وافتح آياتها في المصحف.",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = TextSoft,
                     lineHeight = 19.sp
@@ -122,12 +122,12 @@ fun MishkatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 15.sp, color = Color.White),
+            textStyle = TextStyle(fontFamily = uiFont(), fontSize = 15.sp, color = Color.White),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Gold,
                 unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
             ),
-            placeholder = { Text(text = "ابحث في الموضوعات…", fontFamily = CairoFamily, color = TextSoft) },
+            placeholder = { Text(text = "ابحث في الموضوعات…", fontFamily = uiFont(), color = TextSoft) },
             singleLine = true
         )
         Spacer(Modifier.height(10.dp))
@@ -147,7 +147,7 @@ fun MishkatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             ) {
                 Text(
                     "الكل",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = if (famFilter == -1) Gold else TextSoft,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
@@ -172,7 +172,7 @@ fun MishkatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
                         Spacer(Modifier.width(6.dp))
                         Text(
                             f.name,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 12.sp,
                             color = if (famFilter == fi) Gold else TextSoft
                         )
@@ -216,7 +216,7 @@ fun MishkatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
                             )
                             Text(
                                 arNum(MishkatData.ayahCount(t)) + " آية في " + arNum(t.ranges.size) + " موضع",
-                                fontFamily = CairoFamily,
+                                fontFamily = uiFont(),
                                 fontSize = 11.sp,
                                 color = TextSoft
                             )
@@ -271,7 +271,7 @@ fun MishkatTopicScreen(idx: Int, onOpenAyah: (Int, Int) -> Unit, onBack: () -> U
             if (t != null) {
                 Text(
                     text = arNum(MishkatData.ayahCount(t)) + " آية",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = Gold
                 )
@@ -294,7 +294,7 @@ fun MishkatTopicScreen(idx: Int, onOpenAyah: (Int, Int) -> Unit, onBack: () -> U
                 Surface(color = mishkatColor(fam.color).copy(alpha = 0.18f), shape = RoundedCornerShape(50)) {
                     Text(
                         fam.name,
-                        fontFamily = CairoFamily,
+                        fontFamily = uiFont(),
                         fontSize = 11.sp,
                         color = Color.White,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -305,7 +305,7 @@ fun MishkatTopicScreen(idx: Int, onOpenAyah: (Int, Int) -> Unit, onBack: () -> U
                 Surface(color = mishkatColor(cat.second).copy(alpha = 0.18f), shape = RoundedCornerShape(50)) {
                     Text(
                         cat.first,
-                        fontFamily = CairoFamily,
+                        fontFamily = uiFont(),
                         fontSize = 11.sp,
                         color = Color.White,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -330,7 +330,7 @@ fun MishkatTopicScreen(idx: Int, onOpenAyah: (Int, Int) -> Unit, onBack: () -> U
                     Column(Modifier.padding(14.dp)) {
                         Text(
                             MishkatData.label(r[0], r[1], r[2]),
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
                             color = Gold

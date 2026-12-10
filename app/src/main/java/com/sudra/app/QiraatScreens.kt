@@ -76,7 +76,7 @@ fun QiraatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             if (ready) {
                 Text(
                     text = "${arNum(QiraatData.total())} موضع",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = Gold
                 )
@@ -94,7 +94,7 @@ fun QiraatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
             Column(Modifier.padding(14.dp)) {
                 Text(
                     "مواضع اختلاف فرش القراء في كلمات المصحف، من كتاب «النشر في القراءات العشر» لابن الجزري (تحقيق الذهبي)، مع مصدر كل موضع وحالته من التحقق.",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 12.sp,
                     color = TextSoft,
                     lineHeight = 19.sp
@@ -126,7 +126,7 @@ fun QiraatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
                                 .background(Gold.copy(alpha = 0.14f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(arNum(s), fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Gold)
+                            Text(arNum(s), fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Gold)
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
@@ -140,7 +140,7 @@ fun QiraatHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
                         }
                         Text(
                             "${arNum(count)} موضع",
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 12.sp,
                             color = TextSoft
                         )
@@ -192,14 +192,14 @@ fun QiraatListScreen(surahNum: Int, onBack: () -> Unit) {
                 )
                 Text(
                     text = data?.source ?: "",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 11.sp,
                     color = TextSoft
                 )
             }
             Text(
                 text = "${arNum(data?.items?.size ?: 0)} موضع",
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 12.sp,
                 color = Gold
             )
@@ -238,7 +238,7 @@ private fun QiraatItemCard(item: QiraatItem) {
                         .background(Gold.copy(alpha = 0.14f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(arNum(item.ayah), fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Gold)
+                    Text(arNum(item.ayah), fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Gold)
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -251,7 +251,7 @@ private fun QiraatItemCard(item: QiraatItem) {
                 Spacer(Modifier.weight(1f))
                 Text(
                     "النشر",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 11.sp,
                     color = TextSoft
                 )
@@ -282,7 +282,7 @@ private fun QiraatItemCard(item: QiraatItem) {
                     Row(Modifier.fillMaxWidth()) {
                         Text(
                             v.who,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 11.sp,
                             color = TextSoft,
                             modifier = Modifier.weight(1f)
@@ -291,7 +291,7 @@ private fun QiraatItemCard(item: QiraatItem) {
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 v.desc,
-                                fontFamily = CairoFamily,
+                                fontFamily = uiFont(),
                                 fontSize = 11.sp,
                                 color = Gold.copy(alpha = 0.85f)
                             )
@@ -303,7 +303,7 @@ private fun QiraatItemCard(item: QiraatItem) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     listOf(item.ref, item.chk).filter { it.isNotBlank() }.joinToString(" · "),
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 10.sp,
                     color = TextSoft.copy(alpha = 0.7f)
                 )

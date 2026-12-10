@@ -181,7 +181,7 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
             )
             Text(
                 text = if (showEn) "إخفاء الترجمة" else "English",
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
                 color = Gold,
@@ -203,12 +203,12 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
-                textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 15.sp, color = Color.White),
+                textStyle = TextStyle(fontFamily = uiFont(), fontSize = 15.sp, color = Color.White),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Gold,
                     unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
                 ),
-                placeholder = { Text(text = "فلترة داخل الكتاب…", fontFamily = CairoFamily, color = TextSoft) },
+                placeholder = { Text(text = "فلترة داخل الكتاب…", fontFamily = uiFont(), color = TextSoft) },
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -238,7 +238,7 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = t,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 16.sp,
                             lineHeight = 30.sp,
                             color = Color.White
@@ -249,7 +249,7 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = en,
-                                    fontFamily = CairoFamily,
+                                    fontFamily = uiFont(),
                                     fontSize = 14.sp,
                                     lineHeight = 24.sp,
                                     color = TextSoft
@@ -357,12 +357,12 @@ fun HadithSearchScreen(onOpen: (String, Int) -> Unit, onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
-            textStyle = TextStyle(fontFamily = CairoFamily, fontSize = 17.sp, color = Color.White),
+            textStyle = TextStyle(fontFamily = uiFont(), fontSize = 17.sp, color = Color.White),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Gold,
                 unfocusedBorderColor = TextSoft.copy(alpha = 0.4f)
             ),
-            placeholder = { Text(text = "اكتب كلمة من الحديث…", fontFamily = CairoFamily, color = TextSoft) },
+            placeholder = { Text(text = "اكتب كلمة من الحديث…", fontFamily = uiFont(), color = TextSoft) },
             singleLine = true
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -412,7 +412,7 @@ fun HadithSearchScreen(onOpen: (String, Int) -> Unit, onBack: () -> Unit) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = h.text,
-                        fontFamily = CairoFamily,
+                        fontFamily = uiFont(),
                         fontSize = 15.sp,
                         lineHeight = 27.sp,
                         color = Color.White,

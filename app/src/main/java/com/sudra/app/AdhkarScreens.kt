@@ -54,9 +54,9 @@ fun AdhkarHomeScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(s.title, color = Color.White, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                                Text(s.sub, color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp)
+                                Text(s.sub, color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp)
                             }
-                            Text(st?.let { "${it.first}/${it.second}" } ?: "", color = Gold, fontFamily = CairoFamily, fontSize = 13.sp)
+                            Text(st?.let { "${it.first}/${it.second}" } ?: "", color = Gold, fontFamily = uiFont(), fontSize = 13.sp)
                         }
                     }
                 }
@@ -81,7 +81,7 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
             }
             Column(Modifier.weight(1f)) {
                 Text(AdhkarData.sections.firstOrNull { it.key == key }?.title ?: "الأذكار", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Gold)
-                Text("$doneNow / ${items.size} أُتمّت", color = TextSoft, fontFamily = CairoFamily, fontSize = 12.sp)
+                Text("$doneNow / ${items.size} أُتمّت", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
             }
             IconButton(onClick = {
                 AdhkarData.resetSection(context, key)
@@ -102,12 +102,12 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                 val isDone = got >= d.count
                 Surface(color = NavyCard, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(d.text, color = if (isDone) Color.White else Color.White, fontFamily = CairoFamily, fontSize = 17.sp, lineHeight = 30.sp)
+                        Text(d.text, color = if (isDone) Color.White else Color.White, fontFamily = uiFont(), fontSize = 17.sp, lineHeight = 30.sp)
                         Spacer(Modifier.height(12.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (d.count == 1) "مرة واحدة" else "تُقال ${d.count} مرات", color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                            Text(if (d.count == 1) "مرة واحدة" else "تُقال ${d.count} مرات", color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp, modifier = Modifier.weight(1f))
                             if (isDone) {
-                                Text("تم ✓", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text("تم ✓", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             } else {
                                 Surface(color = Gold.copy(alpha = 0.14f), shape = CircleShape, modifier = Modifier.clickable {
                                     AdhkarData.increment(context, key, d.id, d.count)
@@ -115,7 +115,7 @@ fun AdhkarListScreen(key: String, onBack: () -> Unit) {
                                 }) {
                                     Text(
                                         "$got / ${d.count}",
-                                        color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold,
+                                        color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
                                     )
                                 }

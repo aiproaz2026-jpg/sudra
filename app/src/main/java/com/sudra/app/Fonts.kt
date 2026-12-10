@@ -48,3 +48,11 @@ fun ayahFont(): FontFamily = when (UserStore.fontChoice) {
     3 -> CairoFamily
     else -> QuranFamily
 }
+
+/** خط الواجهة العامة (غير نص المصحف): يتبع اختيار المستخدم من الإعدادات. */
+@Composable
+fun uiFont(): FontFamily = when (UserStore.uiFontChoice) {
+    1 -> RuqaaFamily
+    2 -> KufiFamily
+    else -> CairoFamily
+}

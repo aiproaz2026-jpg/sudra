@@ -26,6 +26,11 @@ object UserStore {
         get() = prefs.getInt("font_choice", 0)
         set(value) { prefs.edit().putInt("font_choice", value).apply() }
 
+    /** خط الواجهة العامة: 0 كايرو (الافتراضي) / 1 رقعة / 2 كوفي. */
+    var uiFontChoice: Int
+        get() = prefs.getInt("ui_font_choice", 0)
+        set(value) { prefs.edit().putInt("ui_font_choice", value).apply() }
+
     var dailyAyahOn: Boolean
         get() = prefs.getBoolean("daily_ayah_on", false)
         set(value) { prefs.edit().putBoolean("daily_ayah_on", value).apply() }

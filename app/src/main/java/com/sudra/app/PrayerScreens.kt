@@ -142,7 +142,7 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = city.name, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Gold)
-                Text(text = "الوقت المتبقي للـ" + prayerNames[nextPrayer] + ": " + remainingText(minutes[nextPrayer], nowMinute), fontFamily = CairoFamily, fontSize = 12.sp, color = TextSoft)
+                Text(text = "الوقت المتبقي للـ" + prayerNames[nextPrayer] + ": " + remainingText(minutes[nextPrayer], nowMinute), fontFamily = uiFont(), fontSize = 12.sp, color = TextSoft)
             }
             TextButton(onClick = { showCities = true }) {
                 Text(text = "تغيير المدينة", fontFamily = ElMessiriFamily, color = Teal)
@@ -167,7 +167,7 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = "تنبيهات الصلاة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-                Text(text = "إشعار عند كل موعد صلاة حسب مدينتك", fontFamily = CairoFamily, fontSize = 11.sp, color = TextSoft)
+                Text(text = "إشعار عند كل موعد صلاة حسب مدينتك", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft)
             }
             Switch(
                 checked = alerts,
@@ -205,7 +205,7 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
                         val on = preAlert == opt.first
                         Text(
                             text = opt.second,
-                            fontFamily = CairoFamily,
+                            fontFamily = uiFont(),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (on) Color.Black else Gold,
@@ -259,7 +259,7 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onBack: () -> Unit) {
         Spacer(modifier = Modifier.height(10.dp))
         Text(
             text = "المواقيت محسوبة أوفلاين بالكامل حسب إحداثيات المدينة المختارة",
-            fontFamily = CairoFamily,
+            fontFamily = uiFont(),
             fontSize = 11.sp,
             color = TextSoft,
             textAlign = TextAlign.Center,
@@ -418,7 +418,7 @@ fun QiblaScreen(onBack: () -> Unit) {
         Spacer(modifier = Modifier.height(20.dp))
         Text(
             text = "امسك الجهاز أفقيًا ولف لحد ما السهم يبص على الأعلى",
-            fontFamily = CairoFamily,
+            fontFamily = uiFont(),
             fontSize = 13.sp,
             color = TextSoft,
             textAlign = TextAlign.Center,
@@ -544,7 +544,7 @@ fun TasbihScreen(onBack: () -> Unit) {
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = "من " + arNum(target) + " · الإجمالي " + arNum(UserStore.tasbihTotal),
-            fontFamily = CairoFamily,
+            fontFamily = uiFont(),
             fontSize = 13.sp,
             color = TextSoft
         )

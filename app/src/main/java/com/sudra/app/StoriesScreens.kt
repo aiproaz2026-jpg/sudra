@@ -40,7 +40,7 @@ fun StoriesScreen(
             if (selectedCategory != null) {
                 Text(
                     text = "رجوع",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 14.sp,
                     color = Gold,
                     modifier = Modifier
@@ -67,7 +67,7 @@ fun StoriesScreen(
                 val active = selectedCategory == cat
                 Text(
                     text = cat,
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 13.sp,
                     color = if (active) Color(0xFF0C1A2E) else TextSoft,
                     modifier = Modifier
@@ -100,7 +100,7 @@ fun StoriesScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = story.paragraphs.first().take(90) + "…",
-                        fontFamily = CairoFamily,
+                        fontFamily = uiFont(),
                         fontSize = 13.sp,
                         lineHeight = 20.sp,
                         color = TextSoft,
@@ -109,7 +109,7 @@ fun StoriesScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = story.source,
-                        fontFamily = CairoFamily,
+                        fontFamily = uiFont(),
                         fontSize = 11.sp,
                         color = Color(0xFF7A8AA5)
                     )
@@ -142,7 +142,7 @@ fun StoryScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "رجوع",
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 14.sp,
                     color = Gold,
                     modifier = Modifier
@@ -151,7 +151,7 @@ fun StoryScreen(
                 )
                 Text(
                     text = story.category,
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 13.sp,
                     color = TextSoft
                 )
@@ -168,7 +168,7 @@ fun StoryScreen(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = story.source,
-                fontFamily = CairoFamily,
+                fontFamily = uiFont(),
                 fontSize = 12.sp,
                 color = Color(0xFF7A8AA5)
             )
@@ -184,7 +184,7 @@ fun StoryScreen(
             story.paragraphs.forEachIndexed { i, p ->
                 Text(
                     text = p,
-                    fontFamily = CairoFamily,
+                    fontFamily = uiFont(),
                     fontSize = 16.sp,
                     lineHeight = 28.sp,
                     color = Color(0xFFE9E2D0)

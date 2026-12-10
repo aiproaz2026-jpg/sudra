@@ -74,7 +74,7 @@ fun SajdaScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
         }
         Text(
             text = "ساجد القرآن الكريم الموصى بها (١٥ موضعًا) — اضغط لقراءة الآية",
-            fontFamily = CairoFamily,
+            fontFamily = uiFont(),
             fontSize = 12.sp,
             color = TextSoft,
             modifier = Modifier.padding(horizontal = 22.dp)
@@ -110,7 +110,7 @@ fun SajdaScreen(onOpen: (Int, Int) -> Unit, onBack: () -> Unit) {
                             )
                             Text(
                                 text = "الجزء " + it.juz + " · صفحة " + it.page,
-                                fontFamily = CairoFamily,
+                                fontFamily = uiFont(),
                                 fontSize = 12.sp,
                                 color = TextSoft
                             )

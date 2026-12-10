@@ -68,7 +68,7 @@ fun TafsirTab() {
                 "ربع ${arNum(rub)}", "صفحة ${arNum(first.page)}", if (s.meccan) "مكية" else "مدنية"
             ).forEach { chip ->
                 Surface(color = NavyCard, shape = RoundedCornerShape(50)) {
-                    Text(chip, color = TextSoft, fontFamily = CairoFamily, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    Text(chip, color = TextSoft, fontFamily = uiFont(), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                 }
             }
         }
@@ -78,7 +78,7 @@ fun TafsirTab() {
                 FilterChip(
                     selected = tabIndex == i,
                     onClick = { tabIndex = i },
-                    label = { Text(label, fontFamily = CairoFamily, fontSize = 12.sp) },
+                    label = { Text(label, fontFamily = uiFont(), fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = Gold, selectedLabelColor = Color.Black,
                         containerColor = NavyCard, labelColor = TextSoft
@@ -94,7 +94,7 @@ fun TafsirTab() {
                         FilterChip(
                             selected = tafIdx == i,
                             onClick = { tafIdx = i },
-                            label = { Text(label, fontFamily = CairoFamily, fontSize = 12.sp) },
+                            label = { Text(label, fontFamily = uiFont(), fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Teal, selectedLabelColor = Color.Black,
                                 containerColor = NavyCard, labelColor = TextSoft
@@ -126,7 +126,7 @@ fun TafsirTab() {
                                     Spacer(Modifier.height(8.dp))
                                     Text(
                                         if (tafsir.isBlank()) "لا يوجد تفسير محفوظ لهذه الآية بعد" else tafsir,
-                                        color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp
+                                        color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp
                                     )
                                 }
                             }
@@ -148,8 +148,8 @@ fun TafsirTab() {
                     ).forEach { (label, value) ->
                         Surface(color = NavyCard, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(label, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                                Text(value, color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Left)
+                                Text(label, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                Text(value, color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Left)
                             }
                         }
                     }
@@ -161,7 +161,7 @@ fun TafsirTab() {
                     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Icon(Icons.Filled.AutoStories, null, tint = Gold.copy(alpha = 0.5f), modifier = Modifier.size(44.dp))
                         Spacer(Modifier.height(10.dp))
-                        Text("جاري تحميل المعجم…", color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, textAlign = TextAlign.Center)
+                        Text("جاري تحميل المعجم…", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, textAlign = TextAlign.Center)
                     }
                 } else {
                     LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
@@ -180,7 +180,7 @@ fun TafsirTab() {
                                     )
                                     if (ws.isNotEmpty()) {
                                         Spacer(Modifier.height(10.dp))
-                                        Text("غريب الآية", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text("غريب الآية", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         Spacer(Modifier.height(4.dp))
                                         ws.forEach { w ->
                                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
@@ -191,7 +191,7 @@ fun TafsirTab() {
                                                 )
                                                 Text(
                                                     w.t,
-                                                    color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp,
+                                                    color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                             }
@@ -223,34 +223,34 @@ fun TafsirTab() {
                                 )
                                 if (topic != null) {
                                     Spacer(Modifier.height(10.dp))
-                                    Text("موضوع الآية (مشكاة القرآن)", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("موضوع الآية (مشكاة القرآن)", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Spacer(Modifier.height(4.dp))
-                                    Text(topic.title, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                    Text(topic.title, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp)
                                 }
                                 if (asbab.isNotEmpty()) {
                                     Spacer(Modifier.height(10.dp))
-                                    Text("سبب النزول", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("سبب النزول", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Spacer(Modifier.height(4.dp))
                                     asbab.forEach { seg ->
-                                        Text(seg, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                        Text(seg, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp)
                                     }
                                 }
                                 if (mutItems.isNotEmpty()) {
                                     Spacer(Modifier.height(10.dp))
-                                    Text("مواضع التشابه اللفظي", color = Teal, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("مواضع التشابه اللفظي", color = Teal, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Spacer(Modifier.height(4.dp))
                                     mutItems.forEach { m ->
                                         m.muts.forEach { g ->
-                                            Text(g.joinToString(" · ") { MutashabihatData.label(it) }, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                            Text(g.joinToString(" · ") { MutashabihatData.label(it) }, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp)
                                         }
                                     }
                                 }
                                 val muyTxt = muy.getOrNull(idx) ?: ""
                                 if (muyTxt.isNotBlank()) {
                                     Spacer(Modifier.height(10.dp))
-                                    Text("معنى الآية (الميسر)", color = Gold, fontFamily = CairoFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("معنى الآية (الميسر)", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Spacer(Modifier.height(4.dp))
-                                    Text(muyTxt, color = TextSoft, fontFamily = CairoFamily, fontSize = 13.sp, lineHeight = 21.sp)
+                                    Text(muyTxt, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp)
                                 }
                             }
                         }
@@ -270,7 +270,7 @@ fun TafsirTab() {
                         val sur = QuranData.surahs[i]
                         Text(
                             "${arNum(sur.num)} · سورة ${sur.name}",
-                            color = Color.White, fontFamily = CairoFamily, fontSize = 14.sp,
+                            color = Color.White, fontFamily = uiFont(), fontSize = 14.sp,
                             modifier = Modifier.fillMaxWidth().clickable { surah = sur.num; picker = false }.padding(vertical = 8.dp)
                         )
                     }
