@@ -157,6 +157,7 @@ sealed class Screen {
     data class QiraatList(val surah: Int) : Screen()
     data class MutList(val surah: Int) : Screen()
     data class AdhkarList(val key: String) : Screen()
+    object About : Screen()
 }
 
 @Composable

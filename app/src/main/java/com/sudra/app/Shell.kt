@@ -150,6 +150,7 @@ fun SudraShell() {
                             onOpenAsma = { stack.add(Screen.Asma) },
                             onOpenWird = { stack.add(Screen.Wird) },
                             onOpenReadingLog = { stack.add(Screen.ReadingLog) },
+                            onOpenAbout = { stack.add(Screen.About) },
                             onOpenMine = { showMine = true }
                         )
                     }
@@ -283,6 +284,9 @@ fun SudraShell() {
                         )
                         Screen.Wird -> WirdHomeScreen(
                             onOpen = { su, ay -> stack.add(Screen.Reader(su, ay)) },
+                            onBack = { stack.removeAt(stack.size - 1) }
+                        )
+                        Screen.About -> AboutScreen(
                             onBack = { stack.removeAt(stack.size - 1) }
                         )
                         Screen.Sajda -> SajdaScreen(
@@ -895,7 +899,7 @@ fun EmptyMine(text: String) {
 
 @Composable
 fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -> Unit, onSettings: () -> Unit, onOpenPrayer: () -> Unit, onOpenTasbih: () -> Unit, onOpenAdhkar: () -> Unit, onOpenRamadan: () -> Unit = {}, onOpenAsbab: () -> Unit = {}, onOpenSajda: () -> Unit = {}, onOpenMemorize: () -> Unit = {},
-    onOpenKhatma: () -> Unit = {}, onOpenQiraat: () -> Unit = {}, onOpenMut: () -> Unit = {}, onOpenMishkat: () -> Unit = {}, onOpenLibrary: () -> Unit = {}, onOpenAsma: () -> Unit = {}, onOpenMine: () -> Unit = {}, onOpenWird: () -> Unit = {}, onOpenReadingLog: () -> Unit = {}) {
+    onOpenKhatma: () -> Unit = {}, onOpenQiraat: () -> Unit = {}, onOpenMut: () -> Unit = {}, onOpenMishkat: () -> Unit = {}, onOpenLibrary: () -> Unit = {}, onOpenAsma: () -> Unit = {}, onOpenMine: () -> Unit = {}, onOpenWird: () -> Unit = {}, onOpenReadingLog: () -> Unit = {}, onOpenAbout: () -> Unit = {}) {
     val context = LocalContext.current
     data class More(val title: String, val sub: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val action: () -> Unit, val soon: Boolean)
     val items = listOf(
@@ -918,7 +922,8 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
         More("مشكاة القرآن", "موضوعات القرآن وتقسيمها", Icons.Filled.Lightbulb, onOpenMishkat, false),
         More("مكتبة الكتب", "كل الكتب والمحتوى في مكان واحد", Icons.Filled.MenuBook, onOpenLibrary, false),
         More("أسماء الله الحسنى", "٩٩ اسمًا ومعانيها", Icons.Filled.AutoAwesome, onOpenAsma, false),
-        More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false)
+        More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false),
+        More("حول سُدرة", "التطوير والمصادر والإصدار", Icons.Filled.Info, onOpenAbout, false)
     )
     Column(Modifier.fillMaxSize().background(Navy).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
