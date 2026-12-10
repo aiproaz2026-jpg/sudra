@@ -16,13 +16,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.util.Random
+import kotlin.random.Random
 
 /** تحدي القرآن: جولات من ١٠ أسئلة مولّدة أوفلاين من بيانات المصحف المضمن. */
 object QuizData {
     data class Question(val q: String, val options: List<String>, val answer: Int, val explain: String, val quranFont: Boolean = false)
 
-    private val rnd = Random()
+    private val rnd = Random.Default
 
     private fun opts(correct: String, distractors: List<String>): Pair<List<String>, Int> {
         val all = (listOf(correct) + distractors).distinct().shuffled(rnd)
