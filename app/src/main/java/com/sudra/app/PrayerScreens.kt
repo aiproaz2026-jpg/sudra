@@ -234,7 +234,66 @@ fun PrayerTimesScreen(onOpenQibla: () -> Unit, onOpenMonth: () -> Unit = {}, onB
             }
             Spacer(modifier = Modifier.height(6.dp))
         }
+        Spacer(modifier = Modifier.height(6.dp))
+        var adhkarOn by remember { mutableStateOf(UserStore.adhkarAlerts) }
+        var adhkarM by remember { mutableStateOf(UserStore.adhkarMorningMin) }
+        var adhkarE by remember { mutableStateOf(UserStore.adhkarEveningMin) }
         Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .background(NavyCard, RoundedCornerShape(18.dp))
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(text = "تنبيهات الأذكار", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
+                    Text(text = "تنبيه يومي بأذكار الصباح والمساء", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft)
+                }
+                Switch(
+                    checked = adhkarOn,
+                    onCheckedChange = { on ->
+                        if (on) {
+                            val granted = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(alertCtx, Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            if (granted) {
+                                adhkarOn = true
+                                UserStore.adhkarAlerts = true
+                                AdhkarReminder.schedule(alertCtx)
+                            } else {
+                                permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        } else {
+                            adhkarOn = false
+                            UserStore.adhkarAlerts = false
+                            AdhkarReminder.cancel(alertCtx)
+                        }
+                    }
+                )
+            }
+            if (adhkarOn) {
+                Spacer(modifier = Modifier.height(8.dp))
+                listOf(true to adhkarM, false to adhkarE).forEach { (morning, mins) ->
+                    val h = mins / 60
+                    val m = mins % 60
+                    val label = if (morning) "أذكار الصباح" else "أذكار المساء"
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            val dlg = android.app.TimePickerDialog(alertCtx, { _, hh, mm ->
+                                val v = hh * 60 + mm
+                                if (morning) { adhkarM = v; UserStore.adhkarMorningMin = v } else { adhkarE = v; UserStore.adhkarEveningMin = v }
+                                if (UserStore.adhkarAlerts) AdhkarReminder.schedule(alertCtx)
+                            }, h, m, true)
+                            dlg.show()
+                        }.padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = label, fontFamily = ElMessiriFamily, fontSize = 14.sp, color = Color.White)
+                        Text(text = arNum(String.format("%02d:%02d", h, m)), fontFamily = uiFont(), fontSize = 13.sp, color = Gold)
+                    }
+                }
+            }
+        }
+        Column(        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)

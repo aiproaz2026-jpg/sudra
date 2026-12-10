@@ -115,6 +115,18 @@ object UserStore {
         get() = prefs.getInt("prayer_pre_alert", 0)
         set(value) { prefs.edit().putInt("prayer_pre_alert", value).apply() }
 
+    var adhkarAlerts: Boolean
+        get() = prefs.getBoolean("adhkar_alerts", false)
+        set(value) { prefs.edit().putBoolean("adhkar_alerts", value).apply() }
+
+    var adhkarMorningMin: Int
+        get() = prefs.getInt("adhkar_morning_min", 420)
+        set(value) { prefs.edit().putInt("adhkar_morning_min", value).apply() }
+
+    var adhkarEveningMin: Int
+        get() = prefs.getInt("adhkar_evening_min", 1020)
+        set(value) { prefs.edit().putInt("adhkar_evening_min", value).apply() }
+
     var tasbihCount: Int
         get() = prefs.getInt("tasbih_count", 0)
         set(value) { prefs.edit().putInt("tasbih_count", value).apply() }

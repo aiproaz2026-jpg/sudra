@@ -158,7 +158,77 @@ class SudraBootReceiver : BroadcastReceiver() {
             UserStore.init(context)
             if (UserStore.prayerAlerts) PrayerReminder.reschedule(context)
             if (UserStore.dailyAyahOn) DailyAyahReminder.reschedule(context)
+            if (UserStore.adhkarAlerts) AdhkarReminder.schedule(context)
         } catch (_: Exception) {
         }
+    }
+}
+
+/** تنبيهات الأذكار: إشعار يومي بأذكار الصباح والمساء في وقتين يختارهما المستخدم. */
+object AdhkarReminder {
+    private const val CHANNEL = "adhkar"
+    private const val REQ_M = 7001
+    private const val REQ_E = 7002
+
+    private fun pending(context: Context, req: Int, morning: Boolean): PendingIntent {
+        val i = Intent(context, AdhkarAlarmReceiver::class.java).putExtra("morning", morning)
+        return PendingIntent.getBroadcast(context, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    fun schedule(context: Context) {
+        try {
+            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val base = Calendar.getInstance()
+            listOf(true to UserStore.adhkarMorningMin, false to UserStore.adhkarEveningMin).forEach { (morning, mins) ->
+                val tmr = base.clone() as Calendar
+                tmr.set(Calendar.HOUR_OF_DAY, mins / 60)
+                tmr.set(Calendar.MINUTE, mins % 60)
+                tmr.set(Calendar.SECOND, 0)
+                var at = tmr.timeInMillis
+                if (at <= System.currentTimeMillis()) at += 24L * 3600_000L
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(context, if (morning) REQ_M else REQ_E, morning))
+            }
+        } catch (_: Exception) {}
+    }
+
+    fun cancel(context: Context) {
+        try {
+            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            am.cancel(pending(context, REQ_M, true))
+            am.cancel(pending(context, REQ_E, false))
+        } catch (_: Exception) {}
+    }
+
+    fun ensureChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val ch = NotificationChannel(CHANNEL, "تنبيهات الأذكار", NotificationManager.IMPORTANCE_DEFAULT)
+            ch.description = "تنبيه يومي بأذكار الصباح والمساء"
+            nm.createNotificationChannel(ch)
+        }
+    }
+}
+
+class AdhkarAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        try {
+            UserStore.init(context)
+            if (!UserStore.adhkarAlerts) return
+            val morning = intent.getBooleanExtra("morning", true)
+            AdhkarReminder.ensureChannel(context)
+            val open = PendingIntent.getActivity(
+                context, 10,
+                Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            val b = NotificationCompat.Builder(context, "adhkar")
+                .setSmallIcon(android.R.drawable.ic_menu_recent_history)
+                .setContentTitle(if (morning) "أذكار الصباح" else "أذكار المساء")
+                .setContentText(if (morning) "حان وقت أذكار الصباح، ابدأ يومك بذكر الله" else "حان وقت أذكار المساء، اختم يومك بذكر الله")
+                .setAutoCancel(true)
+                .setContentIntent(open)
+            androidx.core.app.NotificationManagerCompat.from(context).notify(if (morning) 7003 else 7004, b.build())
+            AdhkarReminder.schedule(context)
+        } catch (_: Exception) {}
     }
 }
