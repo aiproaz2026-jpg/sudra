@@ -209,6 +209,10 @@ object UserStore {
         prefs.edit().putStringSet("khatma_juz", emptySet<String>()).apply()
     }
 
+    var bgPlay: Boolean
+        get() = prefs.getBoolean("bg_play", false)
+        set(value) { prefs.edit().putBoolean("bg_play", value).apply() }
+
     // خطة الحفظ اليومية
     fun memPlanSurah(): Int = prefs.getInt("mem_plan_surah", 0)
     fun memPlanDaily(): Int = prefs.getInt("mem_plan_daily", 3)

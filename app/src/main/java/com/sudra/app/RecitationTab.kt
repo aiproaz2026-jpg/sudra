@@ -3,7 +3,9 @@
 package com.sudra.app
 
 import android.media.AudioAttributes
+import android.content.Intent
 import android.media.MediaPlayer
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -198,7 +200,15 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
         SudraPlayer.onStateChange = { tick++ }
         onDispose { SudraPlayer.onStateChange = null }
     }
+    var bgPlay by remember { mutableStateOf(UserStore.bgPlay) }
     fun playFrom(s: Int, a: Int, fresh: Boolean = true, forceRange: Boolean = false) {
+        if (bgPlay) {
+            SudraPlayer.stop()
+            curSurah = s; curAyah = a
+            val i = Intent(context, SudraAudioService::class.java).putExtra("action", "play").putExtra("surah", s).putExtra("from", a)
+            try { if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i) } catch (_: Exception) {}
+            return
+        }
         val su = SudraPlayer.sleepUntil
         if (su in 1..System.currentTimeMillis()) { SudraPlayer.stop(); curSurah = 0; return }
         if (fresh) rangeActive = forceRange
@@ -481,6 +491,21 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                             Text(if (playingThis) "جارٍ التشغيل" else "استمع", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         }
                     }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            "خلفية" + (if (bgPlay) " ✓" else ""),
+            color = if (bgPlay) Color.White else TextSoft,
+            fontFamily = uiFont(),
+            fontSize = 12.sp,
+            modifier = Modifier
+                .background(
+                    if (bgPlay) Gold.copy(alpha = 0.25f) else NavyCard,
+                    RoundedCornerShape(50)
+                )
+                .clickable { bgPlay = !bgPlay; UserStore.bgPlay = bgPlay; if (!bgPlay) { try { context.stopService(Intent(context, SudraAudioService::class.java)) } catch (_: Exception) {} } }
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+    }
                 }
             }
         }
