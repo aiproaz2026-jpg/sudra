@@ -2,7 +2,11 @@
 
 package com.sudra.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,6 +51,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -1040,6 +1045,16 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
     var note by remember { mutableStateOf(UserStore.getNote(surahNum, ayahNum)) }
     var noteSaved by remember { mutableStateOf(false) }
     val tafsirText = QuranData.tafsirFor(tab, surahNum, ayahNum)
+    var transText by remember { mutableStateOf("") }
+    var catTick by remember { mutableStateOf(0) }
+    LaunchedEffect(tab) {
+        if (tab == 2 && !TranslationsData.isReady("en_sahih")) {
+            TranslationsData.load(context, "en_sahih")
+            transText = TranslationsData.get("en_sahih", surahNum, idx)
+        } else if (tab == 2) {
+            transText = TranslationsData.get("en_sahih", surahNum, idx)
+        }
+    }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = NavyCard) {
         Column(
@@ -1067,6 +1082,69 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
                 textAlign = TextAlign.Justify
             )
             Spacer(modifier = Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                bookmarkCats.forEach { cat ->
+                    key(catTick) {
+                        val on = UserStore.bookmarkCat(surahNum, ayahNum) == cat
+                        Surface(
+                            color = if (on) catColors[cat] ?: Gold else Navy,
+                            shape = RoundedCornerShape(50),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, catColors[cat] ?: Gold),
+                            modifier = Modifier.weight(1f).clickable {
+                                UserStore.setBookmarkCat(surahNum, ayahNum, if (on) "" else cat)
+                                catTick++
+                                Toast.makeText(context, "حفظت في «" + cat + "»", Toast.LENGTH_SHORT).show()
+                            }
+                        ) {
+                            Text(
+                                text = cat,
+                                color = if (on) Color.White else (catColors[cat] ?: Gold),
+                                fontFamily = uiFont(),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "استماع",
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    color = Teal,
+                    modifier = Modifier
+                        .clickable {
+                            SudraPlayer.currentSurah = surahNum
+                            SudraPlayer.currentAyah = ayahNum
+                            val folder = SudraReciters.all[UserStore.reciter.coerceIn(0, SudraReciters.all.size - 1)].folder
+                            val url = String.format("https://everyayah.com/data/%s/%03d%03d.mp3", folder, surahNum, ayahNum)
+                            SudraPlayer.play(url) { SudraPlayer.currentAyah = 0 }
+                            Toast.makeText(context, "جاري تشغيل تلاوة الآية", Toast.LENGTH_SHORT).show()
+                        }
+                        .padding(vertical = 6.dp, horizontal = 4.dp)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "نسخ",
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    color = Teal,
+                    modifier = Modifier
+                        .clickable {
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            cm.setPrimaryClip(ClipData.newPlainText("ayah", ayah.text))
+                            Toast.makeText(context, "تم النسخ", Toast.LENGTH_SHORT).show()
+                        }
+                        .padding(vertical = 6.dp, horizontal = 4.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { tab = 0 }) {
                     Text(
@@ -1084,15 +1162,35 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
                         color = if (tab == 1) Gold else TextSoft
                     )
                 }
+            
+                TextButton(onClick = { tab = 2 }) {
+                    Text(
+                        text = "ترجمة",
+                        fontFamily = ElMessiriFamily,
+                        fontWeight = if (tab == 2) FontWeight.Bold else FontWeight.Normal,
+                        color = if (tab == 2) Gold else TextSoft
+                    )
+                }
             }
-            Text(
-                text = tafsirText,
-                fontFamily = uiFont(),
-                fontSize = 16.sp,
-                lineHeight = 30.sp,
-                color = Color(0xFFE6EDF5),
-                textAlign = TextAlign.Justify
-            )
+            if (tab == 2) {
+                Text(
+                    text = transText.ifEmpty { "جاري تحميل الترجمة…" },
+                    fontFamily = uiFont(),
+                    fontSize = 16.sp,
+                    lineHeight = 30.sp,
+                    color = Color(0xFFE6EDF5),
+                    textAlign = TextAlign.Start
+                )
+            } else {
+                Text(
+                    text = tafsirText,
+                    fontFamily = uiFont(),
+                    fontSize = 16.sp,
+                    lineHeight = 30.sp,
+                    color = Color(0xFFE6EDF5),
+                    textAlign = TextAlign.Justify
+                )
+            }
             Spacer(modifier = Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -1114,10 +1212,10 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onDismiss: () -> Unit) {
                     color = Teal,
                     modifier = Modifier
                         .clickable {
-                            val label = if (tab == 0) "التفسير الميسر" else "تفسير الجلالين"
+                            val label = when (tab) { 0 -> "التفسير الميسر"; 1 -> "تفسير الجلالين"; else -> "الترجمة الإنجليزية · سعيد الدولي" }
                             val body = ayah.text +
                                 " (سورة " + surah.name + "، آية " + ayahNum + ")" +
-                                "\n" + label + ":\n" + tafsirText
+                                "\n" + label + ":\n" + (if (tab == 2) transText else tafsirText)
                             val send = Intent(Intent.ACTION_SEND)
                             send.type = "text/plain"
                             send.putExtra(Intent.EXTRA_TEXT, body)
