@@ -17,6 +17,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -941,10 +943,14 @@ fun AyahTranslationSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
     val s = QuranData.surahByNum[surah] ?: return
     var bookIdx by remember { mutableStateOf(0) }
     var loadedTick by remember { mutableStateOf(0) }
+    var compareAll by remember { mutableStateOf(false) }
     LaunchedEffect(bookIdx) {
         val book = TranslationsData.books.getOrNull(bookIdx) ?: return@LaunchedEffect
         if (!TranslationsData.isReady(book.key)) TranslationsData.load(context, book.key)
         loadedTick++
+    }
+    LaunchedEffect(compareAll) {
+        if (compareAll) TranslationsData.books.forEach { b -> if (!TranslationsData.isReady(b.key)) TranslationsData.load(context, b.key); loadedTick++ }
     }
     ModalBottomSheet(onDismissRequest = onClose, containerColor = NavyCard) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
@@ -954,10 +960,12 @@ fun AyahTranslationSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Text("﴿${s.ayahs.getOrNull(ayah - 1)?.text ?: ""}﴾", color = Color.White, fontFamily = ayahFont(), fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("الترجمات", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
-                Text("${TranslationsData.books.size} ترجمات", color = Gold, fontFamily = uiFont(), fontSize = 12.sp)
+                Surface(color = if (compareAll) Gold else Color.Transparent, shape = RoundedCornerShape(50), border = androidx.compose.foundation.BorderStroke(1.dp, Gold), modifier = Modifier.clickable { compareAll = !compareAll }) {
+                    Text(if (compareAll) "إلغاء المقارنة" else "مقارنة كل الترجمات", color = if (compareAll) Color.Black else Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
             }
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -974,6 +982,31 @@ fun AyahTranslationSheet(surah: Int, ayah: Int, onClose: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             val book = TranslationsData.books.getOrNull(bookIdx)
             val text = book?.let { TranslationsData.get(it.key, surah, ayah - 1) } ?: ""
+            if (compareAll) {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                    TranslationsData.books.forEach { b ->
+                        val t = TranslationsData.get(b.key, surah, ayah - 1)
+                        Surface(color = Navy, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Text(b.label, color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Spacer(Modifier.height(4.dp))
+                                if (t.isBlank()) Text("جاري التحميل…", color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp)
+                                else Text(t, color = Color.White, fontFamily = uiFont(), fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Left)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    IconBtnCircle(Icons.Filled.ContentCopy, "نسخ المقارنة", Gold, Gold) {
+                        val sb = StringBuilder("سورة ${s.name}: $ayah\n\n")
+                        TranslationsData.books.forEach { b -> sb.append("${b.label}:\n${TranslationsData.get(b.key, surah, ayah - 1)}\n\n") }
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("translations-compare", sb.toString()))
+                        Toast.makeText(context, "تم نسخ المقارنة", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                return@Column
+            }
             Surface(color = Navy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text(book?.label ?: "", color = Gold, fontFamily = uiFont(), fontSize = 12.sp)
