@@ -931,7 +931,7 @@ fun MoreTab(onOpenHadith: () -> Unit, onOpenStories: () -> Unit, onOpenFav: () -
         More("مشكاة القرآن", "موضوعات القرآن وتقسيمها", Icons.Filled.Lightbulb, onOpenMishkat, false),
         More("مكتبة الكتب", "كل الكتب والمحتوى في مكان واحد", Icons.Filled.MenuBook, onOpenLibrary, false),
         More("أسماء الله الحسنى", "٩٩ اسمًا ومعانيها", Icons.Filled.AutoAwesome, onOpenAsma, false),
-        More("الأدعية القرآنية", "٣٩ دعاءً من آيات القرآن", Icons.Filled.Favorite, onOpenDuas, false),
+        More("الأدعية القرآنية", "٦٤ دعاءً من آيات القرآن", Icons.Filled.Favorite, onOpenDuas, false),
         More("الإعدادات", "المصحف والخط والوضع", Icons.Filled.Settings, onSettings, false),
         More("حول سُدرة", "التطوير والمصادر والإصدار", Icons.Filled.Info, onOpenAbout, false)
     )
