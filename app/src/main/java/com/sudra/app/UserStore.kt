@@ -240,6 +240,19 @@ object UserStore {
         return prefs.getString(noteKey(surah, ayah), "") ?: ""
     }
 
+    fun allNotes(): List<Triple<Int, Int, String>> {
+        val out = mutableListOf<Triple<Int, Int, String>>()
+        for ((k, v) in prefs.all) {
+            if (!k.startsWith("note:")) continue
+            val parts = k.split(":")
+            val su = parts.getOrNull(1)?.toIntOrNull() ?: continue
+            val ay = parts.getOrNull(2)?.toIntOrNull() ?: continue
+            val t = v as? String ?: continue
+            if (t.isNotBlank()) out.add(Triple(su, ay, t))
+        }
+        return out.sortedWith(compareBy({ it.first }, { it.second }))
+    }
+
     fun setNote(surah: Int, ayah: Int, text: String) {
         if (text.isBlank()) {
             prefs.edit().remove(noteKey(surah, ayah)).apply()
