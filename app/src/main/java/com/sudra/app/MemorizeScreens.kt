@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 private val hideLevels = listOf("كاملة", "٢٥٪", "٥٠٪", "٧٥٪", "مخفية", "عشوائي")
 
 @Composable
-fun MemorizeHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
+fun MemorizeHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit, onQuiz: (Int) -> Unit = {}) {
     var query by remember { mutableStateOf("") }
     var tick by remember { mutableStateOf(0) }
     val surahs = QuranData.surahs
@@ -81,6 +81,14 @@ fun MemorizeHomeScreen(onOpen: (Int) -> Unit, onBack: () -> Unit) {
                         if (done > 0) {
                             Surface(color = Teal.copy(alpha = 0.15f), shape = RoundedCornerShape(50)) {
                                 Text("${arNum(done)}/${arNum(s.ayahs.size)}", color = Teal, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Surface(color = Gold.copy(alpha = 0.15f), shape = RoundedCornerShape(50), modifier = Modifier.clickable { onQuiz(s.num) }) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+                                Icon(Icons.Filled.Quiz, null, tint = Gold, modifier = Modifier.size(13.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("اختبار", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
                         }
                     }
@@ -242,4 +250,152 @@ private fun buildHiddenText(words: List<String>, hiddenIdx: Set<Int>): String {
         sb.append(if (i in hiddenIdx) "ـــ" else w)
     }
     return sb.toString()
+}
+
+
+@Composable
+fun MemorizeQuizScreen(surahNum: Int, onBack: () -> Unit) {
+    val s = QuranData.surahByNum[surahNum]
+    if (s == null) {
+        LoadingScreen("جاري التحميل…")
+        return
+    }
+    data class Q(val ayahNo: Int, val prompt: String, val body: String, val opts: List<String>, val correct: Int)
+    val questions = remember(surahNum) {
+        val ayat = s.ayahs
+        val pool = ayat.indices.toList()
+        val picks = if (pool.size <= 8) pool else pool.shuffled().take(8).sorted()
+        picks.map { i ->
+            val ay = ayat[i]
+            if (i % 2 == 0) {
+                // أكمل الآية: الآية الحالية بآخر كلماتها مختفية
+                val words = ay.text.split(" ")
+                if (words.size < 3) return@map null
+                val tail = ((words.size * 0.35f).toInt()).coerceIn(1, words.size - 1)
+                val shown = words.take(words.size - tail).joinToString(" ") + " " + "ـــ ".repeat(tail)
+                val correct = words.takeLast(tail).joinToString(" ")
+                // مشتتات: نهايات آيات أخرى من نفس السورة
+                val ends = ayat.mapNotNull { a ->
+                    if (a.nInSurah == ay.nInSurah) null
+                    else {
+                        val w = a.text.split(" ")
+                        val t = ((w.size * 0.35f).toInt()).coerceIn(1, w.size - 1)
+                        if (w.size <= t) null else w.takeLast(t).joinToString(" ")
+                    }
+                }.filter { it != correct }.distinct()
+                val distract = ends.shuffled().take(3)
+                if (distract.size < 3) return@map null
+                val opts = (distract + correct).shuffled()
+                Q(ay.nInSurah, "أكمل الآية", shown, opts, opts.indexOf(correct))
+            } else {
+                // ما الآية التي تليها؟
+                if (i + 1 >= ayat.size) return@map null
+                val correct = ayat[i + 1].text
+                val distract = ayat.filter { it.nInSurah != ay.nInSurah && it.nInSurah != ayat[i + 1].nInSurah }
+                    .map { it.text }.distinct().shuffled().take(3)
+                if (distract.size < 3) return@map null
+                val opts = (distract + correct).shuffled()
+                Q(ay.nInSurah, "ما الآية التي تليها؟", ay.text, opts, opts.indexOf(correct))
+            }
+        }.filterNotNull()
+    }
+    if (questions.isEmpty()) {
+        Column(Modifier.fillMaxSize().background(Navy).statusBarsPadding()) {
+            Text("‹", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Gold, modifier = Modifier.clickable { onBack() }.padding(6.dp))
+            Text("الأسئلة غير متاحة لهذه السورة", color = TextSoft, fontFamily = uiFont(), fontSize = 14.sp, modifier = Modifier.padding(24.dp))
+        }
+        return
+    }
+    var qIdx by remember { mutableStateOf(0) }
+    var picked by remember { mutableStateOf(-1) }
+    var score by remember { mutableStateOf(0) }
+    var wrong by remember { mutableStateOf(setOf<Int>()) }
+    var finished by remember { mutableStateOf(false) }
+    val q = questions[qIdx]
+
+    Column(Modifier.fillMaxSize().background(Navy).statusBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("‹", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Gold, modifier = Modifier.clickable { onBack() }.padding(6.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("اختبار سورة ${s.name}", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Gold)
+                Text(if (finished) "النتيجة" else "سؤال ${arNum(qIdx + 1)} من ${arNum(questions.size)} · نتيجتك ${arNum(score)}", fontFamily = uiFont(), fontSize = 11.sp, color = TextSoft)
+            }
+        }
+        LinearProgressIndicator(progress = { (if (finished) questions.size else qIdx).toFloat() / questions.size }, color = Gold, trackColor = NavyCard, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp))
+        Spacer(Modifier.height(16.dp))
+        if (finished) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+                Surface(color = NavyCard, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("${arNum(score)}/${arNum(questions.size)}", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = Gold)
+                        Text(if (score == questions.size) "ما شاء الله، علامة كاملة!" else if (score * 2 >= questions.size) "نتيجة جيدة، راجع مواضع الخطأ" else "تحتاج مراجعة، جرّب وضع الإخفاء أولًا", color = TextSoft, fontFamily = uiFont(), fontSize = 12.sp)
+                    }
+                }
+                if (wrong.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    Text("مواضع تحتاج مراجعة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, color = Gold, fontSize = 14.sp)
+                    Spacer(Modifier.height(6.dp))
+                    wrong.sorted().forEach { n ->
+                        val ay = s.ayahs.getOrNull(n - 1) ?: return@forEach
+                        Surface(color = NavyCard, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text("الآية ${arNum(n)}", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Spacer(Modifier.height(2.dp))
+                                Text(ay.text, color = Color(0xFFF3EFE6), fontFamily = ayahFont(), fontSize = 13.sp, lineHeight = 22.sp)
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = { qIdx = 0; picked = -1; score = 0; wrong = setOf(); finished = false }, colors = ButtonDefaults.buttonColors(containerColor = NavyCard, contentColor = Color.White), shape = RoundedCornerShape(50), modifier = Modifier.weight(1f)) {
+                        Text("إعادة الاختبار", fontFamily = uiFont(), fontSize = 13.sp)
+                    }
+                    Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black), shape = RoundedCornerShape(50), modifier = Modifier.weight(1f)) {
+                        Text("تم", fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
+            }
+        } else {
+            Surface(color = NavyCard, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                Column(Modifier.padding(18.dp)) {
+                    Surface(color = Gold.copy(alpha = 0.15f), shape = RoundedCornerShape(50)) {
+                        Text(q.prompt + " · الآية " + arNum(q.ayahNo), color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(q.body, color = Color(0xFFF3EFE6), fontFamily = ayahFont(), fontSize = UserStore.fontSp.sp, lineHeight = (UserStore.fontSp * 1.9).sp, textAlign = TextAlign.Right)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                q.opts.forEachIndexed { i, opt ->
+                    val isCorrect = i == q.correct
+                    val chosen = picked == i
+                    val bg = when {
+                        picked == -1 -> NavyCard
+                        isCorrect -> Teal.copy(alpha = 0.25f)
+                        chosen -> Color(0xFFB3452F).copy(alpha = 0.25f)
+                        else -> NavyCard.copy(alpha = 0.6f)
+                    }
+                    Surface(color = bg, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable(picked == -1) {
+                        picked = i
+                        if (isCorrect) score++ else wrong = wrong + q.ayahNo
+                    }) {
+                        Text(opt, color = Color(0xFFF3EFE6), fontFamily = ayahFont(), fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth().padding(14.dp))
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Button(
+                    onClick = { if (qIdx + 1 >= questions.size) finished = true else { qIdx++; picked = -1 } },
+                    enabled = picked != -1,
+                    colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black, disabledContainerColor = NavyCard, disabledContentColor = TextSoft),
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(if (qIdx + 1 >= questions.size) "عرض النتيجة" else "السؤال التالي", fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                Spacer(Modifier.height(20.dp))
+            }
+        }
+    }
 }

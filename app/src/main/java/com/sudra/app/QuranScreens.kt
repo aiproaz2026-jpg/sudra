@@ -101,6 +101,7 @@ sealed class Screen {
     object Khatma : Screen()
     object MemorizeHome : Screen()
     data class MemorizeSession(val surah: Int) : Screen()
+    data class MemorizeQuiz(val surah: Int) : Screen()
     data class AsbabList(val surah: Int) : Screen()
     data class QiraatList(val surah: Int) : Screen()
     data class MutList(val surah: Int) : Screen()
@@ -235,9 +236,14 @@ fun RootNav() {
         )
                 Screen.MemorizeHome -> MemorizeHomeScreen(
             onOpen = { su -> stack.add(Screen.MemorizeSession(su)) },
+            onQuiz = { su -> stack.add(Screen.MemorizeQuiz(su)) },
             onBack = { stack.removeAt(stack.size - 1) }
         )
         is Screen.MemorizeSession -> MemorizeSessionScreen(
+            surahNum = current.surah,
+            onBack = { stack.removeAt(stack.size - 1) }
+        )
+        is Screen.MemorizeQuiz -> MemorizeQuizScreen(
             surahNum = current.surah,
             onBack = { stack.removeAt(stack.size - 1) }
         )
