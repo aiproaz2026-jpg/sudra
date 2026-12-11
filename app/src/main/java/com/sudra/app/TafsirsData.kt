@@ -27,7 +27,8 @@ object TafsirsData {
         "أضواء البيان (الشنقيطي)" to "adwa",
         "بحر العلوم (السمرقندي)" to "samarqandi",
         "فتح القدر (الشوكاني)" to "fath",
-        "أبي السعود (إرشاد العقل السليم)" to "suood"
+        "أبي السعود (إرشاد العقل السليم)" to "suood",
+        "أنوار التنزيل (البيضاوي)" to "baydawi"
     )
 
     private val mutex = Mutex()
