@@ -35,7 +35,8 @@ object TafsirsData {
         "مدارك التنزيل (النسفي)" to "nasafi",
         "التفسير المنير (الزحيلي)" to "manir",
         "الدور المنثور (السيوطي)" to "durr",
-        "كشف التنزيل (الزمخشري)" to "kashshaf"
+        "كشف التنزيل (الزمخشري)" to "kashshaf",
+        "فتح البيان (القانوجي)" to "fathbayan"
     )
 
     private val mutex = Mutex()
