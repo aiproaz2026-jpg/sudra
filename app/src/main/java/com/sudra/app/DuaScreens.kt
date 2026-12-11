@@ -59,7 +59,7 @@ fun DuasHomeScreen(
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "أدعية من آيات القرآن الكريم بنصها العثماني، ${DuaData.duas.size} دعاءً",
+            text = "أدعية من القرآن الكريم والسنة النبوية بنصها الأصلي، ${DuaData.duas.size} دعاءً",
             fontFamily = uiFont(),
             fontSize = 12.sp,
             color = TextSoft
