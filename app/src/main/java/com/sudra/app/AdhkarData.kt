@@ -28,7 +28,8 @@ object AdhkarData {
         AdhkarSection("dhikr_fadl", "فضل الذكر", "أذكار عامة من السنة الصحيحة"),
         AdhkarSection("karb", "أذكار الهم والكرب", "عند الضيق والهم من السنة الصحيحة"),
         AdhkarSection("tahara", "أذكار الطهارة", "الوضوء ودخول وخروج الخلاء"),
-        AdhkarSection("mrid", "أذكار المريض والعيادة", "الشفاء والدعاء للمريض من السنة الصحيحة")
+        AdhkarSection("mrid", "أذكار المريض والعيادة", "الشفاء والدعاء للمريض من السنة الصحيحة"),
+        AdhkarSection("safar", "أذكار السفر", "دعاء الركوب والنزول والعودة من السنة الصحيحة")
     )
 
     suspend fun loadSection(context: Context, key: String): List<Dhikr> = withContext(Dispatchers.IO) {
