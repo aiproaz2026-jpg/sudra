@@ -35,6 +35,13 @@ import kotlinx.coroutines.delay
 data class Reciter(val name: String, val folder: String, val globalEdition: String? = null)
 
 object SudraReciters {
+    /** لون مميز لكل قارئ في صف الأفاتار (نفس الترتيب). */
+    val accents = listOf(
+        0xFF2ED0BE, 0xFFE4B23E, 0xFF5B8DEF, 0xFF58C77B, 0xFFB584E0, 0xFFEF8F5B,
+        0xFF4FBFD8, 0xFFD96BA0, 0xFF9BB55C, 0xFFC9A24B, 0xFF7FA0F0, 0xFFE07A6B
+    )
+    fun accentOf(idx: Int): Color = Color(accents[idx.coerceIn(0, accents.size - 1)])
+
     val all = listOf(
         Reciter("مشاري العفاسي", "Alafasy_128kbps"),
         Reciter("عبد الباسط", "Abdul_Basit_Murattal_192kbps"),
@@ -390,14 +397,15 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
                     SudraPlayer.stop()
                     curSurah = 0
                 }) {
+                    val ac = SudraReciters.accentOf(i)
                     Box(
                         Modifier
                             .size(62.dp)
-                            .border(if (on) 2.dp else 1.dp, if (on) Gold else TextSoft.copy(alpha = 0.4f), CircleShape)
-                            .background(if (on) Gold.copy(alpha = 0.15f) else NavyCard, CircleShape),
+                            .border(if (on) 2.dp else 1.dp, if (on) ac else ac.copy(alpha = 0.45f), CircleShape)
+                            .background(if (on) ac.copy(alpha = 0.18f) else NavyCard, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(reciters[i].name.first().toString(), color = if (on) Gold else TextSoft, fontFamily = ElMessiriFamily, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text(reciters[i].name.first().toString(), color = if (on) ac else ac.copy(alpha = 0.8f), fontFamily = ElMessiriFamily, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(5.dp))
                     Text(reciters[i].name, color = if (on) Gold else TextSoft, fontFamily = uiFont(), fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.width(70.dp))
