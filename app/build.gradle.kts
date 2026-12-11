@@ -11,8 +11,8 @@ android {
         applicationId = "com.sudra.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 38
-        versionName = "0.11.9"
+        versionCode = 39
+        versionName = "0.12.0"
     }
 
     signingConfigs {
