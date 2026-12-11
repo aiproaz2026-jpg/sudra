@@ -24,6 +24,7 @@ object AdhkarData {
         AdhkarSection("food", "أذكار الطعام", "قبل وبعد الأكل"),
         AdhkarSection("travel", "أذكار السفر", "الركوب والعودة والنزول"),
         AdhkarSection("masjid", "أذكار المسجد", "الدخول والخروج وبعد الأذان"),
+        AdhkarSection("friday", "أذكار الجمعة", "الكهف والصلاة على النبي وساعة الاستجابة"),
         AdhkarSection("dhikr_fadl", "فضل الذكر", "أذكار عامة من السنة الصحيحة")
     )
 
