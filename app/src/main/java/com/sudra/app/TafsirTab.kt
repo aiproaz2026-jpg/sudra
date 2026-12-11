@@ -39,6 +39,7 @@ fun TafsirTab() {
             AsbabData.load(tafsirContext)
             MishkatData.load(tafsirContext)
             MutashabihatData.load(tafsirContext)
+            TadabburData.load(tafsirContext)
         }
         if (tabIndex == 2) {
             GharibData.load(tafsirContext)
@@ -254,6 +255,13 @@ fun TafsirTab() {
                                             Text(g.joinToString(" · ") { MutashabihatData.label(it) }, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp)
                                         }
                                     }
+                                }
+                                val tadTxt = TadabburData.ayahTadabbur(surah, idx)
+                                if (tadTxt.isNotBlank()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("وقفات التدبر (ابن عاشور)", color = Teal, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(tadTxt, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp)
                                 }
                                 val muyTxt = muy.getOrNull(idx) ?: ""
                                 if (muyTxt.isNotBlank()) {
