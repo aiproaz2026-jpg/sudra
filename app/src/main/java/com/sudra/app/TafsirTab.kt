@@ -44,9 +44,11 @@ fun TafsirTab() {
         if (tabIndex == 2) {
             GharibData.load(tafsirContext)
             IrabData.load(tafsirContext)
+            IrabJadwalData.load(tafsirContext)
         }
     }
     var expanded by remember { mutableStateOf<Int?>(null) }
+    var irabSrc by remember { mutableStateOf(0) }
     var picker by remember { mutableStateOf(false) }
     val s = QuranData.surahByNum[surah]
     if (s == null) { LoadingScreen("جاري التحميل…"); return }
@@ -182,10 +184,27 @@ fun TafsirTab() {
                                         ay.text + " ﴿${arNum(ay.nInSurah)}﴾",
                                         color = Color(0xFFEAE2D0), fontFamily = ayahFont(), fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
                                     )
-                                    val ir = IrabData.ayahIrab(surah, idx)
+                                    val ir = if (irabSrc == 0) IrabData.ayahIrab(surah, idx) else IrabJadwalData.ayahIrab(surah, idx)
                                     if (ir.isNotEmpty()) {
                                         Spacer(Modifier.height(8.dp))
-                                        Text("الإعراب الميّسر", color = Teal, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            listOf("الإعراب الميّسر", "الجداول (إعراب وبلاغة)").forEachIndexed { i, lbl ->
+                                                Text(
+                                                    lbl,
+                                                    color = if (irabSrc == i) Color.Black else TextSoft,
+                                                    fontFamily = uiFont(),
+                                                    fontSize = 11.sp,
+                                                    modifier = Modifier
+                                                        .clickable { irabSrc = i }
+                                                        .background(if (irabSrc == i) Teal else Navy, RoundedCornerShape(50))
+                                                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            if (irabSrc == 0) "الإعراب الميّسر" else "الجداول في إعراب القرآن",
+                                            color = Teal, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp
+                                        )
                                         Spacer(Modifier.height(4.dp))
                                         Text(ir, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp)
                                     }
