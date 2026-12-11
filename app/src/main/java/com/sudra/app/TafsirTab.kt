@@ -40,7 +40,10 @@ fun TafsirTab() {
             MishkatData.load(tafsirContext)
             MutashabihatData.load(tafsirContext)
         }
-        if (tabIndex == 2) GharibData.load(tafsirContext)
+        if (tabIndex == 2) {
+            GharibData.load(tafsirContext)
+            IrabData.load(tafsirContext)
+        }
     }
     var expanded by remember { mutableStateOf<Int?>(null) }
     var picker by remember { mutableStateOf(false) }
@@ -178,6 +181,13 @@ fun TafsirTab() {
                                         ay.text + " ﴿${arNum(ay.nInSurah)}﴾",
                                         color = Color(0xFFEAE2D0), fontFamily = ayahFont(), fontSize = 17.sp, lineHeight = 32.sp, textAlign = TextAlign.Right
                                     )
+                                    val ir = IrabData.ayahIrab(surah, idx)
+                                    if (ir.isNotEmpty()) {
+                                        Spacer(Modifier.height(8.dp))
+                                        Text("الإعراب الميّسر", color = Teal, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(ir, color = TextSoft, fontFamily = uiFont(), fontSize = 13.sp, lineHeight = 21.sp)
+                                    }
                                     if (ws.isNotEmpty()) {
                                         Spacer(Modifier.height(10.dp))
                                         Text("غريب الآية", color = Gold, fontFamily = uiFont(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
