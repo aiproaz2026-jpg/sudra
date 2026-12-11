@@ -32,7 +32,8 @@ object TafsirsData {
         "الوجيز (الواحدي)" to "wajiz",
         "مختصر تفسير ابن كثير (الصابوني)" to "sabuni",
         "مفاتيح الغيب (الرازي)" to "razi",
-        "مدارك التنزيل (النسفي)" to "nasafi"
+        "مدارك التنزيل (النسفي)" to "nasafi",
+        "التفسير المنير (الزحيلي)" to "manir"
     )
 
     private val mutex = Mutex()
