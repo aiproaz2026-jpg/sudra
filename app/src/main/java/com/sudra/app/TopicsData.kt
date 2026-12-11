@@ -25,6 +25,17 @@ object TopicsData {
         Topic("التقوى", "مقام التقوى وحفظ النفس", listOf(TopicRef(49,13,1), TopicRef(3,102,1), TopicRef(91,7,4), TopicRef(79,40,2), TopicRef(16,128,1))),
         Topic("زوال الدنيا", "حقيقة الدنيا وفناؤها", listOf(TopicRef(3,185,1), TopicRef(57,20,1), TopicRef(67,2,1), TopicRef(29,57,1), TopicRef(100,6,1))),
         Topic("آداب المسجد", "آداب بيت الله وحضور الصلاة", listOf(TopicRef(7,31,1), TopicRef(2,125,1), TopicRef(33,56,1), TopicRef(24,36,1), TopicRef(62,9,2))),
+        Topic("الشكر", "شكر الله وفضل المؤمن الشاكر", listOf(TopicRef(2,152), TopicRef(14,7), TopicRef(4,147), TopicRef(54,35), TopicRef(27,40), TopicRef(16,114), TopicRef(34,13))),
+        Topic("الجهاد في سبيل الله", "الجهاد الحقيقي بنفس ومال ولسان", listOf(TopicRef(2,218), TopicRef(4,95), TopicRef(9,41), TopicRef(25,52), TopicRef(66,9), TopicRef(29,6), TopicRef(49,15), TopicRef(9,24))),
+        Topic("العهد والأمانة", "وفاء العهود وأداء الأمانات", listOf(TopicRef(5,1), TopicRef(23,8), TopicRef(70,32), TopicRef(3,76), TopicRef(17,34), TopicRef(33,72), TopicRef(4,58), TopicRef(8,27), TopicRef(13,20))),
+        Topic("العدل والقسط", "ميزان العدل بين الناس", listOf(TopicRef(16,90), TopicRef(4,58), TopicRef(5,8), TopicRef(57,25), TopicRef(4,135), TopicRef(6,152), TopicRef(55,9))),
+        Topic("الإحسان", "بذل الجمال في العبادة والمعاملة", listOf(TopicRef(2,195), TopicRef(9,91), TopicRef(16,128), TopicRef(2,112), TopicRef(55,60), TopicRef(16,96), TopicRef(41,33), TopicRef(12,56), TopicRef(39,10))),
+        Topic("النفاق", "بين الظاهر والباطن", listOf(TopicRef(63,1), TopicRef(9,67), TopicRef(4,145), TopicRef(66,9), TopicRef(9,101), TopicRef(63,8), TopicRef(3,167))),
+        Topic("اليتامى والمساكين", "رعاية الضعفاء في المجتمع", listOf(TopicRef(4,2), TopicRef(4,10), TopicRef(93,9), TopicRef(89,17), TopicRef(2,83), TopicRef(4,36), TopicRef(2,271), TopicRef(107,3))),
+        Topic("صلة الرحم", "بر الأرحام ووصلهم", listOf(TopicRef(47,22), TopicRef(13,21), TopicRef(2,27), TopicRef(2,177), TopicRef(17,26), TopicRef(4,36))),
+        Topic("الاستقامة", "الثبات على الصراط المستقيم", listOf(TopicRef(41,30), TopicRef(11,112), TopicRef(72,16), TopicRef(6,161), TopicRef(1,6), TopicRef(16,121))),
+        Topic("العفو عند الغضب", "كظم الغيظ والعفو عن الناس", listOf(TopicRef(3,134), TopicRef(42,40), TopicRef(42,43), TopicRef(24,22), TopicRef(3,159), TopicRef(5,13))),
+        Topic("الأخوة والإصلاح", "التكافل والإصلاح بين المؤمنين", listOf(TopicRef(49,10), TopicRef(49,11), TopicRef(49,12), TopicRef(3,103), TopicRef(8,63))),
     )
     val refCount: Int = all.sumOf { it.refs.size }
 }
