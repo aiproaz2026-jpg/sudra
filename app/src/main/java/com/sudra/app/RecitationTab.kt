@@ -405,6 +405,48 @@ fun RecitationTab(onOpenMushaf: () -> Unit, onOpenMemorize: () -> Unit = {}) {
             }
         }
         Spacer(Modifier.height(16.dp))
+        Text("تلاوات مختارة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+        Spacer(Modifier.height(10.dp))
+        val featured = listOf(
+            Triple("الرحمن", 55, 0),
+            Triple("الكهف", 18, 2),
+            Triple("يوسف", 12, 1),
+            Triple("مريم", 19, 11),
+            Triple("الملك", 67, 7),
+            Triple("النبأ", 78, 3)
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(featured.size) { fi ->
+                val (sName, sNum, rIdx) = featured[fi]
+                Column(
+                    modifier = Modifier
+                        .width(132.dp)
+                        .background(NavyCard, RoundedCornerShape(14.dp))
+                        .border(1.dp, Gold.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                        .clickable {
+                            reciter = rIdx
+                            UserStore.reciter = rIdx
+                            SudraPlayer.stop()
+                            curSurah = 0
+                            playFrom(sNum, 1)
+                            Toast.makeText(context, "جاري تشغيل سورة " + sName + " بتلاوة " + reciters[rIdx].name, Toast.LENGTH_SHORT).show()
+                        }
+                        .padding(12.dp)
+                ) {
+                    Box(
+                        Modifier.size(30.dp).border(1.dp, Gold.copy(alpha = 0.5f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Filled.PlayArrow, null, tint = Gold, modifier = Modifier.size(16.dp))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("سورة " + sName, color = Color.White, fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Text(reciters[rIdx].name, color = Teal, fontFamily = uiFont(), fontSize = 10.sp, maxLines = 1)
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         Text("إعدادات التلاوة", fontFamily = ElMessiriFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
