@@ -22,7 +22,7 @@ object AdhkarData {
         AdhkarSection("waking", "أذكار الاستيقاظ", "من حصن المسلم"),
         AdhkarSection("home", "دخول وخروج المنزل", "من حصن المسلم"),
         AdhkarSection("food", "أذكار الطعام", "قبل وبعد الأكل"),
-        AdhkarSection("travel", "أذكار السفر", "الركوب والعودة والنزول")
+        AdhkarSection("travel", "أذكار السفر", "الركوب والعودة والنزول"),
         AdhkarSection("masjid", "أذكار المسجد", "الدخول والخروج وبعد الأذان"),
         AdhkarSection("dhikr_fadl", "فضل الذكر", "أذكار عامة من السنة الصحيحة")
     )
