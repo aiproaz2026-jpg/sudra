@@ -40,7 +40,8 @@ object TafsirsData {
         "جامع البيان (الإيجي)" to "iji",
         "فتح القدير (الشوكاني)" to "shawkani",
         "البحر المحيط (أبو حيان)" to "bahr",
-        "المحرر الوجيز (ابن عطية)" to "atiyyah"
+        "المحرر الوجيز (ابن عطية)" to "atiyyah",
+        "صفوة التفاسير (الجزائري)" to "safwa"
     )
 
     private val mutex = Mutex()
