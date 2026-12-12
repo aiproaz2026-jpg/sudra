@@ -1301,13 +1301,13 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onQiraat: () -> Unit = {}, onDismis
     var noteSaved by remember { mutableStateOf(false) }
     val tafsirText = QuranData.tafsirFor(tab, surahNum, ayahNum)
     var transText by remember { mutableStateOf("") }
+    var transBook by remember { mutableStateOf(0) }
     var catTick by remember { mutableStateOf(0) }
-    LaunchedEffect(tab) {
-        if (tab == 2 && !TranslationsData.isReady("en_sahih")) {
-            TranslationsData.load(context, "en_sahih")
-            transText = TranslationsData.get("en_sahih", surahNum, idx)
-        } else if (tab == 2) {
-            transText = TranslationsData.get("en_sahih", surahNum, idx)
+    LaunchedEffect(tab, transBook) {
+        if (tab == 2) {
+            val bk = TranslationsData.books[transBook.coerceIn(0, TranslationsData.books.size - 1)]
+            if (!TranslationsData.isReady(bk.key)) TranslationsData.load(context, bk.key)
+            transText = TranslationsData.get(bk.key, surahNum, idx)
         }
     }
 
@@ -1437,6 +1437,27 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onQiraat: () -> Unit = {}, onDismis
                 }
             }
             if (tab == 2) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    TranslationsData.books.forEachIndexed { bi, b ->
+                        Text(
+                            text = b.label,
+                            fontFamily = uiFont(),
+                            fontSize = 12.sp,
+                            color = if (bi == transBook) Navy else Color(0xFFE6EDF5),
+                            fontWeight = if (bi == transBook) FontWeight.Bold else FontWeight.Normal,
+                            modifier = Modifier
+                                .background(if (bi == transBook) Gold else Color.White.copy(alpha = 0.10f), RoundedCornerShape(50))
+                                .clickable { transBook = bi }
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = transText.ifEmpty { "جاري تحميل الترجمة…" },
                     fontFamily = uiFont(),
@@ -1476,7 +1497,7 @@ fun TafsirSheet(surahNum: Int, ayahNum: Int, onQiraat: () -> Unit = {}, onDismis
                     color = Teal,
                     modifier = Modifier
                         .clickable {
-                            val label = when (tab) { 0 -> "التفسير الميسر"; 1 -> "تفسير الجلالين"; else -> "الترجمة الإنجليزية · سعيد الدولي" }
+                            val label = when (tab) { 0 -> "التفسير الميسر"; 1 -> "تفسير الجلالين"; else -> TranslationsData.books[transBook.coerceIn(0, TranslationsData.books.size - 1)].label }
                             val body = ayah.text +
                                 " (سورة " + surah.name + "، آية " + ayahNum + ")" +
                                 "\n" + label + ":\n" + (if (tab == 2) transText else tafsirText)

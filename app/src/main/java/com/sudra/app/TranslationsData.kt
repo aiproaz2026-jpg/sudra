@@ -30,7 +30,15 @@ object TranslationsData {
         TransBook("الهندية · فاروق خان وندي", "hi_hindi"),
         TransBook("الفارسية · فولادوند", "fa_fooladvand"),
         TransBook("الألمانية · أبو ريدة", "de_aburida"),
-        TransBook("الصينية · ما جيان", "zh_jian")
+        TransBook("الصينية · ما جيان", "zh_jian"),
+        TransBook("الإنجليزية · هلالي-خان", "en_hilali"),
+        TransBook("الإيطالية · بيكاردو", "it_piccardo"),
+        TransBook("الهولندية · كيزار", "nl_keyzer"),
+        TransBook("الأذرية · ممد علييف", "az_mammadaliyev"),
+        TransBook("البوسنية · كوركوت", "bs_korkut"),
+        TransBook("اليابانية · الجمعية الإسلامية اليابانية", "ja_japanese"),
+        TransBook("الكورية · الجمعية الإسلامية الكورية", "ko_korean"),
+        TransBook("الفارسية · مكارم شيرازي", "fa_makarem")
     )
 
     private val mutex = Mutex()
