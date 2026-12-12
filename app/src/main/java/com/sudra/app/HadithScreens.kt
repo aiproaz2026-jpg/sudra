@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.sudra.app
 
 import android.content.ClipData
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -24,6 +27,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -33,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -138,9 +144,13 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
     var filter by remember { mutableStateOf("") }
     var showEn by remember { mutableStateOf(false) }
     var transLang by remember { mutableStateOf("en") }
+    var showSecs by remember { mutableStateOf(false) }
+    var secs by remember { mutableStateOf<List<Triple<String, Int, Int>>>(emptyList()) }
+    val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     LaunchedEffect(collectionKey) {
         hadiths = HadithData.loadCollection(context, collectionKey)
+        secs = HadithData.loadSections(context, collectionKey)
     }
     LaunchedEffect(collectionKey, showEn, transLang) {
         if (showEn) HadithData.loadTranslations(context, collectionKey, transLang)
@@ -180,6 +190,16 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                 color = Color.White,
                 modifier = Modifier.weight(1f)
             )
+            if (secs.isNotEmpty()) {
+                Text(
+                    text = "الأبواب",
+                    fontFamily = ElMessiriFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = TextSoft,
+                    modifier = Modifier.clickable { showSecs = true }.padding(8.dp)
+                )
+            }
             Text(
                 text = if (showEn) "إخفاء الترجمة" else "ترجمة",
                 fontFamily = uiFont(),
@@ -214,6 +234,48 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
             }
         }
         val list = hadiths
+        if (showSecs && list != null) {
+            ModalBottomSheet(
+                onDismissRequest = { showSecs = false },
+                containerColor = NavyCard
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .heightIn(max = 480.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp)
+                ) {
+                    items(secs.size) { gi ->
+                        val g = secs[gi]
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp)
+                                .clickable {
+                                    scope.launch { listState.scrollToItem(g.second) }
+                                    showSecs = false
+                                }
+                        ) {
+                            Text(
+                                text = g.first,
+                                fontFamily = uiFont(),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = Color.White,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = (g.third - g.second + 1).toString() + " حديث",
+                                fontFamily = uiFont(),
+                                fontSize = 12.sp,
+                                color = Gold
+                            )
+                        }
+                    }
+                }
+            }
+        }
         if (list == null) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -260,6 +322,17 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                             fontSize = 13.sp,
                             color = Gold
                         )
+                        val secName = HadithData.secNameFor(collectionKey, number - 1)
+                        if (secName.isNotEmpty()) {
+                            Text(
+                                text = "«" + secName + "»",
+                                fontFamily = uiFont(),
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 12.sp,
+                                color = Gold
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                        }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = t,

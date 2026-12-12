@@ -87,6 +87,46 @@ object HadithData {
     fun transFor(key: String, idx: Int, lang: String = "en"): String = transCache[lang + ":" + key]?.getOrNull(idx) ?: ""
     fun transReady(key: String, lang: String = "en"): Boolean = transCache.containsKey(lang + ":" + key)
 
+    private val secCache = HashMap<String, List<Triple<String, Int, Int>>>()
+
+    suspend fun loadSections(context: Context, key: String): List<Triple<String, Int, Int>> = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            secCache[key] ?: run {
+                try {
+                    val bytes = context.assets.open("hadith/sections_" + key + ".json.gz").use { it.readBytes() }
+                    val text = GZIPInputStream(bytes.inputStream()).use { gz ->
+                        gz.readBytes().toString(Charsets.UTF_8)
+                    }
+                    val obj = JSONObject(text)
+                    val arr = obj.getJSONArray("groups")
+                    val list = ArrayList<Triple<String, Int, Int>>()
+                    for (i in 0 until arr.length()) {
+                        val g = arr.getJSONObject(i)
+                        list.add(Triple(g.getString("n"), g.getInt("from"), g.getInt("to")))
+                    }
+                    secCache[key] = list
+                    list
+                } catch (e: Exception) {
+                    emptyList()
+                }
+            }
+        }
+    }
+
+    fun secNameFor(key: String, idx: Int): String {
+        val l = secCache[key] ?: return ""
+        var lo = 0
+        var hi = l.size - 1
+        while (lo <= hi) {
+            val m = (lo + hi) / 2
+            val g = l[m]
+            if (idx < g.second) hi = m - 1
+            else if (idx > g.third) lo = m + 1
+            else return g.first
+        }
+        return ""
+    }
+
     suspend fun loadCollection(context: Context, key: String): List<String> = withContext(Dispatchers.IO) {
         mutex.withLock {
             val cached = cache[key]
