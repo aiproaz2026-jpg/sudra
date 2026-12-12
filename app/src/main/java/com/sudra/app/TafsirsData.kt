@@ -49,7 +49,7 @@ object TafsirsData {
         "تفسير ابن أبي زمنين" to "zamanin",
         "تفسير مكّي (مكّي القيسي)" to "makhi",
         "فتح الرحمن (العليمي)" to "alimi",
-        "التفسير الوجيز (آل غازي)" to "alghazi"
+        "تفسير المراغي" to "maraghi"
     )
 
     private val mutex = Mutex()
