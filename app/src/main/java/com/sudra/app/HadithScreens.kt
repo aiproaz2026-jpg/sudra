@@ -137,12 +137,13 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
     var hadiths by remember { mutableStateOf<List<String>?>(null) }
     var filter by remember { mutableStateOf("") }
     var showEn by remember { mutableStateOf(false) }
+    var transLang by remember { mutableStateOf("en") }
     val listState = rememberLazyListState()
     LaunchedEffect(collectionKey) {
         hadiths = HadithData.loadCollection(context, collectionKey)
     }
-    LaunchedEffect(collectionKey, showEn) {
-        if (showEn) HadithData.loadTranslations(context, collectionKey)
+    LaunchedEffect(collectionKey, showEn, transLang) {
+        if (showEn) HadithData.loadTranslations(context, collectionKey, transLang)
     }
     LaunchedEffect(hadiths, initialHadith) {
         val l = hadiths
@@ -180,13 +181,37 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = if (showEn) "إخفاء الترجمة" else "English",
+                text = if (showEn) "إخفاء الترجمة" else "ترجمة",
                 fontFamily = uiFont(),
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
                 color = Gold,
                 modifier = Modifier.clickable { showEn = !showEn }.padding(8.dp)
             )
+        }
+        val langs = HadithData.transLangsFor[collectionKey] ?: emptyList()
+        if (showEn && langs.size > 1) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 2.dp)
+            ) {
+                langs.forEach { lg ->
+                    val selected = lg == transLang
+                    Text(
+                        text = HadithData.translationLangs[lg] ?: lg,
+                        fontFamily = uiFont(),
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = 12.sp,
+                        color = if (selected) Gold else TextSoft,
+                        modifier = Modifier
+                            .padding(4.dp)
+                            .background(if (selected) Gold.copy(alpha = 0.2f) else NavyCard, RoundedCornerShape(10.dp))
+                            .clickable { transLang = lg }
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
         }
         val list = hadiths
         if (list == null) {
@@ -244,7 +269,7 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                             color = Color.White
                         )
                         if (showEn) {
-                            val en = HadithData.transFor(collectionKey, number - 1)
+                            val en = HadithData.transFor(collectionKey, number - 1, transLang)
                             if (en.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(

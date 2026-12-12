@@ -37,27 +37,55 @@ object HadithData {
 
     private val transCache = HashMap<String, List<String>>()
 
-    suspend fun loadTranslations(context: Context, key: String): List<String> = withContext(Dispatchers.IO) {
+    val translationLangs = mapOf(
+        "en" to "الإنجليزية",
+        "fra" to "الفرنسية",
+        "tur" to "التركية",
+        "urd" to "الأردية",
+        "ind" to "الإندونيسية",
+        "rus" to "الروسية"
+    )
+
+    // اللغات المتوفرة لكل كتاب (ملفات trans_<lang>_<key>.json.gz)
+    val transLangsFor: Map<String, List<String>> = mapOf(
+        "bukhari" to listOf("en", "fra", "tur", "urd", "ind", "rus"),
+        "muslim" to listOf("en", "fra", "tur", "urd"),
+        "nasai" to listOf("en", "fra", "ind"),
+        "abudawud" to listOf("en", "fra", "tur", "urd", "ind", "rus"),
+        "ibnmajah" to listOf("en", "fra", "tur", "urd", "ind"),
+        "tirmidhi" to listOf("en", "tur", "urd", "ind"),
+        "malik" to listOf("en"),
+        "nawawi" to listOf("en", "fra", "tur"),
+        "qudsi" to listOf("en", "fra"),
+        "dehlawi" to listOf("en", "fra")
+    )
+
+    suspend fun loadTranslations(context: Context, key: String, lang: String = "en"): List<String> = withContext(Dispatchers.IO) {
         mutex.withLock {
-            val cached = transCache[key]
+            val ck = lang + ":" + key
+            val cached = transCache[ck]
             if (cached != null) {
                 cached
             } else {
-                val bytes = context.assets.open("hadith/trans_en_" + key + ".json.gz").use { it.readBytes() }
-                val text = GZIPInputStream(bytes.inputStream()).use { gz ->
-                    gz.readBytes().toString(Charsets.UTF_8)
+                try {
+                    val bytes = context.assets.open("hadith/trans_" + lang + "_" + key + ".json.gz").use { it.readBytes() }
+                    val text = GZIPInputStream(bytes.inputStream()).use { gz ->
+                        gz.readBytes().toString(Charsets.UTF_8)
+                    }
+                    val arr = JSONArray(text)
+                    val list = ArrayList<String>(arr.length())
+                    for (i in 0 until arr.length()) list.add(arr.getString(i))
+                    transCache[ck] = list
+                    list
+                } catch (e: Exception) {
+                    ArrayList()
                 }
-                val arr = JSONArray(text)
-                val list = ArrayList<String>(arr.length())
-                for (i in 0 until arr.length()) list.add(arr.getString(i))
-                transCache[key] = list
-                list
             }
         }
     }
 
-    fun transFor(key: String, idx: Int): String = transCache[key]?.getOrNull(idx) ?: ""
-    fun transReady(key: String): Boolean = transCache.containsKey(key)
+    fun transFor(key: String, idx: Int, lang: String = "en"): String = transCache[lang + ":" + key]?.getOrNull(idx) ?: ""
+    fun transReady(key: String, lang: String = "en"): Boolean = transCache.containsKey(lang + ":" + key)
 
     suspend fun loadCollection(context: Context, key: String): List<String> = withContext(Dispatchers.IO) {
         mutex.withLock {
