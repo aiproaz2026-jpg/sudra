@@ -151,6 +151,7 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
     LaunchedEffect(collectionKey) {
         hadiths = HadithData.loadCollection(context, collectionKey)
         secs = HadithData.loadSections(context, collectionKey)
+        HadithData.loadGrades(context, collectionKey)
     }
     LaunchedEffect(collectionKey, showEn, transLang) {
         if (showEn) HadithData.loadTranslations(context, collectionKey, transLang)
@@ -341,6 +342,40 @@ fun HadithListScreen(collectionKey: String, initialHadith: Int = 0, onBack: () -
                             lineHeight = 30.sp,
                             color = Color.White
                         )
+                        val grades = HadithData.gradesFor(collectionKey, number - 1)
+                        if (grades.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row {
+                                grades.take(3).forEachIndexed { gi, g ->
+                                    val gv = g[1]
+                                    val gcol = if (gv.contains("ضعيف") || gv.contains("موضوع") || gv.contains("منكر") || gv.contains("باطل") || gv.contains("شاذ") || gv.contains("معول"))
+                                        Color(0xFFD66A5C)
+                                    else if (gv.contains("حسن") || gv.contains("لغيره") || gv.contains("موقف") || gv.contains("مقطوع") || gv.contains("مرسل") || gv.contains("شاهد") || gv.contains("سنده"))
+                                        Color(0xFFD9A94E)
+                                    else
+                                        Color(0xFF6FCF97)
+                                    Text(
+                                        text = gv + " · " + g[0],
+                                        fontFamily = uiFont(),
+                                        fontSize = 11.sp,
+                                        color = gcol,
+                                        modifier = Modifier
+                                            .background(gcol.copy(alpha = 0.12f), RoundedCornerShape(50))
+                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                    if (gi < (grades.size - 1).coerceAtMost(2)) Spacer(modifier = Modifier.width(6.dp))
+                                }
+                                if (grades.size > 3) {
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "+" + (grades.size - 3),
+                                        fontFamily = uiFont(),
+                                        fontSize = 11.sp,
+                                        color = TextSoft
+                                    )
+                                }
+                            }
+                        }
                         if (showEn) {
                             val en = HadithData.transFor(collectionKey, number - 1, transLang)
                             if (en.isNotEmpty()) {

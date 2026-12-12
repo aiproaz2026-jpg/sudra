@@ -113,6 +113,38 @@ object HadithData {
         }
     }
 
+    private val gradeCache = HashMap<String, List<List<List<String>>>>()
+
+    suspend fun loadGrades(context: Context, key: String): List<List<List<String>>> = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            gradeCache[key] ?: run {
+                try {
+                    val bytes = context.assets.open("hadith/grades_" + key + ".json.gz").use { it.readBytes() }
+                    val text = GZIPInputStream(bytes.inputStream()).use { gz ->
+                        gz.readBytes().toString(Charsets.UTF_8)
+                    }
+                    val arr = JSONArray(text)
+                    val out = ArrayList<List<List<String>>>()
+                    for (i in 0 until arr.length()) {
+                        val it = arr.getJSONArray(i)
+                        val list = ArrayList<List<String>>()
+                        for (j in 0 until it.length()) {
+                            val e = it.getJSONArray(j)
+                            list.add(listOf(e.getString(0), e.getString(1)))
+                        }
+                        out.add(list)
+                    }
+                    gradeCache[key] = out
+                    out
+                } catch (e: Exception) {
+                    emptyList()
+                }
+            }
+        }
+    }
+
+    fun gradesFor(key: String, idx: Int): List<List<String>> = gradeCache[key]?.getOrNull(idx) ?: emptyList()
+
     fun secNameFor(key: String, idx: Int): String {
         val l = secCache[key] ?: return ""
         var lo = 0
